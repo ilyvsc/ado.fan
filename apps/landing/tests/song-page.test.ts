@@ -5,9 +5,12 @@ import type { Song } from "../src/types/song";
 import { featuredNames } from "../src/features/lyrics/reader/credits";
 import { songHead } from "../src/features/lyrics/reader/head";
 import {
+  labelLang,
+  linedPairs,
   lyricsAlternates,
   lyricsLangTag,
   lyricsStanzas,
+  tabKeyTarget,
 } from "../src/features/lyrics/reader/lyrics";
 import { videoEmbed } from "../src/shared/lib/video";
 
@@ -194,4 +197,33 @@ test("songs sharing a title are told apart by release year", () => {
   expect(songHead(second, all, { language: "en", siblings: ["en"] }).title).toBe(
     "Usseewa (うっせぇわ) Lyrics (English, 2021) - ado.fan",
   );
+});
+
+test("lined pairs zip by line and drop rows that are blank on both sides", () => {
+  expect(linedPairs(["a", "", "c"], ["x", "", ""])).toEqual([
+    { index: 0, left: "a", right: "x" },
+    { index: 2, left: "c", right: "" },
+  ]);
+  expect(linedPairs(["a"], ["x", "y"])).toEqual([
+    { index: 0, left: "a", right: "x" },
+    { index: 1, left: "", right: "y" },
+  ]);
+});
+
+test("lined pairs need both sides", () => {
+  expect(linedPairs([], ["x"])).toEqual([]);
+  expect(linedPairs(["a"], [])).toEqual([]);
+});
+
+test("arrow, home and end keys move between tabs and wrap", () => {
+  expect(
+    ["ArrowRight", "ArrowLeft", "Home", "End", "Enter"].map((key) =>
+      tabKeyTarget(key, 2, 3),
+    ),
+  ).toEqual([0, 1, 0, 2, undefined]);
+  expect(tabKeyTarget("ArrowLeft", 0, 3)).toBe(2);
+});
+
+test("labels are tagged japanese only for the japanese label", () => {
+  expect(["ja", "en", "romaji"].map(labelLang)).toEqual(["ja", "en", "en"]);
 });

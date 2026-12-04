@@ -1,6 +1,15 @@
 ---
 import { SiNiconico, SiYoutube } from "@icons-pack/react-simple-icons";
-import { ArrowLeft, Calendar, Check, Clock, Mic, Music, Share2 } from "lucide-react";
+import {
+  ArrowLeft,
+  Calendar,
+  Check,
+  Clock,
+  Heart,
+  Mic,
+  Music,
+  Share2,
+} from "lucide-react";
 
 import { t } from "@/i18n";
 import { songTitle } from "@/shared/lib/seo";
@@ -176,7 +185,23 @@ const action =
               </a>
             )
           }
-          <slot name="actions" />
+          <button
+            type="button"
+            data-favorite={song.id}
+            aria-pressed="false"
+            hidden
+            class:list={[
+              action,
+              "group cursor-pointer aria-pressed:bg-(--theme-contrast)/25 aria-pressed:hover:bg-(--theme-contrast)/30",
+            ]}
+          >
+            <Heart
+              className="size-4 group-aria-pressed:fill-current"
+              aria-hidden="true"
+            />
+            <span class="group-aria-pressed:hidden">{t("songSave")}</span>
+            <span class="hidden group-aria-pressed:inline">{t("songSaved")}</span>
+          </button>
           <button
             type="button"
             data-share
@@ -250,5 +275,39 @@ const action =
       });
     });
     button.hidden = false;
+  }
+</script>
+
+<script>
+  import {
+    addRecentSong,
+    FAVORITES_KEY,
+    readIds,
+    readStored,
+    toggleFavorite,
+    watchStorage,
+  } from "@/features/lyrics/hooks/stored-ids";
+
+  const favorite = document.querySelector<HTMLButtonElement>("[data-favorite]");
+  const songId = favorite?.dataset.favorite;
+
+  if (favorite && songId) {
+    const render = () => {
+      const saved = readIds(readStored(FAVORITES_KEY), new Set([songId]));
+      favorite.setAttribute("aria-pressed", String(saved.length > 0));
+    };
+    favorite.addEventListener("click", () => {
+      toggleFavorite(songId);
+    });
+    watchStorage(render);
+    window.addEventListener("pageshow", (event) => {
+      if (event.persisted) {
+        addRecentSong(songId);
+        render();
+      }
+    });
+    addRecentSong(songId);
+    render();
+    favorite.hidden = false;
   }
 </script>

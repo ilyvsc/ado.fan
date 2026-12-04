@@ -381,6 +381,10 @@ const linkClass =
 
   gsap.registerPlugin(ScrollTrigger);
 
+  window.addEventListener("ado:layout-change", () => {
+    ScrollTrigger.refresh();
+  });
+
   gsap.matchMedia().add("(prefers-reduced-motion: no-preference)", () => {
     gsap.fromTo(
       "[data-footer]",

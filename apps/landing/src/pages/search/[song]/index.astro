@@ -34,8 +34,6 @@ const hasDetails =
   entries={lyrics}
   languages={lyrics.map((entry) => entry.language)}
 >
-  {lyrics.length > 0 && <div slot="lyrics-modes" data-lyrics-modes />}
-
   {
     hasDetails && (
       <div class="relative overflow-hidden bg-(--theme-surface) text-(--theme-contrast)">

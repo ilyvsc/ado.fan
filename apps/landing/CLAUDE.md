@@ -22,7 +22,8 @@ The landing is the public site at ado.fan. It reads the content repo from `conte
 Exactly two pages load React: `/search` and `/search/<song>`. Every new hydration directive needs a written reason, added to this list in the same change. No reason, no island.
 
 - `/search`, `client:idle`: filters, URL state, favorites and recently viewed. Real client state, backed by the build-time `/search/index.json`.
-- `/search/<song>` lyrics modes, `client:visible`: tabs, compare and lined modes with URL sync. All languages are already in the HTML; the island only switches how they are shown.
+- `/search/<song>` lyrics modes, `client:visible`: tabs, compare and lined modes with URL sync. React is there for real state (mode, languages, font size) plus URL sync. It mounts only when the song has lyrics. All languages are already in the HTML: the static block is the island's slot, so it stays readable without scripts and keeps the language page links after hydration. Favorites and recently viewed are plain scripts, not islands.
+- A change that alters page height after load dispatches the `ado:layout-change` window event, so the footer script refreshes ScrollTrigger.
 
 The `client:` choices above hold unless measurement says otherwise.
 
