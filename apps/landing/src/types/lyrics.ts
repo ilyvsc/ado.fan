@@ -1,6 +1,6 @@
 import type { LyricsLanguage as LanguageCode } from "@/i18n/types";
 
-export { lyricsLanguageLabel as getLanguageLabel } from "@/i18n/types";
+export { lyricsLanguageLabel as getLanguageLabel } from "@/i18n";
 
 export interface Lyrics {
   songId: string;

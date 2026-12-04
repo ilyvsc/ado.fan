@@ -1,8 +1,12 @@
 const DEFAULT_CDN_URL = "https://r2.ado.fan";
 const ABSOLUTE_URL = /^https?:\/\//i;
 
+export function isWebUrl(url: string): boolean {
+  return ABSOLUTE_URL.test(url);
+}
+
 export function assetUrl(path: string): string {
-  if (!path || ABSOLUTE_URL.test(path)) {
+  if (!path || isWebUrl(path)) {
     return path;
   }
   const cdnUrl = (

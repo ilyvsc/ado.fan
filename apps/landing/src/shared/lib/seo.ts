@@ -1,3 +1,5 @@
+import { t } from "@/i18n";
+
 export const SEO_BASE_URL = "https://ado.fan";
 export const SITE_NAME = "ado.fan";
 
@@ -56,18 +58,23 @@ export function pageTitle(title: string): string {
   return title ? `${title} - ${SITE_NAME}` : DEFAULT_TITLE;
 }
 
-export function songPageTitle(song: SongNames): string {
-  const full = pageTitle(`${songTitle(song)} Lyrics`);
+export function songPath(songId: string, language?: string): string {
+  return language ? `/search/${songId}/${language}` : `/search/${songId}`;
+}
+
+export function songPageTitle(song: SongNames, qualifier?: string): string {
+  const suffix = qualifier ? ` Lyrics (${qualifier})` : " Lyrics";
+  const full = pageTitle(`${songTitle(song)}${suffix}`);
   if (full.length <= MAX_TITLE) {
     return full;
   }
   const { english } = song.title;
-  const room = MAX_TITLE - pageTitle(" Lyrics").length;
+  const room = MAX_TITLE - pageTitle(suffix).length;
   if (english.length <= room) {
-    return pageTitle(`${english} Lyrics`);
+    return pageTitle(`${english}${suffix}`);
   }
   const cut = cutAtWord(english, room, 1).replace(/[\p{P}\s]+$/u, "");
-  return pageTitle(`${cut} Lyrics`);
+  return pageTitle(`${cut}${suffix}`);
 }
 
 function cutAtWord(text: string, max = MAX_DESCRIPTION, min = MIN_DESCRIPTION): string {
@@ -93,12 +100,28 @@ function extend(text: string, extras: Array<string>): string {
   return result;
 }
 
+function releasedSentence(releaseDate: string): string {
+  return `Released ${releaseMonth.format(new Date(releaseDate))}.`;
+}
+
+export function lyricsPageDescription(
+  { title, releaseDate }: SongSummary,
+  language: string,
+): string {
+  const lead = t("lyricsPageDescription")
+    .replace("{language}", () => language)
+    .replace("{title}", () => title.english);
+  return cutAtWord(
+    extend(lead, [releasedSentence(releaseDate), t("lyricsPageDescriptionMore")]),
+  );
+}
+
 export function songDescription({
   title,
   releaseDate,
   description,
 }: SongSummary): string {
-  const released = `Released ${releaseMonth.format(new Date(releaseDate))}.`;
+  const released = releasedSentence(releaseDate);
   const read = `Read ${title.english} lyrics by Ado in Japanese, English, and romaji.`;
   const fallback = cutAtWord(extend(`${read} ${released}`, [CREDITS_SENTENCE]));
 

@@ -1,0 +1,254 @@
+---
+import { SiNiconico, SiYoutube } from "@icons-pack/react-simple-icons";
+import { ArrowLeft, Calendar, Check, Clock, Mic, Music, Share2 } from "lucide-react";
+
+import { t } from "@/i18n";
+import { songTitle } from "@/shared/lib/seo";
+import { videoEmbed } from "@/shared/lib/video";
+import type { Album } from "@/types/album";
+import type { Song } from "@/types/song";
+
+import { featuredNames } from "./credits";
+
+interface Props {
+  song: Song;
+  albums: Array<Album>;
+}
+
+const { song, albums } = Astro.props;
+
+const trackNumber = albums[0]?.tracks.find(
+  (track) => track.song.id === song.id,
+)?.trackNumber;
+const albumLead = trackNumber
+  ? t("songTrackOn").replace("{number}", String(trackNumber))
+  : t("songFeaturedOn");
+
+const releaseDate = new Intl.DateTimeFormat("en", {
+  year: "numeric",
+  month: "long",
+  day: "numeric",
+  timeZone: "UTC",
+}).format(new Date(song.releaseDate));
+
+const facts = [
+  {
+    icon: Mic,
+    label: t("songVocals"),
+    value: t("songArtist"),
+    featured: featuredNames(song.credits),
+  },
+  { icon: Calendar, label: t("songReleased"), value: releaseDate },
+  { icon: Clock, label: t("songRuntime"), value: song.length },
+].filter((fact) => fact.value);
+
+const action =
+  "inline-flex items-center gap-2 rounded-md border border-(--theme-contrast)/25 bg-(--theme-contrast)/10 px-3 py-1.5 text-xs font-semibold text-(--theme-contrast) transition-colors hover:bg-(--theme-contrast)/20";
+---
+
+<header class="relative overflow-hidden bg-(--theme-surface)">
+  <div class="relative container mx-auto px-4 py-8 sm:px-6 sm:py-12 lg:px-8">
+    <a
+      href="/search"
+      class="mb-6 inline-flex items-center gap-2 text-(--theme-contrast)/75 transition-colors hover:text-(--theme-contrast)"
+    >
+      <ArrowLeft className="size-4" aria-hidden="true" />
+      <span class="text-sm font-medium">{t("songBack")}</span>
+    </a>
+
+    <div class="flex flex-col gap-6 md:flex-row md:gap-8 lg:gap-12">
+      {
+        song.coverArt && (
+          <img
+            src={song.coverArt}
+            alt={songTitle(song)}
+            width="256"
+            height="256"
+            fetchpriority="high"
+            class="size-48 max-w-full shrink-0 rounded-lg object-cover md:size-56 lg:size-64"
+          />
+        )
+      }
+
+      <div class="flex min-w-0 flex-col justify-end pb-2 text-(--theme-contrast)">
+        <h1 class="mb-2 font-serif text-3xl leading-tight font-black wrap-break-word xs:text-4xl md:text-5xl lg:text-6xl">
+          {song.title.english}
+        </h1>
+        {
+          song.title.japanese && (
+            <h2
+              lang="ja"
+              class="mb-4 font-jp-sans text-xl font-semibold wrap-break-word text-(--theme-contrast)/85 md:text-2xl"
+            >
+              {song.title.japanese}
+            </h2>
+          )
+        }
+
+        {
+          albums.length > 0 && (
+            <div class="mb-3 flex flex-wrap items-center gap-2 text-sm text-(--theme-contrast)/85">
+              <Music className="size-4 shrink-0" aria-hidden="true" />
+              <span class="text-(--theme-contrast)/75">{albumLead}</span>
+              <ul class="flex flex-wrap items-center gap-1">
+                {albums.map((album, index) => (
+                  <li class="flex items-center gap-1">
+                    <span title={songTitle(album)}>{album.title.english}</span>
+                    {index < albums.length - 1 && (
+                      <span
+                        aria-hidden="true"
+                        class="text-(--theme-contrast)/60 select-none"
+                      >
+                        •
+                      </span>
+                    )}
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )
+        }
+
+        <dl class="mb-4 flex flex-col gap-2 text-sm font-medium sm:flex-row sm:flex-wrap sm:items-center sm:gap-x-3 sm:gap-y-2">
+          {
+            facts.map(({ icon: Icon, label, value, featured }, index) => (
+              <div class="flex flex-wrap items-center gap-2">
+                <dt class="flex items-center gap-2 text-(--theme-contrast)/70">
+                  <Icon
+                    className="size-4 shrink-0 text-(--theme-contrast)"
+                    aria-hidden="true"
+                  />
+                  {label}
+                </dt>
+                <dd class="flex flex-wrap items-center gap-2 text-(--theme-contrast)">
+                  <span>{value}</span>
+                  {featured && (
+                    <>
+                      <span class="text-(--theme-contrast)/70">
+                        {t("songFeaturing")}
+                      </span>
+                      <span>{featured}</span>
+                    </>
+                  )}
+                  {index < facts.length - 1 && (
+                    <span
+                      aria-hidden="true"
+                      class="ml-1 hidden text-(--theme-contrast)/60 select-none sm:inline"
+                    >
+                      •
+                    </span>
+                  )}
+                </dd>
+              </div>
+            ))
+          }
+        </dl>
+
+        <div
+          data-song-actions
+          class="flex flex-wrap items-center gap-2 text-xs font-semibold"
+        >
+          {
+            song.youtubeId && (
+              <a
+                href={videoEmbed("youtube", song.youtubeId).watchUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label={t("songOpenYoutube")}
+                class="inline-flex items-center gap-2 rounded-md bg-red-600 px-3 py-1.5 text-white transition-colors hover:bg-red-700 focus-visible:outline-(--theme-contrast)"
+              >
+                <SiYoutube className="size-4" aria-hidden="true" />
+                <span>{t("brandYoutube")}</span>
+              </a>
+            )
+          }
+          {
+            song.nicoId && (
+              <a
+                href={videoEmbed("nico", song.nicoId).watchUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label={t("songOpenNiconico")}
+                class={action}
+              >
+                <SiNiconico className="size-4" aria-hidden="true" />
+                <span>{t("brandNiconico")}</span>
+              </a>
+            )
+          }
+          <slot name="actions" />
+          <button
+            type="button"
+            data-share
+            hidden
+            aria-label={t("songShareLabel")}
+            class:list={[action, "cursor-pointer"]}
+          >
+            <span aria-live="polite">
+              <span data-share-idle class="flex items-center gap-2">
+                <Share2 className="size-4" aria-hidden="true" />
+                {t("songShare")}
+              </span>
+              <span data-share-copied hidden class="flex items-center gap-2">
+                <Check className="size-4" aria-hidden="true" />
+                {t("songCopied")}
+              </span>
+            </span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+</header>
+
+<script>
+  const COPIED_MS = 1800;
+
+  async function share(): Promise<boolean> {
+    const url = location.href;
+    if ("share" in navigator) {
+      try {
+        await navigator.share({
+          title: document.title,
+          text: document.querySelector<HTMLMetaElement>('meta[name="description"]')
+            ?.content,
+          url,
+        });
+        return false;
+      } catch (error) {
+        if (error instanceof DOMException && error.name === "AbortError") {
+          return false;
+        }
+      }
+    }
+    try {
+      await navigator.clipboard.writeText(url);
+      return true;
+    } catch {
+      return false;
+    }
+  }
+
+  const button = document.querySelector<HTMLButtonElement>("[data-share]");
+
+  if (button) {
+    const idle = button.querySelector<HTMLElement>("[data-share-idle]");
+    const copied = button.querySelector<HTMLElement>("[data-share-copied]");
+    const show = (done: boolean) => {
+      if (idle && copied) {
+        idle.hidden = done;
+        copied.hidden = !done;
+      }
+    };
+    button.addEventListener("click", () => {
+      void share().then((done) => {
+        if (done) {
+          show(true);
+          setTimeout(show, COPIED_MS, false);
+        }
+        return done;
+      });
+    });
+    button.hidden = false;
+  }
+</script>

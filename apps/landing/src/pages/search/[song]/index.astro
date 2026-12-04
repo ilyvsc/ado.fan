@@ -1,0 +1,54 @@
+---
+import type { GetStaticPaths, InferGetStaticPropsType } from "astro";
+
+import { songHead } from "@/features/lyrics/reader/head";
+import { getSongPages } from "@/features/lyrics/reader/pages";
+import RelatedAlbumSongs from "@/features/lyrics/reader/RelatedAlbumSongs.astro";
+import SongCredits from "@/features/lyrics/reader/SongCredits.astro";
+import SongShell from "@/features/lyrics/reader/SongShell.astro";
+import ExternalLinks from "@/shared/components/ExternalLinks.astro";
+
+export const getStaticPaths = (async () => {
+  const pages = await getSongPages();
+  return pages.map(({ song, songs, albums, lyrics }) => ({
+    params: { song: song.id },
+    props: { song, albums, lyrics, head: songHead(song, songs) },
+  }));
+}) satisfies GetStaticPaths;
+
+type Props = InferGetStaticPropsType<typeof getStaticPaths>;
+
+const { song, albums, lyrics, head } = Astro.props;
+const links = song.externalLinks ?? [];
+const hasRelated = albums.length > 0 || links.length > 0;
+const hasDetails =
+  hasRelated ||
+  Boolean(song.descriptionHtml) ||
+  (song.credits?.credits.length ?? 0) > 0;
+---
+
+<SongShell
+  head={head}
+  song={song}
+  albums={albums}
+  entries={lyrics}
+  languages={lyrics.map((entry) => entry.language)}
+>
+  {lyrics.length > 0 && <div slot="lyrics-modes" data-lyrics-modes />}
+
+  {
+    hasDetails && (
+      <div class="relative overflow-hidden bg-(--theme-surface) text-(--theme-contrast)">
+        <div class="container mx-auto px-4">
+          <SongCredits song={song} />
+          {hasRelated && (
+            <div class="mx-auto grid max-w-6xl lg:grid-cols-2 lg:items-start">
+              <RelatedAlbumSongs albums={albums} currentSongId={song.id} />
+              <ExternalLinks links={links} />
+            </div>
+          )}
+        </div>
+      </div>
+    )
+  }
+</SongShell>

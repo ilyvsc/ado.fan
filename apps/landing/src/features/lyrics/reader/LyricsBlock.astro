@@ -1,0 +1,114 @@
+---
+import { Languages, LayoutGrid } from "lucide-react";
+
+import { lyricsLanguageLabel, t } from "@/i18n";
+import { songPath } from "@/shared/lib/seo";
+import type { LyricsEntry } from "@/types/lyrics";
+
+import { lyricsLangTag, lyricsStanzas } from "./lyrics";
+
+interface Props {
+  songId: string;
+  entries: Array<LyricsEntry>;
+  languages: Array<string>;
+  current?: string;
+}
+
+const { songId, entries, languages, current } = Astro.props;
+const compare = entries.length > 1;
+
+const labelLang = (code: string) => (code === "ja" ? "ja" : "en");
+
+const pages = [
+  ...(current
+    ? [{ href: songPath(songId), label: t("lyricsAllLanguages") }]
+    : []),
+  ...languages.map((code) => ({
+    href: songPath(songId, code),
+    label: lyricsLanguageLabel(code),
+    lang: labelLang(code),
+    tag: lyricsLangTag(code),
+    active: code === current,
+  })),
+];
+---
+
+{
+  entries.length === 0 ? (
+    <div class="flex min-h-80 flex-col items-center justify-center gap-4 text-muted-foreground/70">
+      <LayoutGrid className="size-10" aria-hidden="true" />
+      <p class="text-sm font-medium tracking-widest uppercase">
+        {t("lyricsNone")}
+      </p>
+    </div>
+  ) : (
+    <section aria-labelledby="lyrics-heading" class="relative">
+      <div class="mb-10 flex flex-wrap items-center justify-between gap-3 border-b border-foreground/20 pb-6">
+        <h2
+          id="lyrics-heading"
+          class="text-2xl font-bold tracking-tight text-foreground sm:text-3xl"
+        >
+          {t("lyricsHeading")}
+        </h2>
+        <nav aria-label={t("lyricsByLanguage")}>
+          <ul class="flex flex-wrap items-center rounded-full border border-foreground/10 bg-background/80 p-1">
+            {pages.map((page) => (
+              <li>
+                <a
+                  href={page.href}
+                  hreflang={"tag" in page ? page.tag : undefined}
+                  lang={"lang" in page ? page.lang : undefined}
+                  aria-current={
+                    "active" in page && page.active ? "page" : undefined
+                  }
+                  class:list={[
+                    "flex items-center rounded-full px-3.5 py-2 text-xs font-semibold tracking-wide transition-colors",
+                    "active" in page && page.active
+                      ? "bg-(--theme-surface) text-(--theme-contrast)"
+                      : "text-muted-foreground hover:bg-foreground/10 hover:text-foreground",
+                  ]}
+                >
+                  {page.label}
+                </a>
+              </li>
+            ))}
+          </ul>
+        </nav>
+      </div>
+
+      <div
+        class:list={[
+          compare
+            ? "flex flex-col gap-10 pb-20 sm:grid sm:grid-cols-2 sm:gap-8"
+            : "mx-auto max-w-3xl text-center",
+        ]}
+      >
+        {entries.map((entry) => (
+          <section
+            lang={lyricsLangTag(entry.language)}
+            class:list={[
+              compare &&
+                "border-(--theme-surface)/40 not-last:border-b not-last:pb-8 sm:not-last:border-b-0 sm:not-last:pb-0 sm:odd:not-last:border-r sm:odd:pr-6 sm:even:px-2",
+            ]}
+          >
+            {compare && (
+              <h3 class="mb-6 flex justify-center">
+                <span class="inline-flex items-center gap-2 rounded-full bg-(--theme-surface) px-4 py-1.5 text-xs font-bold tracking-widest text-(--theme-contrast) uppercase shadow-sm ring-1 ring-(--theme-surface)/40">
+                  <Languages className="size-3.5" aria-hidden="true" />
+                  <span lang={labelLang(entry.language)} class="leading-4">
+                    {lyricsLanguageLabel(entry.language)}
+                  </span>
+                </span>
+              </h3>
+            )}
+            <div class="text-lg text-foreground">
+              {lyricsStanzas(entry.lines).map((stanza) => (
+                <p class="my-2 leading-loose whitespace-pre-wrap">{stanza}</p>
+              ))}
+            </div>
+          </section>
+        ))}
+      </div>
+    </section>
+  )
+}

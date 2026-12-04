@@ -7,7 +7,8 @@ This file records the existing design of ado.fan. It is not a redesign and adds 
 - Default theme: one primary colour, with the secondary colour aliased to it.
 - Song themes: four, selected by `data-theme` on `:root`: `shoka`, `himawari`, `uta`, `sakura-biyori-time-machine`. Each one replaces the four `--color-ado-*` tokens.
 - Dark mode: the `dark` class on `:root`. It overrides three general tokens and leaves the ado colours to the active theme.
-- Japanese text: `:lang(ja)` switches to the Japanese sans stack with a line height of 1.9.
+- Japanese text: `:lang(ja)` switches to the Japanese sans stack with a line height of 1.9. The landing excludes `ja-Latn`, so romaji keeps the Latin stack.
+- Song colour on a page: the landing sets `--theme-surface` and `--theme-contrast` at `:root` to the background and foreground; a themed song page overrides both together.
 - Selection: primary background with primary foreground text. Inside `.bg-ado-primary` the background mixes secondary with 15% of secondary foreground in oklab; inside `.bg-ado-secondary` it mixes primary with 15% of primary foreground.
 - Admin-only shadcn tokens live in `apps/admin/styles/admin.css` and are not part of the public design.
 

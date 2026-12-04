@@ -1,0 +1,37 @@
+---
+import type { GetStaticPaths, InferGetStaticPropsType } from "astro";
+
+import { songHead } from "@/features/lyrics/reader/head";
+import { getSongPages } from "@/features/lyrics/reader/pages";
+import SongShell from "@/features/lyrics/reader/SongShell.astro";
+
+export const getStaticPaths = (async () => {
+  const pages = await getSongPages();
+  return pages.flatMap(({ song, songs, albums, lyrics }) => {
+    const siblings = lyrics.map((entry) => entry.language);
+    return lyrics.map((entry) => ({
+      params: { song: song.id, lang: entry.language },
+      props: {
+        song,
+        albums,
+        entry,
+        siblings,
+        head: songHead(song, songs, { language: entry.language, siblings }),
+      },
+    }));
+  });
+}) satisfies GetStaticPaths;
+
+type Props = InferGetStaticPropsType<typeof getStaticPaths>;
+
+const { song, albums, entry, siblings, head } = Astro.props;
+---
+
+<SongShell
+  head={head}
+  song={song}
+  albums={albums}
+  entries={[entry]}
+  languages={siblings}
+  current={entry.language}
+/>

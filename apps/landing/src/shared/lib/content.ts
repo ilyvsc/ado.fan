@@ -6,7 +6,7 @@ import type { Song } from "@/types/song";
 
 import { assembleAlbums, assembleCatalog } from "./catalog";
 
-async function loadCatalog() {
+export async function getCatalog() {
   const [songs, descriptions, lyrics] = await Promise.all([
     getCollection("songs"),
     getCollection("descriptions"),
@@ -16,7 +16,7 @@ async function loadCatalog() {
 }
 
 export async function getSongs(): Promise<Array<Song>> {
-  const { songs } = await loadCatalog();
+  const { songs } = await getCatalog();
   return songs;
 }
 
@@ -26,7 +26,7 @@ export async function getSong(id: string): Promise<Song | undefined> {
 }
 
 export async function getLyrics(songId: string): Promise<Array<LyricsEntry>> {
-  const { lyrics } = await loadCatalog();
+  const { lyrics } = await getCatalog();
   return lyrics.get(songId) ?? [];
 }
 

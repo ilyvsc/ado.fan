@@ -1,0 +1,84 @@
+---
+import { Sparkle } from "lucide-react";
+
+import { t } from "@/i18n";
+import type { Song } from "@/types/song";
+
+import SectionHeading from "./SectionHeading.astro";
+import SongDescription from "./SongDescription.astro";
+
+interface Props {
+  song: Song;
+}
+
+const { song } = Astro.props;
+const credits = song.credits?.credits ?? [];
+---
+
+{
+  (song.descriptionHtml || credits.length > 0) && (
+    <section
+      data-song-credits
+      class="relative mx-auto my-5 w-full max-w-5xl px-2 py-5"
+    >
+      {song.descriptionHtml && <SongDescription html={song.descriptionHtml} />}
+
+      {credits.length > 0 && (
+        <div class="relative mt-4">
+          <SectionHeading
+            icon={Sparkle}
+            title={t("songCredits")}
+            subtitle={t("songCreditsSubtitle")}
+          />
+          <div class="grid grid-cols-2 gap-3 md:grid-cols-4 lg:grid-cols-5">
+            {credits.map(({ role, entities }) => (
+              <div>
+                <h3 class="mb-1 text-xs font-semibold text-(--theme-contrast)/70 capitalize md:text-sm">
+                  {role}
+                </h3>
+                <ul class="space-y-px">
+                  {entities.map((entity) => (
+                    <li class="flex items-baseline gap-2">
+                      <span class="text-sm text-(--theme-contrast)">
+                        {entity.name}
+                      </span>
+                      {entity.romanizedName && (
+                        <span class="text-xs text-(--theme-contrast)/80">
+                          {entity.romanizedName}
+                        </span>
+                      )}
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
+
+      <div class="mt-8 h-px w-full bg-linear-to-r from-transparent via-(--theme-contrast)/20 to-transparent" />
+    </section>
+  )
+}
+
+<script>
+  import gsap from "gsap";
+  import { ScrollTrigger } from "gsap/ScrollTrigger";
+
+  gsap.registerPlugin(ScrollTrigger);
+
+  gsap.matchMedia().add("(prefers-reduced-motion: no-preference)", () => {
+    const section = document.querySelector("[data-song-credits]");
+    if (!section) {
+      return;
+    }
+    gsap.from(section.children, {
+      opacity: 0,
+      y: 20,
+      duration: 0.8,
+      stagger: 0.15,
+      ease: "power2.out",
+      scrollTrigger: { trigger: section, start: "top 80%" },
+    });
+  });
+</script>

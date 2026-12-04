@@ -4,6 +4,7 @@ import type { Album } from "../src/types/album";
 import type { Song, SongListItem } from "../src/types/song";
 
 import {
+  albumsWithSong,
   assembleAlbums,
   assembleCatalog,
   assembleSong,
@@ -340,4 +341,37 @@ test("albums come newest first", () => {
     [],
   );
   expect(albums.map((album) => album.id)).toEqual(["new", "old"]);
+});
+
+test("rendered description html follows the description that wins", () => {
+  const meta = {
+    ...minimalMeta("zero", { description: "m" }),
+    descriptionHtml: "<p>m</p>",
+  };
+  expect(assembleSong({ meta, lyrics: [] }).descriptionHtml).toBe("<p>m</p>");
+  const catalog = assembleCatalog({
+    songs: [{ id: "songs/zero/meta.json", data: meta }],
+    descriptions: [
+      {
+        id: "songs/zero/description.md",
+        body: "f",
+        data: { descriptionHtml: "<p>f</p>" },
+      },
+    ],
+    lyrics: [],
+  });
+  expect(catalog.songs[0]?.descriptionHtml).toBe("<p>f</p>");
+  expect(
+    assembleSong({ meta, description: "\n", lyrics: [] }).descriptionHtml,
+  ).toBeUndefined();
+});
+
+test("a song lists every album holding it, newest first", () => {
+  const albums = [
+    releasedAlbum("old", "2021-01-01", ["a", "b"]),
+    releasedAlbum("other", "2022-01-01", ["b"]),
+    releasedAlbum("new", "2023-01-01", ["a"]),
+  ];
+  expect(albumsWithSong("a", albums).map((album) => album.id)).toEqual(["new", "old"]);
+  expect(albumsWithSong("none", albums)).toEqual([]);
 });

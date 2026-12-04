@@ -1,0 +1,61 @@
+---
+import { BookOpen } from "lucide-react";
+
+import { t } from "@/i18n";
+
+import SectionHeading from "./SectionHeading.astro";
+
+interface Props {
+  html: string;
+}
+
+const { html } = Astro.props;
+---
+
+<div class="relative my-6">
+  <SectionHeading
+    icon={BookOpen}
+    title={t("songAbout")}
+    subtitle={t("songAboutSubtitle")}
+  />
+  <div
+    class="song-description mx-auto max-w-4xl text-justify text-sm leading-relaxed text-(--theme-contrast)/85 sm:text-base sm:leading-loose"
+    set:html={html}
+  />
+</div>
+
+<style>
+  @reference "../../../styles/globals.css";
+
+  .song-description > :global(* + *) {
+    @apply mt-4;
+  }
+
+  .song-description :global(li + li) {
+    @apply mt-2;
+  }
+
+  .song-description :global(p) {
+    @apply whitespace-pre-line;
+  }
+
+  .song-description :global(:is(h3, h4, h5, h6)) {
+    @apply text-lg font-semibold;
+  }
+
+  .song-description :global(ul) {
+    @apply ml-6 list-disc;
+  }
+
+  .song-description :global(ol) {
+    @apply ml-6 list-decimal;
+  }
+
+  .song-description :global(a[href]) {
+    @apply underline underline-offset-2;
+  }
+
+  .song-description :global(blockquote) {
+    @apply border-l-2 pl-6 italic;
+  }
+</style>

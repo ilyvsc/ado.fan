@@ -1,6 +1,6 @@
 import { expect, test } from "bun:test";
 
-import { assetUrl } from "../src/shared/lib/assets";
+import { assetUrl, isWebUrl } from "../src/shared/lib/assets";
 
 test("assetUrl", () => {
   expect(assetUrl("songs/zero")).toBe("https://r2.ado.fan/songs/zero.webp");
@@ -26,4 +26,11 @@ test("assetUrl reads PUBLIC_CDN_URL and drops its trailing slash", () => {
   } finally {
     process.env.PUBLIC_CDN_URL = previous ?? "";
   }
+});
+
+test("only http and https values count as web links", () => {
+  expect(isWebUrl("https://ado.fan")).toBe(true);
+  expect(isWebUrl("HTTP://ado.fan")).toBe(true);
+  expect(isWebUrl("javascript:alert(1)")).toBe(false);
+  expect(isWebUrl("sm1")).toBe(false);
 });

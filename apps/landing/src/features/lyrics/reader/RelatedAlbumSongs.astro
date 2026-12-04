@@ -1,0 +1,135 @@
+---
+import { t } from "@/i18n";
+import { songPath, songTitle } from "@/shared/lib/seo";
+import type { Album } from "@/types/album";
+
+interface Props {
+  albums: Array<Album>;
+  currentSongId: string;
+}
+
+const { albums, currentSongId } = Astro.props;
+const [main, ...others] = albums;
+
+const albumTypes = {
+  album: t("albumTypeAlbum"),
+  ep: t("albumTypeEp"),
+  single: t("albumTypeSingle"),
+};
+---
+
+{
+  main && (
+    <section
+      aria-labelledby="related-album-heading"
+      class="min-w-0 space-y-4 pt-4 pb-8"
+    >
+      <div class="flex items-start gap-4">
+        {main.coverArt && (
+          <img
+            src={main.coverArt}
+            alt={songTitle(main)}
+            width="160"
+            height="160"
+            loading="lazy"
+            class="size-32 object-cover sm:size-40"
+          />
+        )}
+        <div class="min-w-0 flex-1">
+          <h2
+            id="related-album-heading"
+            class="text-xl font-bold wrap-break-word text-(--theme-contrast) sm:text-2xl"
+          >
+            {main.title.english}
+          </h2>
+          {main.title.japanese && (
+            <p lang="ja" class="text-lg text-(--theme-contrast)/80 sm:text-xl">
+              {main.title.japanese}
+            </p>
+          )}
+        </div>
+      </div>
+
+      <ul
+        class:list={[
+          "max-w-fit gap-2",
+          main.tracks.length > 5 ? "columns-2" : "columns-1",
+        ]}
+      >
+        {main.tracks.map(({ song, trackNumber }) => {
+          const current = song.id === currentSongId;
+          const Row = current ? "span" : "a";
+          return (
+            <li>
+              <Row
+                href={current ? undefined : songPath(song.id)}
+                aria-current={current ? "page" : undefined}
+                class:list={[
+                  "group mb-1 flex items-center gap-2 rounded p-1 text-xs sm:text-sm md:px-2 lg:text-base",
+                  !current && "transition-colors hover:bg-(--theme-contrast)/10",
+                ]}
+              >
+                <span
+                  class={
+                    current
+                      ? "text-(--theme-contrast)"
+                      : "text-(--theme-contrast)/50"
+                  }
+                >
+                  {trackNumber}.
+                </span>
+                <span
+                  class:list={[
+                    "min-w-0 wrap-break-word",
+                    current
+                      ? "font-semibold text-(--theme-contrast)"
+                      : "text-(--theme-contrast)/80 group-hover:text-(--theme-contrast)",
+                  ]}
+                >
+                  {song.title.english}
+                </span>
+              </Row>
+            </li>
+          );
+        })}
+      </ul>
+
+      {others.length > 0 && (
+        <div class="space-y-2">
+          <h3 class="text-lg font-bold text-(--theme-contrast) sm:text-xl">
+            {t("albumAlsoAppears")}
+          </h3>
+          <ul class="grid grid-cols-2 gap-2">
+            {others.map((album) => (
+              <li class="flex items-center gap-3 rounded-lg bg-(--theme-contrast)/5 p-3">
+                {album.coverArt && (
+                  <img
+                    src={album.coverArt}
+                    alt={songTitle(album)}
+                    width="64"
+                    height="64"
+                    loading="lazy"
+                    class="size-16 shrink-0 rounded object-cover shadow-md"
+                  />
+                )}
+                <div class="min-w-0 flex-1">
+                  <p class="truncate text-sm font-semibold text-(--theme-contrast)">
+                    {album.title.english}
+                  </p>
+                  {album.title.japanese && (
+                    <p lang="ja" class="truncate text-xs text-(--theme-contrast)/70">
+                      {album.title.japanese}
+                    </p>
+                  )}
+                  <p class="mt-1 text-xs font-medium text-(--theme-contrast)/50 uppercase">
+                    {albumTypes[album.type]}
+                  </p>
+                </div>
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
+    </section>
+  )
+}

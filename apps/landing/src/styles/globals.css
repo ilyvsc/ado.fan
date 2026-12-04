@@ -50,7 +50,7 @@
   }
 
   /* Defaults Japanese locale */
-  :lang(ja) {
+  :lang(ja):not(:lang(ja-Latn)) {
     font-family: var(--font-jp-sans);
     line-height: 1.9;
   }
@@ -86,6 +86,11 @@
     --color-foreground: hsl(0 0% 98%);
     --color-muted-foreground: hsl(0 0% 85%);
   }
+}
+
+:root {
+  --theme-surface: var(--color-background);
+  --theme-contrast: var(--color-foreground);
 }
 
 /* Color customazations for Song Themes */

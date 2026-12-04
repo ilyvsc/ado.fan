@@ -8,6 +8,8 @@ import { assetUrl } from "./assets";
 
 const TIMELINE_EXTRA_SONGS = 8;
 
+type RenderedSongMeta = SongMeta & { descriptionHtml?: string };
+
 interface Sourced {
   source: string;
 }
@@ -86,22 +88,29 @@ export function toLyricLines(body: string): Array<string> {
 export function assembleSong({
   meta,
   description,
+  descriptionHtml,
 }: {
-  meta: SongMeta;
+  meta: RenderedSongMeta;
   description?: string;
+  descriptionHtml?: string;
   lyrics: Array<LyricsEntry>;
 }): Song {
+  const fromFile = description !== undefined;
   return {
     ...meta,
     coverArt: assetUrl(meta.coverArt ?? ""),
-    description:
-      description === undefined ? meta.description : description.trim() || undefined,
+    description: fromFile ? description.trim() || undefined : meta.description,
+    descriptionHtml: fromFile ? descriptionHtml : meta.descriptionHtml,
   };
 }
 
 export function assembleCatalog(files: {
-  songs: Array<ContentFile<SongMeta>>;
-  descriptions: Array<{ id: string; body?: string }>;
+  songs: Array<ContentFile<RenderedSongMeta>>;
+  descriptions: Array<{
+    id: string;
+    body?: string;
+    data?: { descriptionHtml?: string };
+  }>;
   lyrics: Array<ContentFile<LyricsFrontmatter>>;
 }): Catalog {
   const songFiles = files.songs.toSorted(byPath);
@@ -143,17 +152,17 @@ export function assembleCatalog(files: {
     );
   }
 
-  const descriptions = new Map(
-    files.descriptions.map(({ id, body = "" }) => [folderOf(id), body]),
-  );
+  const descriptions = new Map(files.descriptions.map((f) => [folderOf(f.id), f]));
   const songs = songFiles
-    .map(({ id, data }) =>
-      assembleSong({
+    .map(({ id, data }) => {
+      const file = descriptions.get(folderOf(id));
+      return assembleSong({
         meta: data,
-        description: descriptions.get(folderOf(id)),
+        description: file && (file.body ?? ""),
+        descriptionHtml: file?.data?.descriptionHtml,
         lyrics: lyrics.get(data.id) ?? [],
-      }),
-    )
+      });
+    })
     .toSorted(byTitle);
 
   return { songs, lyrics };
@@ -244,13 +253,17 @@ export function assembleAlbums(
   return { albums: newestFirst(albums), warnings };
 }
 
+export function albumsWithSong(songId: string, albums: Array<Album>): Array<Album> {
+  return newestFirst(
+    albums.filter((album) => album.tracks.some((track) => track.song.id === songId)),
+  );
+}
+
 export function relatedAlbumSongs(
   songId: string,
   albums: Array<Album>,
 ): Array<SongListItem> {
-  const [main] = newestFirst(
-    albums.filter((album) => album.tracks.some((track) => track.song.id === songId)),
-  );
+  const [main] = albumsWithSong(songId, albums);
   return main?.tracks.map((track) => track.song) ?? [];
 }
 
