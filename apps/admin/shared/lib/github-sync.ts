@@ -36,7 +36,6 @@ export function getSyncConfig(): SyncConfig {
 }
 
 // T is a response-shape assertion, not inferred from input — that's intentional here.
-// eslint-disable-next-line @typescript-eslint/no-unnecessary-type-parameters
 async function githubRequest<T>(
   config: SyncConfig,
   path: string,

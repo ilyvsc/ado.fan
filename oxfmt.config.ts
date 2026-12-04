@@ -7,7 +7,7 @@ export default defineConfig({
   trailingComma: "all",
   sortPackageJson: true,
   sortTailwindcss: {
-    stylesheet: "./styles/globals.css",
+    stylesheet: "./apps/admin/styles/globals.css",
     functions: ["clsx", "cn"],
     preserveDuplicates: false,
     preserveWhitespace: true,
@@ -24,7 +24,15 @@ export default defineConfig({
       "unknown",
     ],
   },
-  ignorePatterns: [],
+  ignorePatterns: [
+    ".astro/**",
+    ".claude/**",
+    ".superpowers/**",
+    ".vercel/**",
+    "dist/**",
+    "content/**",
+    "docs/migration/baseline-sitemap.xml",
+  ],
   overrides: [
     {
       files: ["*.ts", "*.tsx"],

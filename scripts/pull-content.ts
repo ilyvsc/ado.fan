@@ -1,11 +1,7 @@
 import { existsSync } from "node:fs";
 import { join } from "node:path";
 
-type Env = {
-  CONTENT_REPO?: string;
-  CONTENT_BRANCH?: string;
-  CONTENT_TOKEN?: string;
-};
+type Env = Record<string, string | undefined>;
 
 export const contentDir = join(import.meta.dir, "..", "content");
 

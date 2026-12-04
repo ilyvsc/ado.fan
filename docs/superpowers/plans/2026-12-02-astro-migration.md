@@ -139,6 +139,7 @@ git commit -m "docs: add Astro migration spec, plan and baseline"
 
 ```ts
 import { expect, test } from "bun:test";
+
 import { contentGit } from "./pull-content";
 
 test("token adds an auth header and keeps the remote url clean", () => {

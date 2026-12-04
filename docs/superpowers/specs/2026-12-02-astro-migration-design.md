@@ -458,7 +458,7 @@ Copied from `cloudflextech` and adapted:
 - `.editorconfig`, `.gitignore` entries for `.astro/`, `dist/` and
   `content/`.
 - Root `check`: `astro sync`, `oxfmt --check .`, `oxlint
---deny-warnings .`, typecheck for both apps, `bun test`, landing
+  --deny-warnings .`, typecheck for both apps, `bun test`, landing
   build, `scripts/check-site.ts`.
 - `check-site.ts` adapted: title at most 65 characters, description 70 to
   160, one `h1`, canonical, Open Graph and Twitter tags, unique

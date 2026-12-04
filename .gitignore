@@ -11,7 +11,9 @@ out/
 # production
 build/
 **/prisma/generated/
-prisma/fixtures/
+.astro/
+dist/
+content/
 
 # packager manager stuff
 pnpm-lock.yaml
