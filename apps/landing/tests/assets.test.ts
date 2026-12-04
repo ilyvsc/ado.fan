@@ -34,3 +34,18 @@ test("only http and https values count as web links", () => {
   expect(isWebUrl("javascript:alert(1)")).toBe(false);
   expect(isWebUrl("sm1")).toBe(false);
 });
+
+test("assetUrl keeps an image or video extension the path already has", () => {
+  expect(assetUrl("tours/shinzou/ado-shinzou-live-logo.png")).toBe(
+    "https://r2.ado.fan/tours/shinzou/ado-shinzou-live-logo.png",
+  );
+  expect(assetUrl("/hatsune-slow.mp4")).toBe("https://r2.ado.fan/hatsune-slow.mp4");
+  expect(assetUrl("tours/wish/banner.JPG")).toBe(
+    "https://r2.ado.fan/tours/wish/banner.JPG",
+  );
+});
+
+test("assetUrl treats other dots as part of the name", () => {
+  expect(assetUrl("songs/vol.2")).toBe("https://r2.ado.fan/songs/vol.2.webp");
+  expect(assetUrl("songs.png/zero")).toBe("https://r2.ado.fan/songs.png/zero.webp");
+});

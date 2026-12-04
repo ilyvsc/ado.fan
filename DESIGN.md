@@ -59,6 +59,8 @@ The stacks come from the `@theme` block. The faces, weights and fallbacks come f
 
 The landing names one home page size: `--text-hero` is `clamp(min(12rem, 56vw), 22vw, 18rem)`, the artist name in the hero. The `56vw` floor only applies under about 343px, where 12rem no longer fits on one line.
 
+The `writing-vertical` utility sets `writing-mode: vertical-rl` for the year numerals of the timeline from 768px up.
+
 ## Breakpoints
 
 Four are added to the Tailwind scale: `xs` 420px, `2xl` 1536px, `3xl` 1920px and `4xl` 2560px. The other breakpoints are not redefined here.
@@ -68,6 +70,7 @@ Four are added to the Tailwind scale: `xs` 420px, `2xl` 1536px, `3xl` 1920px and
 - Under `prefers-reduced-motion: reduce`, `animation`, `transition` and `scroll-behavior` are switched off for every element and pseudo-element, with `!important`.
 - `html` sets `overflow-anchor: none`, because Firefox scroll anchoring fights GSAP ScrollTrigger pins.
 - `--animate-glide` is the 18 second linear loop of the newsletter benefits row on the landing. Under reduced motion the row does not move and wraps instead.
+- On the landing home page, with reduced motion or without scripting, the story panels and concert cards stack in normal flow, the timeline scrolls sideways natively from 768px up, and the concert scrub video is not shown.
 
 ## Rules
 

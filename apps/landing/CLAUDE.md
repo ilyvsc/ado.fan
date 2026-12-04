@@ -27,6 +27,12 @@ Exactly two pages load React: `/search` and `/search/<song>`. Every new hydratio
 
 The `client:` choices above hold unless measurement says otherwise.
 
+## Home Page
+
+- The timeline is computed at build: `timelineSongs(songs, timelineConfig, new Date().getFullYear())`. The year is frozen at build time, so a new year's releases join only with a build made in that year. This is accepted (Finding 9).
+- Section markup is the static, readable layout. Pins, horizontal travel, sticky cards and hidden start states are added by script, only when motion is allowed.
+- Pinned ScrollTriggers carry `refreshPriority` in page order (story 3, concert video 2, timeline 1), so they are measured before the triggers below them. A new pin needs its own place in that order.
+
 ## SEO Checklist
 
 Every page, checked by `scripts/check-site.ts`:

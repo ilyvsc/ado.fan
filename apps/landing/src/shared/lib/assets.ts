@@ -1,5 +1,6 @@
 const DEFAULT_CDN_URL = "https://r2.ado.fan";
 const ABSOLUTE_URL = /^https?:\/\//i;
+const KEPT_EXTENSION = /\.(?:jpe?g|png|webp|avif|mp4)$/i;
 
 export function isWebUrl(url: string): boolean {
   return ABSOLUTE_URL.test(url);
@@ -15,5 +16,6 @@ export function assetUrl(path: string): string {
     DEFAULT_CDN_URL
   ).replace(/\/$/, "");
   const normalizedPath = path.startsWith("/") ? path : `/${path}`;
-  return `${cdnUrl}${normalizedPath}.webp`;
+  const extension = KEPT_EXTENSION.test(normalizedPath) ? "" : ".webp";
+  return `${cdnUrl}${normalizedPath}${extension}`;
 }

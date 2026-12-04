@@ -1,0 +1,66 @@
+---
+import { stadiumConcert } from "./data";
+
+const { title, headline, logo, stack, paragraphs, video } = stadiumConcert;
+const cover = "absolute inset-0 size-full object-cover";
+---
+
+<div data-concert-video class="group/video bg-ado-primary">
+  <div data-video-stage class="relative hidden h-dvh overflow-hidden group-data-pinned/video:block">
+    <video
+      data-video
+      data-src={video}
+      muted
+      playsinline
+      preload="none"
+      aria-hidden="true"
+      class="size-full object-cover select-none"></video>
+    <div data-video-flood aria-hidden="true" class="pointer-events-none absolute inset-0 bg-ado-primary opacity-0">
+    </div>
+  </div>
+
+  <div data-video-content class="relative z-10 overflow-hidden px-8 pt-8 pb-32">
+    <div class="relative mx-auto max-w-6xl pt-16 group-data-pinned/video:pt-72">
+      <div class="mx-auto max-w-4xl space-y-8 text-center">
+        <div data-content-logo class="relative mx-auto aspect-square w-2/5 max-w-xs">
+          <img {...logo} alt={title} loading="lazy" class="absolute inset-0 size-full object-contain" />
+        </div>
+        <h2
+          data-content-title
+          class="font-serif text-8xl leading-none font-bold text-ado-primary-foreground xl:text-9xl"
+        >
+          {title}
+        </h2>
+        <p
+          data-content-headline
+          class="font-serif text-2xl leading-snug text-ado-primary-foreground/90 italic xl:text-3xl"
+        >
+          {headline}
+        </p>
+        <div class="mx-auto max-w-3xl columns-1 gap-12 space-y-5 pt-4 text-left xl:columns-2">
+          {
+            paragraphs.map((text) => (
+              <p data-content-paragraph class="text-base leading-7 text-ado-primary-foreground/80">
+                {text}
+              </p>
+            ))
+          }
+        </div>
+      </div>
+
+      <div class="mt-24 grid grid-cols-3 gap-6">
+        {
+          stack.map((image, index) => (
+            <div data-content-figure class="relative aspect-3/4 overflow-hidden">
+              <img {...image} alt={`${title} ${index + 1}`} loading="lazy" class={cover} />
+            </div>
+          ))
+        }
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  import "./concert-video";
+</script>

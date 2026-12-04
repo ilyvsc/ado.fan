@@ -231,4 +231,79 @@ export const en = {
   newsletterVia: "via",
   newsletterViaSite: "umusic.jp",
   newsletterViaPlatform: "Ado's official newsletter platform",
+  storyIntroTitle: "A voice built outside the spotlight.",
+  storyIntroOrigin:
+    "Born in Tokyo in 2002, Ado began sharing song covers online as a teenager, uploading her performances to NicoNico. She emerged from Japan's utaite scene a community of singers known for giving their own voice to VOCALOID songs and built recognition through vocal performance alone.",
+  storyIntroVoice:
+    "What set her apart was never polished presentation. It was the raw emotional weight of her voice a delivery that could shift from whispered vulnerability to explosive rage within a single phrase. Before the world knew her name, the underground already understood what she was becoming.",
+  storyPortraitAlt: "Ado portrait",
+  storyLabel: "The Story",
+  storyUndergroundTitle: "Voice of the Underground",
+  storyUndergroundScene:
+    "She emerged from Japan's utaite scene, a community of singers known for giving their own voice to songs originally created within VOCALOID culture. By consistently covering works from popular producers, she built recognition through vocal performance alone.",
+  storyUndergroundPower: "Her raw power and emotional range set her apart.",
+  storyUndergroundCraft:
+    "Each upload sharpened her craft and grew a devoted following. In an ecosystem where hundreds of singers competed for attention, Ado's voice cut through not with technical perfection, but with an emotional intensity that felt visceral and unmistakable.",
+  storyUndergroundCraftShort:
+    "Each upload sharpened her craft and grew a devoted following. Not with technical perfection, but with an emotional intensity that felt visceral and unmistakable.",
+  storyUsseewaTitle: "Usseewa",
+  storyUsseewaPull: "100 million views. One song. A generation answered back.",
+  storyUsseewaDebut:
+    "In October 2020, Ado released her debut original song Usseewa, written by composer syudou. A raw, confrontational anthem that channeled the frustrations of a generation, it spread like wildfire amassing over 100 million views within months.",
+  storyUsseewaImpact:
+    "The song dominated charts, became a cultural phenomenon, and pushed Ado into the Japanese mainstream almost overnight. At just 17, she had become one of the most talked-about voices in the country.",
+  storyWorldTitle: "The World Listened",
+  storyWorldPull: "From a faceless avatar in Tokyo to millions in cinemas worldwide.",
+  storyWorldCollaborations:
+    "Her collaborations with Japan's most respected composers continued Odo, Gira Gira, Yoru no Pierrot each showcasing a different facet of her vocal ability.",
+  storyWorldFilm:
+    "These projects led to her debut album Kyōgen and then her biggest opportunity: the singing voice of Uta in One Piece Film: Red. For millions of new listeners worldwide, this was their first encounter with her voice.",
+  storySecondaryAlt: "{name} secondary",
+  storySecondLiveAlt: "2nd Live performance",
+  storyMarsAlt: "Mars concert",
+  concertWishTitle: "Wish",
+  concertWishHeadline: "One voice, carried across three continents.",
+  concertWishLaunch:
+    "Her first world tour launched in 2024 and brought Ado's music to audiences across Asia, Europe, and North America. From sold-out shows in Seoul and Taipei to packed venues in London, Paris, and New York, she proved that the energy of her performances transcended language.",
+  concertWishCities:
+    "Each city brought new fans, and the tour marked the beginning of Ado's identity as a truly global artist. The audiences who gathered had discovered her through different paths anime, viral covers, algorithm recommendations but they all came for the same thing: her voice.",
+  concertWishCrowds:
+    "What struck observers most was not the logistics but the crowds. International fans singing along to Japanese songs they had learned word for word. Language posed no barrier. Voice was the only currency that mattered.",
+  concertHibanaTitle: "Hibana",
+  concertHibanaHeadline: "Her audience was never a trend. It was a foundation.",
+  concertHibanaReturn:
+    "In 2025, Ado returned to the world stage with Hibana, one of the largest world tours ever undertaken by a Japanese artist. The tour expanded her reach even further, covering more cities and considerably larger venues than Wish.",
+  concertHibanaCommunity:
+    "By this point, she had built something rare an international community that transcended language and geography, bound together by the shared experience of her performances. Hibana was not a follow-up. It was a confirmation.",
+  concertHibanaMomentum:
+    "Each stop added new momentum. Artists of Ado's scale from Japan rarely sustain international traction beyond a single wave. Hibana proved that her audience was not a trend but a foundation, something that would grow rather than plateau.",
+  concertYodakaTitle: "Yodaka",
+  concertYodakaHeadline: "From anonymous covers to Japan's grandest domes.",
+  concertYodakaDomes:
+    "In late 2025, Ado returned to Japan for her first dome tour. With performances at Tokyo Dome and Kyocera Dome Osaka, Yodaka marked a culmination of five years of relentless growth.",
+  concertYodakaJourney:
+    "From anonymous teenager uploading covers to one of Japan's most prominent musical voices the journey from NicoNico to Tokyo Dome was complete. And yet, for Ado, this was not an ending. It was simply the latest chapter in a story still being written.",
+  concertYodakaMystery:
+    "Standing before capacity crowds at Japan's most iconic venues, the contradiction that had always defined her remained intact: a voice that could fill any space, belonging to a face no one had ever seen. The mystery, it turned out, had never diminished the connection. It had deepened it.",
+  concertShinzouTitle: "Shinzou",
+  concertShinzouHeadline: "The first woman to ever headline Japan's National Stadium.",
+  concertShinzouStadium:
+    "In 2024, Ado presented her most ambitious concert to date: Shinzou, a two-day solo performance at Japan National Stadium. She became the first female artist to perform at the venue, drawing over 100,000 fans across both nights.",
+  concertShinzouMonaLisa:
+    "That same year, her Japan tour Profile of Mona Lisa revealed a more personal side, including the first live performance of Shoka, a song she wrote herself. Each show felt less like a concert and more like a document of someone becoming exactly who they were meant to be.",
+  concertShinzouProduction:
+    "The production matched the scale of the venue. Elaborate stagecraft, shifting visuals, and a sense of controlled chaos turned the stadium floor into an extension of the music itself. The faceless singer who refused to reveal herself had instead built one of Japan's most visually immersive live experiences.",
+  lightboxClose: "Close",
+  timelineTitle: "Timeline",
+  timelineTagline: "Rooted in Vocaloid and Utaite culture.",
+  timelineBody:
+    "From singing alone in a closet to finding her place on stages around the world, each song carries something worth holding onto.",
+  timelineQuote:
+    "So, if you could remember things today, even just a little bit, and take it with you as you go back, I would be really happy. If that happens, I think my younger self, the one who couldn't do anything, would be happy in this audience.",
+  timelineQuoteSource: "Ado - SPECIAL LIVE 2024「心臓」",
+  timelineSkip: "Skip Timeline",
+  playerLabel: "{name} video player",
+  playerVideoTitle: "{name} by Ado",
+  playerClose: "Close player",
+  playerUnavailable: "Song Unavailable",
 } as const;

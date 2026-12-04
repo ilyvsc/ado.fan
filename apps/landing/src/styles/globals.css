@@ -43,6 +43,10 @@
   }
 }
 
+@utility writing-vertical {
+  writing-mode: vertical-rl;
+}
+
 @layer base {
   html {
     overflow-anchor: none; /* Firefox scroll anchoring fights GSAP ScrollTrigger pins. */

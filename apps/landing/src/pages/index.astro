@@ -4,6 +4,8 @@ import ConnectSection from "@/features/home/ConnectSection.astro";
 import CoverMarquee from "@/features/home/CoverMarquee.astro";
 import HeroSection from "@/features/home/HeroSection.astro";
 import Newsletter from "@/features/home/Newsletter.astro";
+import WhoIsAdo from "@/features/home/who-is-ado/WhoIsAdo.astro";
+import Timeline from "@/features/timeline/Timeline.astro";
 import { t } from "@/i18n";
 import Base from "@/layouts/Base.astro";
 import ThemeButton from "@/shared/components/ThemeButton.astro";
@@ -42,8 +44,11 @@ const head: HeadMeta = {
 ---
 
 <Base head={head} bodyClass="min-h-dvh bg-background font-sans text-foreground">
+  <link slot="head" rel="preconnect" href="https://r2.ado.fan" />
   <main class="min-h-screen bg-background">
     <HeroSection />
+    <WhoIsAdo />
+    <Timeline />
     <AppreciationNote />
     <CoverMarquee />
     <ConnectSection />
