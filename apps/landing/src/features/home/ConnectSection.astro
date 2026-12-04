@@ -1,0 +1,223 @@
+---
+import { ArrowUpRight, Plus } from "lucide-react";
+
+import { t } from "@/i18n";
+import { assetUrl } from "@/shared/lib/assets";
+import { categories, linksIn } from "@/shared/lib/social-links";
+
+const fanClubUrl = linksIn("official-links").find(
+  (link) => link.name === "Doki Doki Secret Base",
+)?.url;
+---
+
+<section
+  id="connect"
+  data-connect
+  class="relative overflow-hidden bg-ado-secondary/15 py-16 md:py-24"
+>
+  <div class="mx-auto w-full max-w-7xl px-6 md:px-12">
+    <div class="flex items-end justify-between gap-10">
+      <div>
+        <h2
+          data-connect-header
+          class="font-serif text-4xl leading-tight font-bold text-foreground md:text-6xl"
+        >
+          {t("connectTitle")}
+        </h2>
+        <p
+          data-connect-header
+          class="mt-4 max-w-3xl text-base leading-7 text-muted-foreground md:text-lg"
+        >
+          {t("connectBody")}
+        </p>
+      </div>
+      <img
+        data-connect-header
+        src={assetUrl("others/dokidoki-secret-club/ado-dokidoki-character")}
+        alt={t("connectCharacterAlt")}
+        width="455"
+        height="492"
+        loading="lazy"
+        class="hidden h-36 w-auto shrink-0 md:block lg:h-44"
+      />
+    </div>
+
+    <div class="mt-10 flex flex-col md:mt-14">
+      {
+        categories.map((category, index) => (
+          <details data-connect-row name="connect" open={index === 0} class="group/row">
+            <summary class="flex w-full cursor-pointer list-none items-center justify-between gap-6 py-4 text-left marker:hidden md:py-5">
+              <span class="flex flex-col gap-1">
+                <span class="font-serif text-2xl leading-tight font-bold text-foreground/75 transition-colors duration-300 group-open/row:text-foreground group-hover/row:text-foreground sm:text-3xl md:text-4xl">
+                  {t(category.label)}
+                </span>
+                <span class="max-w-3xl text-sm leading-relaxed text-muted-foreground/75 transition-colors duration-300 group-open/row:text-muted-foreground group-hover/row:text-muted-foreground md:text-base">
+                  {t(category.description)}
+                </span>
+              </span>
+              <span
+                aria-hidden="true"
+                class="shrink-0 text-foreground/75 transition duration-300 group-open/row:rotate-45 group-open/row:text-foreground group-hover/row:text-foreground"
+              >
+                <Plus className="size-6 md:size-7" />
+              </span>
+            </summary>
+
+            <div class="grid grid-cols-1 gap-3 pt-2 pb-9 sm:grid-cols-2 xl:grid-cols-3">
+              {category.data.map(({ name, url, description, icon: Icon }) => (
+                <a
+                  data-connect-card
+                  href={url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="group/card block rounded-md"
+                >
+                  <span class="relative flex h-24 items-start gap-3 overflow-hidden rounded-md border border-foreground/5 bg-foreground/5 p-4 transition duration-300 group-hover/card:-translate-y-0.5 group-hover/card:border-ado-primary/20 group-hover/card:bg-foreground/10">
+                    <span
+                      aria-hidden="true"
+                      class="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-foreground/70 ring-1 ring-foreground/5 transition duration-300 group-hover/card:bg-ado-primary/10 group-hover/card:text-ado-primary group-hover/card:ring-ado-primary/20"
+                    >
+                      <Icon className="size-4" />
+                    </span>
+
+                    <span class="flex flex-col">
+                      <span class="flex items-center gap-2">
+                        <span class="font-medium text-foreground">{name}</span>
+                        <span
+                          aria-hidden="true"
+                          class="text-foreground/40 opacity-0 transition duration-300 group-hover/card:text-ado-primary/70 group-hover/card:opacity-100 group-focus-visible/card:opacity-100"
+                        >
+                          <ArrowUpRight className="size-4" />
+                        </span>
+                      </span>
+                      <span class="line-clamp-2 text-sm text-foreground/50 transition-colors group-hover/card:text-foreground/70">
+                        {t(description)}
+                      </span>
+                    </span>
+                  </span>
+                </a>
+              ))}
+            </div>
+          </details>
+        ))
+      }
+    </div>
+
+    <div class="mt-14 flex flex-col items-center gap-6 md:flex-row md:justify-between md:gap-3">
+      <div data-connect-doki>
+        <h3 class="font-serif text-2xl leading-tight font-bold text-foreground md:text-3xl">
+          {t("connectBaseTitle")}
+        </h3>
+        <p class="mt-3 text-base leading-7 text-muted-foreground md:text-lg">
+          {t("connectBaseBody")}
+        </p>
+        <a
+          href={fanClubUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+          class="group mt-8 inline-flex items-center gap-2 text-base font-medium text-ado-primary"
+        >
+          <span class="relative">
+            {t("connectBaseCta")}
+            <span class="absolute inset-x-0 -bottom-1 h-px origin-left scale-x-0 bg-ado-primary transition-transform duration-300 group-hover:scale-x-100 group-focus-visible:scale-x-100" />
+          </span>
+          <span
+            aria-hidden="true"
+            class="transition-transform duration-300 group-hover:translate-x-1 group-hover:-translate-y-1"
+          >
+            <ArrowUpRight className="size-5" />
+          </span>
+        </a>
+      </div>
+
+      <div data-connect-doki class="shrink-0 md:w-1/2 xl:w-auto">
+        <picture>
+          <source
+            media="(min-width: 768px)"
+            srcset={assetUrl("others/dokidoki-secret-club/ado-dokidoki-background")}
+            width="2880"
+            height="892"
+          />
+          <img
+            src={assetUrl("others/dokidoki-secret-club/ado-dokidoki-background-mobile-text")}
+            alt={t("connectBaseImageAlt")}
+            width="480"
+            height="640"
+            loading="lazy"
+            class="h-auto w-auto md:w-full xl:h-60 xl:w-auto"
+          />
+        </picture>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+  import { LAYOUT_CHANGE_EVENT } from "@/shared/lib/events";
+
+  import { gsap, sectionMotion } from "./motion";
+
+  for (const row of document.querySelectorAll("[data-connect-row]")) {
+    row.addEventListener("toggle", () => {
+      window.dispatchEvent(new Event(LAYOUT_CHANGE_EVENT));
+    });
+  }
+
+  sectionMotion("[data-connect]", (section) => {
+    gsap
+      .timeline({
+        defaults: { ease: "power3.out" },
+        scrollTrigger: { trigger: section, start: "top 70%", once: true },
+      })
+      .fromTo(
+        "[data-connect-header]",
+        { opacity: 0, y: 24 },
+        { opacity: 1, y: 0, duration: 0.8, stagger: 0.1 },
+        0,
+      )
+      .fromTo(
+        "[data-connect-row]",
+        { opacity: 0, y: 24 },
+        { opacity: 1, y: 0, duration: 0.7, stagger: 0.09 },
+        0.4,
+      );
+
+    gsap.fromTo(
+      "[data-connect-doki]",
+      { opacity: 0, y: 28 },
+      {
+        opacity: 1,
+        y: 0,
+        duration: 0.8,
+        stagger: 0.12,
+        ease: "power3.out",
+        scrollTrigger: {
+          trigger: section.querySelector("[data-connect-doki]"),
+          start: "top 88%",
+          once: true,
+        },
+      },
+    );
+
+    const listeners = new AbortController();
+    for (const row of section.querySelectorAll<HTMLDetailsElement>("[data-connect-row]")) {
+      row.addEventListener(
+        "toggle",
+        () => {
+          if (!row.open) {
+            return;
+          }
+          gsap.fromTo(
+            row.querySelectorAll("[data-connect-card]"),
+            { opacity: 0, y: 8 },
+            { opacity: 1, y: 0, duration: 0.4, stagger: 0.04, ease: "power2.out" },
+          );
+        },
+        { signal: listeners.signal },
+      );
+    }
+    return () => {
+      listeners.abort();
+    };
+  });
+</script>

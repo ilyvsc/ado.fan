@@ -29,3 +29,9 @@ test("the not found description is 70 to 160 characters", () => {
   expect(en.notFoundDescription.length).toBeGreaterThanOrEqual(70);
   expect(en.notFoundDescription.length).toBeLessThanOrEqual(160);
 });
+
+test("the home title and description fit the limits", () => {
+  expect(en.homeTitle).toBe("ado.fan - Ado Fan Tribute Site");
+  expect(en.homeDescription.length).toBeGreaterThanOrEqual(70);
+  expect(en.homeDescription.length).toBeLessThanOrEqual(160);
+});

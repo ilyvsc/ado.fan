@@ -13,7 +13,7 @@ import {
   SiYoutube,
   SiYoutubemusic,
 } from "@icons-pack/react-simple-icons";
-import { BadgeJapaneseYen, CircleQuestionMark, Cloud, Disc3, Music4 } from "lucide-react";
+import { CircleQuestionMark, Cloud, Disc3, JapaneseYen, Music4 } from "lucide-react";
 
 import type { en } from "@/i18n/ui/en";
 
@@ -103,7 +103,7 @@ export const categories: Array<Category> = [
       {
         name: "Ado Official Shop",
         url: "https://ado-officialshop-friedpotato.com",
-        icon: BadgeJapaneseYen,
+        icon: JapaneseYen,
         description: "linkOfficialShop",
       },
       {

@@ -187,4 +187,48 @@ export const en = {
   searchNoSongs: "No songs found",
   favoriteAdd: "Add to favorites",
   favoriteRemove: "Remove from favorites",
+  homeTitle: "ado.fan - Ado Fan Tribute Site",
+  homeDescription:
+    "Fan tribute to Ado, Japan's anonymous singing sensation. Explore lyrics, discography timeline, and more.",
+  siteDescription:
+    "A fan-made tribute to the incredible talent and artistry of Ado, whose music has touched millions of hearts worldwide.",
+  heroImageAlt: "Ado in Vivarium - first live action music video",
+  heroTagline: "The voice behind the mask",
+  heroPremiere: "First ever live-action music video -",
+  heroPremiereTitle: "Vivarium",
+  heroNavArtist: "The Artist",
+  heroNavCommunity: "Community",
+  heroNavNewsletter: "Newsletter",
+  heroNavLyrics: "Lyrics Finder",
+  appreciationNote:
+    "This site exists because Ado's music means something real to me. Her voice has carried me through ordinary days and made them feel enormous. Every page here is a small way of saying thank you.",
+  appreciationDetail:
+    "Nothing here is official and nothing is for sale. It's one fan's thank-you letter, built page by page, kept up to date as her story keeps growing.",
+  appreciationSignature: "From a fan, with gratitude.",
+  appreciationImageAlt:
+    "Ado performing for the crowd during the Wish world tour in Paris",
+  connectTitle: "Find Ado everywhere",
+  connectBody:
+    "She performs anonymously, so these verified channels are her entire public presence: her own accounts, her label and shops, the platforms that stream her catalog, and the places where fans gather.",
+  connectCharacterAlt: "Ado's chibi character from the Doki Doki Secret Base",
+  connectBaseTitle: "She even has a secret base",
+  connectBaseBody:
+    "Doki Doki Secret Base is Ado's membership fan club: exclusive vlogs, tour diaries, broadcasts, and member-only stories inside a pixel-art hideout.",
+  connectBaseCta: "Enter the club",
+  connectBaseImageAlt: "Doki Doki Secret Base pixel-art",
+  newsletterTitle: "Newsletter",
+  newsletterBody:
+    "Keep up with official news and updates. Be the first to hear about new music, upcoming live shows, tour dates, and special announcements as they're released.",
+  newsletterBenefitsTitle: "What you'll receive",
+  newsletterBenefitReleases: "Early release announcements",
+  newsletterBenefitTours: "Tour dates & live event alerts",
+  newsletterBenefitMerch: "Official merchandise drops",
+  newsletterBenefitInsights: "Behind-the-scenes insights",
+  newsletterJoinTitle: "Feel free to join!",
+  newsletterJoinBody:
+    "Subscription takes place exclusively on the official page. This website never collects or has access to your email or personal information.",
+  newsletterSubscribe: "Subscribe",
+  newsletterVia: "via",
+  newsletterViaSite: "umusic.jp",
+  newsletterViaPlatform: "Ado's official newsletter platform",
 } as const;
