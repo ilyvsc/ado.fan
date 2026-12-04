@@ -1,0 +1,129 @@
+@import "tailwindcss";
+
+/* required for dark mode using tailwindcss@v4 */
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* Theme Colors for TailwindCSS v4 */
+@theme {
+  /* Screen customazations */
+  --breakpoint-xs: 420px;
+  --breakpoint-2xl: 1536px;
+  --breakpoint-3xl: 1920px;
+  --breakpoint-4xl: 2560px;
+
+  /* Custom Fonts */
+  --font-sans:
+    var(--font-inter), system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI",
+    Roboto, Arial, sans-serif;
+
+  --font-serif: var(--font-gambarino), Georgia, "Times New Roman", serif;
+
+  --font-jp-sans: "Hiragino Sans", "Yu Gothic", Meiryo, sans-serif;
+
+  --font-jp-serif: "Yu Mincho", "Hiragino Mincho ProN", serif;
+
+  /* Default theme colors */
+  --color-ado-primary: hsl(195.79, 98%, 19%);
+  --color-ado-primary-foreground: hsl(0 0% 98%);
+  --color-ado-secondary: var(--color-ado-primary);
+  --color-ado-secondary-foreground: var(--color-ado-primary-foreground);
+
+  /* General purpose colors */
+  --color-background: hsl(0 0% 100%);
+  --color-foreground: hsl(240 10% 3.9%);
+  --color-muted-foreground: hsl(240 10% 15%);
+}
+
+@layer base {
+  html {
+    overflow-anchor: none; /* Firefox scroll anchoring fights GSAP ScrollTrigger pins. */
+  }
+
+  html,
+  body {
+    overflow-x: clip;
+  }
+
+  :focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: 2px;
+  }
+
+  /* Defaults Japanese locale */
+  :lang(ja) {
+    font-family: var(--font-jp-sans);
+    line-height: 1.9;
+  }
+
+  /* Custom colors on selection */
+  ::selection {
+    background-color: var(--color-ado-primary);
+    color: var(--color-ado-primary-foreground);
+  }
+
+  .bg-ado-primary ::selection {
+    background-color: color-mix(
+      in oklab,
+      var(--color-ado-secondary),
+      var(--color-ado-secondary-foreground) 15%
+    );
+    color: var(--color-ado-secondary-foreground);
+  }
+
+  .bg-ado-secondary ::selection {
+    background-color: color-mix(
+      in oklab,
+      var(--color-ado-primary),
+      var(--color-ado-primary-foreground) 15%
+    );
+    color: var(--color-ado-primary-foreground);
+  }
+
+  /* Dark Mode customazations */
+  :root.dark,
+  :root[data-theme].dark {
+    --color-background: hsl(240 10% 4%);
+    --color-foreground: hsl(0 0% 98%);
+    --color-muted-foreground: hsl(0 0% 85%);
+  }
+}
+
+/* Color customazations for Song Themes */
+:root[data-theme="uta"] {
+  --color-ado-primary: hsl(324 48% 56%);
+  --color-ado-primary-foreground: hsl(0 0% 98%);
+  --color-ado-secondary: hsl(356 64% 50%);
+  --color-ado-secondary-foreground: hsl(0 0% 98%);
+}
+
+:root[data-theme="himawari"] {
+  --color-ado-primary: hsl(53, 93%, 59%);
+  --color-ado-primary-foreground: hsl(240 10% 3.9%);
+  --color-ado-secondary: hsl(205 63% 44%);
+  --color-ado-secondary-foreground: hsl(0 0% 98%);
+}
+
+:root[data-theme="shoka"] {
+  --color-ado-primary: hsl(0 100% 39%);
+  --color-ado-primary-foreground: hsl(0 0% 98%);
+  --color-ado-secondary: var(--color-ado-primary);
+  --color-ado-secondary-foreground: var(--color-ado-primary-foreground);
+}
+
+:root[data-theme="sakura-biyori-time-machine"] {
+  --color-ado-primary: hsl(343, 79%, 82%);
+  --color-ado-primary-foreground: hsl(240 10% 4%);
+  --color-ado-secondary: hsl(182, 14%, 48%);
+  --color-ado-secondary-foreground: hsl(0 0% 98%);
+}
+
+/* Accessibility */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
+}

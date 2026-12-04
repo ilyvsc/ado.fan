@@ -1,0 +1,50 @@
+---
+import { Font } from "astro:assets";
+
+import "@/styles/globals.css";
+
+interface Props {
+  bodyClass?: string;
+}
+
+const { bodyClass } = Astro.props;
+---
+
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <script is:inline>
+      try {
+        const root = document.documentElement;
+        const theme = localStorage.getItem("theme");
+        const dark =
+          theme === "dark" ||
+          (theme !== "light" &&
+            matchMedia("(prefers-color-scheme: dark)").matches);
+        root.classList.toggle("dark", dark);
+        root.style.colorScheme = dark ? "dark" : "light";
+        const songTheme = localStorage.getItem("song-theme");
+        if (songTheme) {
+          root.setAttribute("data-theme", songTheme);
+        }
+      } catch {
+        document.documentElement.classList.remove("dark");
+      }
+    </script>
+    <Font
+      cssVariable="--font-inter"
+      preload={[{ weight: "400", style: "normal", subset: "latin" }]}
+    />
+    <Font cssVariable="--font-gambarino" />
+    <slot name="head" />
+  </head>
+  <body class={bodyClass}>
+    <slot />
+    <script>
+      import { inject } from "@vercel/analytics";
+
+      inject();
+    </script>
+  </body>
+</html>
