@@ -1,4 +1,5 @@
 ---
+import { t } from "@/i18n";
 import type { HeadMeta } from "@/shared/lib/seo";
 import { jsonLdScript, SEO_BASE_URL, SITE_NAME } from "@/shared/lib/seo";
 
@@ -18,7 +19,11 @@ const {
 } = Astro.props;
 
 const canonical = `${SEO_BASE_URL}${path}`;
-const imageUrl = image ? new URL(image, SEO_BASE_URL).href : undefined;
+const imageUrl = new URL(
+  image || "/favicon/android-chrome-512x512.png",
+  SEO_BASE_URL,
+).href;
+const shareAlt = image ? imageAlt : t("shareImageAlt");
 ---
 
 <meta charset="utf-8" />
@@ -44,13 +49,13 @@ const imageUrl = image ? new URL(image, SEO_BASE_URL).href : undefined;
       <meta property="og:site_name" content={SITE_NAME} />
       <meta property="og:type" content={type} />
       <meta property="og:locale" content="en_US" />
-      {imageUrl && <meta property="og:image" content={imageUrl} />}
-      {imageUrl && imageAlt && <meta property="og:image:alt" content={imageAlt} />}
+      <meta property="og:image" content={imageUrl} />
+      {shareAlt && <meta property="og:image:alt" content={shareAlt} />}
       <meta name="twitter:card" content="summary_large_image" />
       <meta name="twitter:title" content={ogTitle} />
       <meta name="twitter:description" content={description} />
-      {imageUrl && <meta name="twitter:image" content={imageUrl} />}
-      {imageUrl && imageAlt && <meta name="twitter:image:alt" content={imageAlt} />}
+      <meta name="twitter:image" content={imageUrl} />
+      {shareAlt && <meta name="twitter:image:alt" content={shareAlt} />}
     </>
   )
 }

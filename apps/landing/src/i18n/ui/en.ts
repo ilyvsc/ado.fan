@@ -192,6 +192,7 @@ export const en = {
     "Fan tribute to Ado, Japan's anonymous singing sensation. Explore lyrics, discography timeline, and more.",
   siteDescription:
     "A fan-made tribute to the incredible talent and artistry of Ado, whose music has touched millions of hearts worldwide.",
+  shareImageAlt: "ado.fan blue rose",
   heroImageAlt: "Ado in Vivarium - first live action music video",
   heroTagline: "The voice behind the mask",
   heroPremiere: "First ever live-action music video -",

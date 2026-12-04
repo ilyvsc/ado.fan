@@ -107,3 +107,9 @@ test("every XML special character is escaped", () => {
     "<video:title>&lt;Tom&apos;s &quot;A&quot; &amp; B&gt; - Ado</video:title>",
   );
 });
+
+test("characters XML 1.0 forbids are stripped", () => {
+  const forbidden = "\u0000\u0008\u000B\u000C\u000E\u001F\uFFFE\uFFFF";
+  const entry = build(song("a", { english: `a${forbidden}b\tc\nd` }));
+  expect(entry).toContain("<video:title>ab\tc\nd - Ado</video:title>");
+});

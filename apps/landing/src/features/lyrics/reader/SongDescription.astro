@@ -19,6 +19,7 @@ const { html } = Astro.props;
     subtitle={t("songAboutSubtitle")}
   />
   <div
+    data-description
     class="song-description mx-auto max-w-4xl text-justify text-sm leading-relaxed text-(--theme-contrast)/85 sm:text-base sm:leading-loose"
     set:html={html}
   />

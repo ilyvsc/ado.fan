@@ -6,6 +6,7 @@ export default defineConfig({
   site: "https://ado.fan",
   output: "static",
   trailingSlash: "ignore",
+  markdown: { syntaxHighlight: false },
   integrations: [react()],
   vite: {
     plugins: [tailwindcss()],

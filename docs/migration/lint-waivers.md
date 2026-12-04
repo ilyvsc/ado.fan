@@ -62,3 +62,16 @@
 | react/purity                    | apps/admin/admin/forms/modules/fields/DateField.tsx:108           |
 | react/purity                    | apps/admin/shared/components/layout/Footer.tsx:50                 |
 | anti-slop/no-unknown-parameters | apps/admin/features/lyrics/search/hooks/useSongSearch.ts:43       |
+
+## scripts/check-site.ts
+
+Rules narrowed for the landing build.
+
+| Rule                           | Waived                                 | Why                                                                                                                                                                                                                                                                    | Remove when                                    |
+| ------------------------------ | -------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------- |
+| broken link                    | `/blog`, `/tos`, `/privacy`            | The footer is a port of today's footer, and these three have no route on the live site either. Removing links or adding pages is an owner decision.                                                                                                                    | The routes exist or the footer drops the links |
+| file over 300KB                | `index.html`, up to 450KB              | The home page is about 404KB raw. All inline SVG is about 193KB, of which the crown SVG inlined three times is about 94KB, and class attributes are about 142KB. Page weight belongs to the performance pass. Every other file outside `_astro/` keeps the 300KB rule. | The home page is under 300KB                   |
+| image without width and height | images marked `data-description-image` | Markdown images in song descriptions carry no dimensions, and today's site renders them. Only the description sanitiser adds the marker, together with `loading="lazy"`. `alt` is still required.                                                                      | Description images get dimensions at build     |
+
+The em dash rule skips every page under `search/`, `/search` included, because
+lyrics, descriptions and the admin's song titles are content.

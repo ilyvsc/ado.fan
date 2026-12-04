@@ -1,5 +1,6 @@
 import { expect, test } from "bun:test";
 
+import config from "../astro.config.mjs";
 import {
   escapeRawHtml,
   markdownToPlain,
@@ -49,9 +50,45 @@ test("raw html cannot reach the renderer", () => {
   ).not.toContain("<");
 });
 
-test("description headings sit below the section heading", () => {
-  expect(tidyDescriptionHtml('<h1 id="a">A</h1><h5>B</h5>')).toBe(
-    '<h3 id="a">A</h3><h6>B</h6>',
+test("web and mail autolinks survive escaping so they render as links", () => {
+  expect(escapeRawHtml("<https://ado.fan/a> <MAILTO:a@b.c> <javascript:x> <b>")).toBe(
+    "<https://ado.fan/a> <MAILTO:a@b.c> &lt;javascript:x> &lt;b>",
+  );
+});
+
+test("code fences render without a syntax highlighter", () => {
+  expect(config.markdown?.syntaxHighlight).toBe(false);
+});
+
+test("relative images are dropped from rendered descriptions", () => {
+  expect(
+    tidyDescriptionHtml(
+      '<p>a<img __ASTRO_IMAGE_="{&quot;alt&quot;:&quot;x > y&quot;,&quot;src&quot;:&quot;./a.png&quot;}">b<img src="images/a.png" alt="c"><img src="https://r2.ado.fan/a.webp" alt="d"></p>',
+    ),
+  ).toBe(
+    '<p>ab<img data-description-image loading="lazy" src="https://r2.ado.fan/a.webp" alt="d"></p>',
+  );
+});
+
+test("web and root description images are kept, lazy and marked", () => {
+  expect(tidyDescriptionHtml('<img src="/b.webp" alt="b">')).toBe(
+    '<img data-description-image loading="lazy" src="/b.webp" alt="b">',
+  );
+});
+
+test("data images become their alt text", () => {
+  expect(
+    tidyDescriptionHtml('<p><img src="data:image/png;base64,x" alt="a <script> b"></p>'),
+  ).toBe("<p>a &lt;script&gt; b</p>");
+});
+
+test("every description heading and footnote label is an h3", () => {
+  expect(
+    tidyDescriptionHtml(
+      '<h1 id="a">A</h1><h2>B</h2><h6>C</h6><h2 class="sr-only" id="footnote-label">D</h2>',
+    ),
+  ).toBe(
+    '<h3 id="a">A</h3><h3>B</h3><h3>C</h3><h3 class="sr-only" id="footnote-label">D</h3>',
   );
 });
 
@@ -67,5 +104,5 @@ test("links keep web, mail, root and anchor targets only", () => {
     tidyDescriptionHtml(
       '<a href="javascript:alert(1)">a</a><img src="data:text/html,x" alt="b">',
     ),
-  ).toBe('<a>a</a><img alt="b">');
+  ).toBe("<a>a</a>b");
 });

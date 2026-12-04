@@ -9,6 +9,7 @@ const NAMESPACES = [
   'xmlns:image="http://www.google.com/schemas/sitemap-image/1.1"',
   'xmlns:video="http://www.google.com/schemas/sitemap-video/1.1"',
 ].join(" ");
+const XML_FORBIDDEN = /[^\t\n\r\u0020-\uFFFD\u{10000}-\u{10FFFF}]/gu;
 
 interface SitemapPage {
   path: string;
@@ -24,6 +25,7 @@ export function durationToSeconds(duration: string): number {
 
 function escapeXml(text: string): string {
   return text
+    .replaceAll(XML_FORBIDDEN, "")
     .replaceAll("&", "&amp;")
     .replaceAll("<", "&lt;")
     .replaceAll(">", "&gt;")
