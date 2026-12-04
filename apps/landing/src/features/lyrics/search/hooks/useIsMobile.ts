@@ -1,0 +1,19 @@
+import { useSyncExternalStore } from "react";
+
+const MOBILE_QUERY = "(max-width: 767px)";
+
+function watchWidth(onChange: () => void) {
+  const media = window.matchMedia(MOBILE_QUERY);
+  media.addEventListener("change", onChange);
+  return () => {
+    media.removeEventListener("change", onChange);
+  };
+}
+
+export function useIsMobile() {
+  return useSyncExternalStore(
+    watchWidth,
+    () => window.matchMedia(MOBILE_QUERY).matches,
+    () => false,
+  );
+}

@@ -1,0 +1,79 @@
+---
+import SearchApp from "@/features/lyrics/search/SearchApp";
+import { buildSearchIndex } from "@/features/lyrics/search/search";
+import { t } from "@/i18n";
+import Base from "@/layouts/Base.astro";
+import ThemeSelector from "@/shared/components/ThemeSelector.astro";
+import { recommendedSongs } from "@/shared/lib/catalog";
+import { getSongs } from "@/shared/lib/content";
+import { pageTitle, SEO_BASE_URL, SITE_NAME, songPath } from "@/shared/lib/seo";
+import type { HeadMeta } from "@/shared/lib/seo";
+
+const RECOMMENDED_COUNT = 6;
+const PATH = "/search";
+
+const songs = buildSearchIndex(await getSongs());
+
+const head: HeadMeta = {
+  title: pageTitle(t("searchTitle")),
+  description: t("searchDescription"),
+  path: PATH,
+  ogTitle: t("searchTitle"),
+  jsonLd: {
+    "@context": "https://schema.org",
+    "@type": "CollectionPage",
+    "@id": `${SEO_BASE_URL}${PATH}`,
+    url: `${SEO_BASE_URL}${PATH}`,
+    name: t("searchTitle"),
+    description: t("searchDescription"),
+    isPartOf: {
+      "@type": "WebSite",
+      "@id": `${SEO_BASE_URL}/#website`,
+      name: SITE_NAME,
+      url: SEO_BASE_URL,
+    },
+  },
+};
+---
+
+<Base head={head} bodyClass="min-h-dvh bg-background font-sans text-foreground">
+  <noscript slot="head">
+    <style is:inline>
+      [data-search-app] {
+        display: none;
+      }
+    </style>
+  </noscript>
+  <main>
+    <h1 class="sr-only">{t("searchHeading")}</h1>
+    <SearchApp
+      client:idle
+      songs={songs}
+      recommended={recommendedSongs(songs, RECOMMENDED_COUNT)}
+    />
+    <noscript>
+      <div class="mx-auto min-h-screen max-w-3xl px-4 py-6">
+        <h2 class="mb-4 text-sm font-semibold tracking-widest text-ado-primary uppercase">
+          {t("searchAllSongs")}
+        </h2>
+        <ul class="divide-y divide-foreground/5">
+          {
+            songs.map(({ id, title }) => (
+              <li>
+                <a href={songPath(id)} class="flex flex-col px-2 py-3 hover:bg-foreground/3">
+                  <span class="text-sm font-medium text-foreground">{title.english}</span>
+                  {title.japanese && (
+                    <span lang="ja" class="font-jp-sans text-xs text-muted-foreground">
+                      {title.japanese}
+                    </span>
+                  )}
+                </a>
+              </li>
+            ))
+          }
+        </ul>
+      </div>
+    </noscript>
+  </main>
+  <ThemeSelector />
+</Base>

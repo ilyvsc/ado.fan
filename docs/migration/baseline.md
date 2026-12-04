@@ -68,3 +68,21 @@ Command per URL: `bunx lighthouse <url> --form-factor=mobile --only-categories=p
 | `https://ado.fan/lyrics/usseewa` |          95 |            95 | 100 |  2.8 s |  50 ms |   0 | 1.4 s |       3.1 s |
 
 Variance check: a second run of `https://ado.fan/` gave Performance 51, Accessibility 94, SEO 100, LCP 11.1 s, TBT 830 ms, CLS 0. The home page is consistently the weak page (about 51 to 53). Scores come from a local machine and differ from PageSpeed Insights lab data, so compare the migration against these numbers measured the same way.
+
+## After (Astro landing)
+
+### `/search` (against `/lyrics` above)
+
+Measured on 2026-12-03 from `apps/landing/dist`: every `.js` file headless Chromium loaded on a first visit, each gzipped at level 6 and summed, the same method as the baseline. KB is 1024 bytes.
+
+| Chunk                                      | Raw (KB) | Gzip (KB) |
+| ------------------------------------------ | -------: | --------: |
+| `SearchApp` island                         |     24.4 |       7.6 |
+| React DOM renderer (`client`)              |    207.3 |      64.9 |
+| `react`                                    |      7.7 |       2.9 |
+| shared: UI dictionary, lucide core, `clsx` |     11.5 |       5.1 |
+| shared: stored ids, event name             |      0.8 |       0.5 |
+| footer script with GSAP and ScrollTrigger  |    111.3 |      43.8 |
+| **All external JS**                        |    363.0 |     124.8 |
+
+Inline scripts in the HTML add 3.7 KB gzip. HTML is 189.3 KB raw, 28.2 KB at gzip level 9 (baseline `/lyrics` HTML: 125.0 KB raw). The total is 124.8 KB against the baseline's 280.9 KB, so the Preact upgrade is not needed to meet the baseline.

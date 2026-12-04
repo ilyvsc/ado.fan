@@ -379,9 +379,11 @@ const linkClass =
   import gsap from "gsap";
   import { ScrollTrigger } from "gsap/ScrollTrigger";
 
+  import { LAYOUT_CHANGE_EVENT } from "@/shared/lib/events";
+
   gsap.registerPlugin(ScrollTrigger);
 
-  window.addEventListener("ado:layout-change", () => {
+  window.addEventListener(LAYOUT_CHANGE_EVENT, () => {
     ScrollTrigger.refresh();
   });
 

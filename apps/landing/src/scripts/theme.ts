@@ -132,10 +132,15 @@ export function initThemeControls(): void {
     }
   });
 
-  for (const trigger of document.querySelectorAll<HTMLElement>("[data-theme-open]")) {
-    trigger.addEventListener("click", () => {
+  document.addEventListener("click", (event) => {
+    const path = event.composedPath();
+    if (
+      [...document.querySelectorAll("[data-theme-open]")].some((it) => path.includes(it))
+    ) {
       dialog?.showModal();
-    });
+    }
+  });
+  for (const trigger of document.querySelectorAll<HTMLElement>("[data-theme-open]")) {
     trigger.hidden = false;
   }
 
