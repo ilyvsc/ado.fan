@@ -2,5 +2,8 @@
   "name": "ado-fan",
   "private": true,
   "type": "module",
-  "workspaces": ["apps/*"]
+  "workspaces": ["apps/*"],
+  "scripts": {
+    "content:pull": "bun scripts/pull-content.ts"
+  }
 }
