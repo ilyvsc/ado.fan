@@ -2,42 +2,45 @@
 
 Guidance for LLM when working in this repository.
 
-## Technology Stack & Patterns
+## Repository
 
-### Patterns Rules
+A bun workspace with two apps:
+
+- `apps/landing`: Astro, static output. It is the public site at ado.fan. Read [`apps/landing/CLAUDE.md`](./apps/landing/CLAUDE.md) before touching it.
+- `apps/admin`: Next.js App Router, Prisma and better-auth. It is the content admin, not the public site. Read [`apps/admin/CLAUDE.md`](./apps/admin/CLAUDE.md) before touching it.
+
+Rules that bind both:
+
+- Apps never import each other. Each `tsconfig` includes only its own tree and defines no alias that points outside it. A cross-app import fails typecheck.
+- Code both apps need and that is tiny (for example `lib/color.ts`) is copied, never shared through a package.
+- The content repo is the only interface between the apps. Admin's exporter writes the fixtures layout, landing reads it from `content/`. `bun run content:pull` fetches it; `content/` is gitignored and is not a submodule.
+- [`DESIGN.md`](./DESIGN.md) records the existing design: tokens, song themes, dark mode, fonts and breakpoints. It is a locked system, not a suggestion.
+
+## Process Rules
 
 Hard Rules:
 
 - Never assume file contents, paths, or project structure. Verify first.
 - Never use arbitrary TailwindCSS classes or hardcoded values.
 - Never use `npm`, use `bun` or `pnpm`.
-- Never add comments unless explicitly requested.
-- Never create client components unless interactivity requires them.
+- Never add comments unless explicitly requested. A deliberate shortcut gets a short `ponytail:` note only where the repo already uses one.
+- Never hydrate a component (a React client component, an Astro `client:` directive) unless interactivity requires it.
+- Landing UI copy comes only from the typed dictionary `src/i18n/ui/en.ts` through `t(key)`. Never hardcode it.
 
 Preferred Patterns:
 
-- Prefer Server Components.
 - Prefer existing abstractions over creating new ones.
 - Prefer early returns over nested conditionals.
 - Prefer composition over duplication.
+- Nothing is added for what a few lines or a platform feature does.
 
-Folder Conventions:
+Commit by explicit path.
 
-- `app/` routing only; `features/<domain>/` domain code; `shared/` cross-feature reuse; `server/db/` data layer; `types/` shared domain types (`@/types/*`).
-- Inside a feature/section dir: single-file section stays flat; a section with 2+ files gets its own folder (e.g. `features/home/components/who-is-ado/`).
-- Import via aliases, never deep `@/shared/*` paths: `@/lib` `@/hooks` `@/schemas` `@/providers` `@/components` `@/constants` `@/i18n` → `shared/*`; `@/db` → `server/db`; `@/types` → `types`; `@/*` → root.
+## Gates
 
-### Core Stack
+`bun run check` is the gate. It pulls the content, syncs Astro, runs `oxfmt --check .` and `oxlint --deny-warnings .`, typechecks both apps, runs the tests, builds the landing and runs `scripts/check-site.ts`. A task is not done until it passes.
 
-- React 19
-- Tailwind CSS v4
-- Next.js App Router (current stable)
-- TypeScript (strict mode enabled)
-- GSAP (timelines and ScrollTrigger only)
-- Prisma ORM + PostgreSQL
-- shadcn/ui + Radix UI primitives
-
-### Icon Libraries
+## Icon Libraries
 
 - General UI icons → Use `lucide-react`
 - Brand icons → Use `@icons-pack/react-simple-icons`
@@ -46,7 +49,7 @@ Folder Conventions:
 
 ## Styling Implementation
 
-1. PRIMARY SOURCE: CSS variables in `styles/globals.css`
+1. PRIMARY SOURCE: CSS variables in the app's `styles/globals.css`
 2. FALLBACK: Tailwind color utilities (only if variables don't exist)
 3. NEVER: Hardcoded `hex`/`rgb`/`hsl` values
 
@@ -64,10 +67,14 @@ Check `styles/globals.css` for current list. Common variables:
 
 ### Theme colors
 
-For song theme colors, use [`@/lib/color`](./shared/lib/color.ts).
+For song theme colors, use `lib/color.ts` (admin copy: [`apps/admin/shared/lib/color.ts`](./apps/admin/shared/lib/color.ts)).
 `getContrastColor` picks readable white or black text from a six-digit hex
 color. `getThemeSurface` makes a softer `oklch()` background from that same
-color. Use both results together for themed sections.
+color. Use both results together for themed sections. Per-song values reach CSS as custom properties only.
+
+### Hallmark floor
+
+Every new surface: tokens at `:root` only, no `transition: all`, never animate width, height, top or left, `overflow-x: clip` on `html` and `body`, visible `:focus-visible`, a reduced-motion fallback, content readable with scripting off.
 
 ### Common Mistakes & Corrections
 
@@ -83,87 +90,52 @@ color. Use both results together for themed sections.
 
 ```tsx
 <div className="bg-blue-500 text-white" /> // incorrect
-<div className="bg-primary text-foreground" /> // correct
+<div className="bg-ado-primary text-ado-primary-foreground" /> // correct
 ```
 
+Merge conditional classes with `cn()` from the app's `lib/utils`:
+
 ```tsx
-import { cn } from "@/lib/utils"; // use for merging complex conditions
 <div
   className={cn("base-class", condition && "conditional-class", className)}
-/>;
+/>
 ```
-
-## Internationalization (i18n)
-
-Lingui v6 + `@lingui/swc-plugin` (required to compile macros; works under Turbopack). Wired in `shared/i18n/`, root layout, `next.config.ts`, and `lingui.config.ts`.
-
-Rules:
-
-- Never hardcode user-facing copy. Wrap it in a macro.
-- Source catalogs: `shared/i18n/locales/<locale>/messages.po` (committed). Compiled `messages.ts` are generated, gitignored, and built automatically by `dev` and `build`.
-- After adding/changing strings: `bun i18n:extract`, then translate the `.po`. `i18n:compile` runs on `dev`/`build`.
-
-Author with macros from `@lingui/react/macro` (works in Server **and** Client Components — `setI18n` in the root layout makes RSC work without `"use client"`):
-
-```tsx
-import { Trans, useLingui } from "@lingui/react/macro";
-
-export function Hero() {
-  const { t } = useLingui();
-  return (
-    <section aria-label={t`Hero section`}>
-      <h1>
-        <Trans>Japan's anonymous superstar</Trans>
-      </h1>
-    </section>
-  );
-}
-```
-
-Strings defined outside JSX (constants, arrays) — use the `msg` macro (lazy), render later with `i18n._`:
-
-```tsx
-import { msg } from "@lingui/core/macro";
-import { useLingui } from "@lingui/react/macro";
-
-const NAV = [msg`Home`, msg`Lyrics`, msg`Timeline`];
-// in a component:
-const { i18n } = useLingui();
-NAV.map((label) => i18n._(label));
-```
-
-Add a locale: add it to `Locale` in `shared/i18n/types.ts` — `appRouterI18n` loads its catalog dynamically (per-locale code-split). `romaji` (`locale: false`) reuses the default catalog.
-
-Pseudolocalization (dev QA to surface untranslated strings): add `pseudoLocale: "pseudo"` to `lingui.config.ts`, add `"pseudo"` to its `locales`, then `bun i18n:extract && bun i18n:compile`.
 
 ## References
 
 Load relevant installed skills before work. Each link points to its instruction
 file.
 
-- [caveman](./.claude/skills/caveman/SKILL.md) - Load for every task. Keep the solution simple.
-- [gsap-react](./.claude/skills/gsap-react/SKILL.md) - GSAP in React.
-- [gsap-scrolltrigger](./.claude/skills/gsap-scrolltrigger/SKILL.md) - ScrollTrigger animations.
+Every task:
 
-### Authentication
+- [caveman](./.claude/skills/caveman/SKILL.md) - Keep the solution simple.
+- ponytail - Laziest solution that works (plugin skill, no file in this repo).
+- [antislop](./.claude/skills/antislop/SKILL.md) - The core filter.
+- [antislop-code](./.claude/skills/antislop-code/SKILL.md) - Code comment hygiene.
+- [antislop-ui](./.claude/skills/antislop-ui/SKILL.md) - UI and visual rules.
+- [antislop-copywriting](./.claude/skills/antislop-copywriting/SKILL.md) - Copy and tone.
+- [antislop-human](./.claude/skills/antislop-human/SKILL.md) - Contrast, keyboard, focus and states.
+- [antislop-layoutmobile](./.claude/skills/antislop-layoutmobile/SKILL.md) - Layouts from phone to desktop.
 
-- [better-auth](./.claude/skills/better-auth/SKILL.md) - Providers, MFA, passkeys, and plugins.
+Any new or changed surface:
 
-### Code Guidelines
+- [hallmark](./.claude/skills/hallmark/SKILL.md) - Pre-flight reads `DESIGN.md`; run `sloplint --render` before handing back.
 
-React:
-
-- [react-best-practices](./.claude/skills/react-best-practices/SKILL.md) - Performance, rendering, and state.
-- [react-patterns](./.claude/skills/react-patterns/SKILL.md) - Components, hooks, and reuse.
-- [react-doctor](./.claude/skills/react-doctor/SKILL.md) - React diagnostics.
-
-Next.js:
-
-- [nextjs-data-fetching](./.claude/skills/nextjs-data-fetching/SKILL.md) - Data fetching, caching, Server Actions, and loading states.
-
-### Web Guidelines
+Web (both apps):
 
 - [seo-audit](./.claude/skills/seo-audit/SKILL.md) - SEO, metadata, and search optimization.
 - [web-design-guidelines](./.claude/skills/web-design-guidelines/SKILL.md) - UI design, layout, and user experience.
+
+Landing only:
+
+- [gsap-scrolltrigger](./.claude/skills/gsap-scrolltrigger/SKILL.md) - ScrollTrigger animations. GSAP timelines and ScrollTrigger only, in plain `<script>` modules, no `@gsap/react`.
+
+Admin only (`apps/admin`):
+
+- [better-auth](./.claude/skills/better-auth/SKILL.md) - Providers, MFA, passkeys, and plugins.
+- [react-best-practices](./.claude/skills/react-best-practices/SKILL.md) - Performance, rendering, and state.
+- [react-patterns](./.claude/skills/react-patterns/SKILL.md) - Components, hooks, and reuse.
+- [react-doctor](./.claude/skills/react-doctor/SKILL.md) - React diagnostics.
+- [nextjs-data-fetching](./.claude/skills/nextjs-data-fetching/SKILL.md) - Data fetching, caching, Server Actions, and loading states.
 
 Load all applicable skills and rules for every task.
