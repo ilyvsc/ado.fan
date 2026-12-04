@@ -203,7 +203,7 @@ async function main() {
   try {
     await clearDatabase();
 
-    const path = join(import.meta.dirname, "fixtures");
+    const path = process.env.CONTENT_DIR ?? join(import.meta.dirname, "../../../content");
 
     const songs = normalizeSongs(loadSongs(path));
     const seededSongIds = new Set(songs.map((s) => s.id));
