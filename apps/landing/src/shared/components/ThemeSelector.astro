@@ -1,0 +1,202 @@
+---
+import { Monitor, Moon, Sun, X } from "lucide-react";
+
+import { t } from "@/i18n";
+import { assetUrl } from "@/shared/lib/assets";
+
+const themes = [
+  {
+    id: "default",
+    name: t("themeNameDefault"),
+    japanese: undefined,
+    cover: assetUrl("avatar/ado-chando-avatar"),
+  },
+  {
+    id: "shoka",
+    name: t("themeNameShoka"),
+    japanese: t("themeJapaneseShoka"),
+    cover: assetUrl("songs/shoka"),
+  },
+  {
+    id: "himawari",
+    name: t("themeNameHimawari"),
+    japanese: t("themeJapaneseHimawari"),
+    cover: assetUrl("songs/himawari"),
+  },
+  {
+    id: "uta",
+    name: t("themeNameUta"),
+    japanese: t("themeJapaneseUta"),
+    cover: assetUrl("songs/new-genesis"),
+  },
+  {
+    id: "sakura-biyori-time-machine",
+    name: t("themeNameSakura"),
+    japanese: t("themeJapaneseSakura"),
+    cover: assetUrl("songs/sakura-biyori-time-machine"),
+  },
+];
+
+const modes = [
+  { value: "light", icon: Sun, label: t("themeModeLight") },
+  { value: "dark", icon: Moon, label: t("themeModeDark") },
+  { value: "system", icon: Monitor, label: t("themeModeAuto") },
+];
+
+const coverAlt = (name: string) => t("themeCoverAlt").replace("{name}", name);
+---
+
+<dialog
+  id="theme-selector"
+  data-theme-dialog
+  aria-labelledby="theme-selector-title"
+  aria-describedby="theme-selector-description"
+  class="m-auto max-h-dvh w-full max-w-lg overflow-x-hidden overflow-y-auto rounded-xl border border-foreground/10 bg-background p-0 text-foreground shadow-lg transition duration-200 backdrop:bg-black/80 backdrop:transition-opacity backdrop:duration-200 motion-reduce:backdrop:transition-none sm:rounded-lg md:max-w-2xl lg:max-w-5xl starting:scale-95 starting:opacity-0 starting:backdrop:opacity-0"
+>
+  <div class="flex h-full flex-col md:flex-row">
+    <div class="relative hidden w-72 shrink-0 overflow-hidden md:block lg:min-h-96">
+      {
+        themes.map(({ id, name, japanese, cover }) => (
+          <div data-theme-panel={id} hidden={id !== "default"}>
+            <img
+              src={cover}
+              alt={coverAlt(name)}
+              width="500"
+              height="500"
+              loading="lazy"
+              class="absolute inset-0 size-full object-cover"
+            />
+            <div class="absolute inset-0 bg-linear-to-t from-black/90 via-black/20 to-transparent" />
+            <div class="absolute inset-x-0 bottom-0 flex flex-col gap-0.5 p-5">
+              <span class="font-serif text-3xl leading-none text-white">{name}</span>
+              {japanese && (
+                <span lang="ja" class="text-sm tracking-widest text-white/70">
+                  {japanese}
+                </span>
+              )}
+            </div>
+          </div>
+        ))
+      }
+    </div>
+
+    <div class="flex flex-1 flex-col gap-4 p-4 sm:gap-5 sm:p-6">
+      <div class="flex flex-col gap-1">
+        <h2
+          id="theme-selector-title"
+          class="font-serif text-2xl leading-none text-foreground sm:text-3xl"
+        >
+          {t("themeTitle")}
+        </h2>
+        <p
+          id="theme-selector-description"
+          class="text-xs leading-relaxed text-muted-foreground sm:text-base"
+        >
+          {t("themeDescription")}
+        </p>
+      </div>
+
+      <div class="grid grid-cols-2 gap-1.5 sm:grid-cols-3 sm:gap-2 md:grid-cols-2 lg:grid-cols-4">
+        {
+          themes.map(({ id, name, japanese, cover }) => (
+            <button
+              type="button"
+              data-song-theme={id}
+              aria-pressed={id === "default"}
+              aria-label={t("themeCardLabel").replace("{name}", name)}
+              class="group relative w-full cursor-pointer overflow-hidden rounded-md border border-foreground/10 transition duration-300 ease-out last:odd:col-span-2 hover:border-ado-primary/50 aria-pressed:border-ado-primary aria-pressed:ring-2 aria-pressed:ring-ado-primary sm:last:odd:col-span-1 md:aria-pressed:hidden"
+            >
+              <span class="flex items-center gap-2 sm:block">
+                <span class="relative block size-22 shrink-0 overflow-hidden sm:aspect-square sm:size-auto lg:aspect-2/3">
+                  <img
+                    src={cover}
+                    alt={coverAlt(name)}
+                    width="500"
+                    height="500"
+                    loading="lazy"
+                    class="absolute inset-0 size-full object-cover transition-transform duration-500 ease-out group-hover:scale-105"
+                  />
+                  <span class="absolute inset-0 hidden bg-linear-to-t from-black/90 via-black/20 to-transparent sm:block" />
+                  <span class="absolute inset-x-0 bottom-0 hidden flex-col p-2 sm:flex">
+                    <span class="text-left font-serif text-sm leading-tight font-black text-white md:text-lg">
+                      {name}
+                    </span>
+                    {japanese && (
+                      <span
+                        lang="ja"
+                        class="text-left font-jp-sans text-xs leading-tight text-white/70"
+                      >
+                        {japanese}
+                      </span>
+                    )}
+                  </span>
+                </span>
+
+                <span class="flex flex-col sm:hidden">
+                  <span class="text-left font-serif text-lg leading-tight font-black text-foreground">
+                    {name}
+                  </span>
+                  {japanese && (
+                    <span
+                      lang="ja"
+                      class="text-left font-jp-sans text-base leading-tight text-muted-foreground"
+                    >
+                      {japanese}
+                    </span>
+                  )}
+                </span>
+              </span>
+            </button>
+          ))
+        }
+      </div>
+
+      <div class="flex flex-col gap-2 sm:max-w-xs">
+        <div class="flex flex-col gap-0.5">
+          <span id="theme-appearance" class="text-sm font-medium text-foreground">
+            {t("themeAppearance")}
+          </span>
+          <span class="text-xs text-muted-foreground">
+            {t("themeAppearanceDescription")}
+          </span>
+        </div>
+        <div
+          role="group"
+          aria-labelledby="theme-appearance"
+          class="inline-flex overflow-hidden rounded-md border border-foreground/10"
+        >
+          {
+            modes.map(({ value, icon: Icon, label }) => (
+              <button
+                type="button"
+                data-theme-mode={value}
+                aria-pressed={value === "system"}
+                aria-label={t("themeModeLabel").replace("{mode}", label)}
+                class="flex flex-1 cursor-pointer items-center justify-center gap-1.5 border-r border-foreground/10 px-3 py-2 text-xs font-medium text-muted-foreground transition-colors duration-200 last:border-r-0 hover:bg-foreground/5 hover:text-foreground focus-visible:-outline-offset-2 aria-pressed:bg-foreground/10 aria-pressed:text-foreground"
+              >
+                <Icon className="size-3.5 shrink-0" aria-hidden="true" />
+                <span>{label}</span>
+              </button>
+            ))
+          }
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <form method="dialog" class="absolute top-2 right-2">
+    <button
+      aria-label={t("themeClose")}
+      class="flex cursor-pointer rounded-sm p-2 text-foreground opacity-70 transition-opacity hover:opacity-100"
+    >
+      <X className="size-4" aria-hidden="true" />
+    </button>
+  </form>
+</dialog>
+
+<style is:global>
+  html:has(#theme-selector[open]) {
+    overflow: hidden;
+    scrollbar-gutter: stable;
+  }
+</style>

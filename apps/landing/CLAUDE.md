@@ -7,7 +7,7 @@ The landing is the public site at ado.fan. It reads the content repo from `conte
 ## Astro Rules
 
 - `output: "static"`. No adapter, no server routes, no Prisma, no better-auth, no Radix, no shadcn, no `pg`.
-- Astro components by default. React only inside the islands listed below.
+- Astro components by default. React only inside the islands listed below. React icon components rendered without a `client:` directive become static HTML and are not islands.
 - Content collections use `glob` loaders and validate every file with `z` from `astro/zod`. Invalid content fails the build with the file path in the error. The schema lives here and is never shared with the admin.
 - Data helpers are small functions over `getCollection`. Nothing is cached; the build is the cache.
 - Tailwind v4 through `@tailwindcss/vite`. Colour only from the variables in `styles/globals.css`, see [`DESIGN.md`](../../DESIGN.md).

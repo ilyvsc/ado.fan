@@ -1,6 +1,7 @@
 ---
 import { Font } from "astro:assets";
 
+import Footer from "@/shared/components/Footer.astro";
 import PageHead from "@/shared/components/PageHead.astro";
 import type { HeadMeta } from "@/shared/lib/seo";
 import "@/styles/globals.css";
@@ -8,9 +9,10 @@ import "@/styles/globals.css";
 interface Props {
   head: HeadMeta;
   bodyClass?: string;
+  footer?: boolean;
 }
 
-const { head, bodyClass } = Astro.props;
+const { head, bodyClass, footer = true } = Astro.props;
 ---
 
 <html lang="en">
@@ -49,9 +51,13 @@ const { head, bodyClass } = Astro.props;
   </head>
   <body class={bodyClass}>
     <slot />
+    {footer && <Footer />}
     <script>
       import { inject } from "@vercel/analytics";
 
+      import { initThemeControls } from "@/scripts/theme";
+
+      initThemeControls();
       inject();
     </script>
   </body>
