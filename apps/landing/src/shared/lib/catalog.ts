@@ -41,6 +41,13 @@ const folderOf = (path: string) => path.slice(0, path.lastIndexOf("/"));
 
 const releaseYear = (song: SongListItem) => Number(song.releaseDate.slice(0, 4));
 
+export function byTitle(a: SongListItem, b: SongListItem): number {
+  return (
+    titles.compare(a.title.english, b.title.english) ||
+    titles.compare(a.title.japanese, b.title.japanese)
+  );
+}
+
 function assertUnique(kind: string, entries: Array<Sourced & { key: string }>): void {
   const sources = new Map<string, Array<string>>();
   for (const { key, source } of entries) {
@@ -147,11 +154,7 @@ export function assembleCatalog(files: {
         lyrics: lyrics.get(data.id) ?? [],
       }),
     )
-    .toSorted(
-      (a, b) =>
-        titles.compare(a.title.english, b.title.english) ||
-        titles.compare(a.title.japanese, b.title.japanese),
-    );
+    .toSorted(byTitle);
 
   return { songs, lyrics };
 }
@@ -163,7 +166,7 @@ export function toListItem({
   releaseDate,
   coverArt,
   themeColor,
-}: Song): SongListItem {
+}: SongListItem): SongListItem {
   return { id, title, length, releaseDate, coverArt, themeColor };
 }
 
