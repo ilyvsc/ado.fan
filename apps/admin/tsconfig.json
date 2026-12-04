@@ -1,16 +1,12 @@
 {
+  "extends": "../../tsconfig.base.json",
   "compilerOptions": {
-    "target": "ES2023",
     "lib": ["dom", "dom.iterable", "esnext"],
     "module": "esnext",
-    "moduleResolution": "bundler",
     "allowImportingTsExtensions": true,
-    "resolveJsonModule": true,
     "jsx": "react-jsx",
     "allowJs": true,
-    "skipLibCheck": true,
     "esModuleInterop": true,
-    "isolatedModules": true,
     "incremental": true,
     "paths": {
       "@/*": ["./*"],
@@ -24,13 +20,7 @@
       "@/i18n/*": ["./shared/i18n/*"],
       "@/constants/*": ["./shared/constants/*"]
     },
-    "plugins": [{ "name": "next" }],
-    "noEmit": true,
-    "strict": true,
-    "noImplicitAny": true,
-    "strictFunctionTypes": true,
-    "noUncheckedIndexedAccess": true,
-    "useUnknownInCatchVariables": true
+    "plugins": [{ "name": "next" }]
   },
   "include": [
     "**/*.ts",
