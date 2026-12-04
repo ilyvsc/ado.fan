@@ -1,0 +1,29 @@
+import { expect, test } from "bun:test";
+
+import { assetUrl } from "../src/shared/lib/assets";
+
+test("assetUrl", () => {
+  expect(assetUrl("songs/zero")).toBe("https://r2.ado.fan/songs/zero.webp");
+  expect(assetUrl("/songs/zero")).toBe("https://r2.ado.fan/songs/zero.webp");
+  expect(assetUrl("")).toBe("");
+});
+
+test("assetUrl returns absolute http urls unchanged", () => {
+  for (const url of [
+    "https://i.scdn.co/image/ab67616d0000b2730f7bef8299e3738350d6846e",
+    "http://example.com/artwork.jpg",
+    "https://r2.ado.fan/songs/zero.webp",
+  ]) {
+    expect(assetUrl(url)).toBe(url);
+  }
+});
+
+test("assetUrl reads PUBLIC_CDN_URL and drops its trailing slash", () => {
+  const previous = process.env.PUBLIC_CDN_URL;
+  process.env.PUBLIC_CDN_URL = "https://cdn.example/";
+  try {
+    expect(assetUrl("songs/zero")).toBe("https://cdn.example/songs/zero.webp");
+  } finally {
+    process.env.PUBLIC_CDN_URL = previous ?? "";
+  }
+});
