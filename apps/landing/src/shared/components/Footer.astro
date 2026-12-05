@@ -376,34 +376,12 @@ const linkClass =
 </footer>
 
 <script>
-  import gsap from "gsap";
-  import { ScrollTrigger } from "gsap/ScrollTrigger";
+  import { revealOnScroll } from "@/shared/lib/reveal";
 
-  import { LAYOUT_CHANGE_EVENT } from "@/shared/lib/events";
-
-  gsap.registerPlugin(ScrollTrigger);
-
-  window.addEventListener(LAYOUT_CHANGE_EVENT, () => {
-    ScrollTrigger.refresh();
-  });
-
-  gsap.matchMedia().add("(prefers-reduced-motion: no-preference)", () => {
-    gsap.fromTo(
-      "[data-footer]",
-      { opacity: 0, y: 20 },
-      {
-        opacity: 1,
-        y: 0,
-        duration: 1,
-        ease: "power2.out",
-        scrollTrigger: {
-          trigger: "[data-footer]",
-          start: "top bottom",
-          once: true,
-        },
-      },
-    );
-  });
+  const footer = document.querySelector<HTMLElement>("[data-footer]");
+  if (footer) {
+    revealOnScroll(footer, [footer], { duration: 1000 });
+  }
 
   const cards = document.querySelectorAll<HTMLElement>(
     "[data-contributor-card]",

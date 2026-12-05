@@ -189,7 +189,6 @@ const action =
             type="button"
             data-favorite={song.id}
             aria-pressed="false"
-            hidden
             class:list={[
               action,
               "group cursor-pointer aria-pressed:bg-(--theme-contrast)/25 aria-pressed:hover:bg-(--theme-contrast)/30",
@@ -205,7 +204,6 @@ const action =
           <button
             type="button"
             data-share
-            hidden
             aria-label={t("songShareLabel")}
             class:list={[action, "cursor-pointer"]}
           >
@@ -274,7 +272,6 @@ const action =
         return done;
       });
     });
-    button.hidden = false;
   }
 </script>
 
@@ -308,6 +305,5 @@ const action =
     });
     addRecentSong(songId);
     render();
-    favorite.hidden = false;
   }
 </script>

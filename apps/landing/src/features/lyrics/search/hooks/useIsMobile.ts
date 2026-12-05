@@ -11,9 +11,9 @@ function watchWidth(onChange: () => void) {
 }
 
 export function useIsMobile() {
-  return useSyncExternalStore(
+  return useSyncExternalStore<boolean | undefined>(
     watchWidth,
     () => window.matchMedia(MOBILE_QUERY).matches,
-    () => false,
+    () => undefined,
   );
 }

@@ -71,18 +71,84 @@ Variance check: a second run of `https://ado.fan/` gave Performance 51, Accessib
 
 ## After (Astro landing)
 
-### `/search` (against `/lyrics` above)
+Measured on 2026-12-04 from branch `feat/astro-migration`: commit `b9491fb` plus the performance pass of the Hallmark audit task. KB is 1024 bytes. Routes moved: `/lyrics` is now `/search`, `/lyrics/<song>` is `/search/<song>`.
 
-Measured on 2026-12-03 from `apps/landing/dist`: every `.js` file headless Chromium loaded on a first visit, each gzipped at level 6 and summed, the same method as the baseline. KB is 1024 bytes.
+### What is not like for like
 
-| Chunk                                      | Raw (KB) | Gzip (KB) |
-| ------------------------------------------ | -------: | --------: |
-| `SearchApp` island                         |     24.4 |       7.6 |
-| React DOM renderer (`client`)              |    207.3 |      64.9 |
-| `react`                                    |      7.7 |       2.9 |
-| shared: UI dictionary, lucide core, `clsx` |     11.5 |       5.1 |
-| shared: stored ids, event name             |      0.8 |       0.5 |
-| footer script with GSAP and ScrollTrigger  |    111.3 |      43.8 |
-| **All external JS**                        |    363.0 |     124.8 |
+- "Before" is production on Vercel. "After" is the static build behind a Cloudflare quick tunnel, which serves gzip with `Cache-Control: no-store`, adds Cloudflare's email obfuscation script and has no `/_vercel/insights` script.
+- The preview server and the quick tunnel send `X-Robots-Tag: noindex`, so SEO through the tunnel stops at 69. On a local server without that header it is 100.
+- The baseline is one run per URL, "after" is the median of three. Production was measured again on 2026-12-04, three runs, to show day to day drift.
+- The after build reads the committed content repo (third party cover URLs), production reads its database.
+- Tunnel timings move with the network: the `/search` build without the preconnect below gave LCP medians of 2.7s, 3.0s and 3.1s in three batches, and the unchanged port 2.5s and 3.3s.
 
-Inline scripts in the HTML add 3.7 KB gzip. HTML is 189.3 KB raw, 28.2 KB at gzip level 9 (baseline `/lyrics` HTML: 125.0 KB raw). The total is 124.8 KB against the baseline's 280.9 KB, so the Preact upgrade is not needed to meet the baseline.
+### Lighthouse, mobile
+
+Same Lighthouse 13.7.0, Chrome for Testing 159 and command as the baseline. "Local" is the same build from a temporary gzip server on `127.0.0.1`, three runs, median.
+
+| Page and measurement         | Perf | A11y | SEO |   LCP |   TBT |   CLS |  FCP | Speed Index |
+| ---------------------------- | ---: | ---: | --: | ----: | ----: | ----: | ---: | ----------: |
+| Home, before (baseline)      |   53 |   94 | 100 | 11.5s | 680ms |     0 | 1.5s |        5.6s |
+| Home, before (2026-12-04)    |   54 |   94 | 100 | 11.3s | 698ms | 0.006 | 1.5s |        4.6s |
+| Home, after (tunnel)         |   99 |   96 |  69 |  1.3s | 115ms |     0 | 1.3s |        2.2s |
+| Home, after (local)          |  100 |   96 | 100 |  1.1s |  61ms |     0 | 1.1s |        1.5s |
+| Search, before (baseline)    |   97 |   92 | 100 |  1.4s | 100ms |     0 | 1.4s |        3.9s |
+| Search, before (2026-12-04)  |   98 |   92 | 100 |  1.4s | 106ms |     0 | 1.4s |        3.8s |
+| Search, after (tunnel)       |   98 |   96 |  69 |  2.4s |   0ms |     0 | 1.3s |        2.0s |
+| Search, after (local)        |   98 |   96 | 100 |  2.4s |   0ms |     0 | 0.9s |        0.9s |
+| Usseewa, before (baseline)   |   95 |   95 | 100 |  2.8s |  50ms |     0 | 1.4s |        3.1s |
+| Usseewa, before (2026-12-04) |   94 |   95 | 100 |  3.0s |  59ms |     0 | 1.4s |        3.1s |
+| Usseewa, after (tunnel)      |   96 |   97 |  69 |  2.8s |   2ms |     0 | 1.1s |        1.1s |
+| Usseewa, after (local)       |   97 |   97 | 100 |  2.7s |   0ms |     0 | 0.9s |        0.9s |
+
+Tunnel runs: Home perf 99, 99, 99; Search 98, 97, 98 (LCP 2.4, 2.5, 2.3s); Usseewa 96, 98, 95 (LCP 2.8, 2.3, 2.9s). One of three local home runs scored 88 with an LCP of 3.3s: the hero intro animation sometimes starts before the first paint. The unchanged port shows the same split (1 of 6 local runs, as often as the final build).
+
+### Not equal or better
+
+- Search LCP, 2.4s against 1.4s. Production's largest paint there is a footer paragraph under a loading skeleton, with no song on screen. Ours is the first recommended cover, a 440px, 88KB third party JPEG shown at 128px. FCP and Speed Index, which cover when content appears, are better. Smaller covers would help and need a change to image hosting, which this pass does not make. The gain was not measured.
+- Search HTML, 235.5KB raw against 125.0KB, 29.6KB gzip against 29.3KB on 2026-12-04. Production sends a skeleton. Ours holds 24 song cards (as a list and as a grid, so phones do not jump), every song link for visitors without scripts and the search index for the island.
+- SEO through the tunnel: the `noindex` header, see above.
+
+### JavaScript per route
+
+Every `.js` file headless Chromium loaded on a first visit at 412 x 823 and a full scroll, each gzipped at level 6 and summed. Inline scripts are listed apart, as the baseline did not count Next's inline payload.
+
+| Route (before route)                   | Before First Load JS raw / gzip | After external JS raw / gzip | After inline JS gzip |
+| -------------------------------------- | ------------------------------: | ---------------------------: | -------------------: |
+| `/` (`/`)                              |                   897.0 / 282.9 |                 131.0 / 52.3 |                  1.9 |
+| `/search` (`/lyrics`)                  |                   889.8 / 280.9 |                 262.3 / 84.6 |                  3.7 |
+| `/search/usseewa` (`/lyrics/usseewa`)  |                   891.9 / 277.1 |                 248.2 / 81.0 |                  4.0 |
+| `/search/zero` (a song without lyrics) |                   891.9 / 277.1 |                    1.9 / 1.2 |                  2.1 |
+| `/404` (`/_not-found`)                 |                   568.2 / 166.4 |                        0 / 0 |                  1.9 |
+
+`/search` by file: React DOM renderer 207.3 / 64.2, JSX runtime with the UI dictionary, lucide core and `clsx` 21.0 / 8.9, `SearchApp` 24.7 / 7.7, `react` 7.7 / 2.9, three small scripts 1.5 / 0.9. The islands are far under the baseline, so the Preact fallback was not needed.
+
+### HTML and CSS
+
+| Route             | Before HTML raw / gzip | After HTML raw / gzip |
+| ----------------- | ---------------------: | --------------------: |
+| `/`               |           444.4 / 93.3 |          333.9 / 53.2 |
+| `/search`         |           125.0 / 29.3 |          235.5 / 29.6 |
+| `/search/usseewa` |           159.4 / 33.9 |           97.1 / 22.8 |
+| `/search/zero`    |           not recorded |           48.1 / 12.8 |
+| `/404`            |           not recorded |            10.8 / 3.8 |
+
+Before raw sizes are the baseline build, before gzip sizes are production's HTML on 2026-12-04. CSS went from 4 files, 439.1KB raw and 121.4KB gzip, to 1 file, 89.0KB raw and 13.5KB gzip.
+
+### The performance pass
+
+"Without" is the same build without that change; for the first four rows that is `b9491fb`. Layout shift was reproduced by delaying every script by 1.2s in headless Chromium.
+
+| Change                                                                               | Measure                                                          |            Without |            With |
+| ------------------------------------------------------------------------------------ | ---------------------------------------------------------------- | -----------------: | --------------: |
+| Footer and song credits fade with IntersectionObserver and CSS, no GSAP              | External JS gzip on `/search`, `/search/usseewa`, `/search/zero` | 127.5, 124.1, 44.2 | 84.6, 81.0, 1.2 |
+| The lyrics island renders its default view at build; Save and Share keep their space | Layout shift on `/search/usseewa`                                |              0.291 |          0.0002 |
+| Until the width is known, `/search` carries both views and CSS picks one             | Layout shift on `/search`, phone                                 |              0.115 |               0 |
+| The crown drawing is defined once on the home page                                   | `/` HTML raw / gzip KB                                           |       394.8 / 80.2 |    333.9 / 53.2 |
+| The hero face is preloaded on `/` only                                               | Local layout shift on `/`, 7 interleaved runs each               |     0.002 to 0.010 |               0 |
+| `/search` connects early to the host of the first recommended cover                  | Tunnel LCP / perf on `/search`, 5 interleaved runs each          |          2.7s / 96 |       2.3s / 98 |
+
+Tried and removed: loading the first recommended covers eagerly. It helped locally (3.3s to 2.5s) and hurt through the tunnel (median 3.9s against 3.1s, 4 interleaved runs), most likely because the image then arrived while its entrance fade was still fully transparent.
+
+Not done: the island chunk carries the whole dictionary. Keeping only the keys the islands use would save about 6KB gzip on `/search` and lyrics pages (that chunk goes from 9.0KB to 2.7KB in a trial strip), but needs a second dictionary file next to `en.ts`.
+
+Japanese web fonts stay off. The measured options are in [`jp-fonts.md`](./jp-fonts.md).

@@ -6,6 +6,10 @@ export function isWebUrl(url: string): boolean {
   return ABSOLUTE_URL.test(url);
 }
 
+export function webOrigin(url: string): string | undefined {
+  return isWebUrl(url) && URL.canParse(url) ? new URL(url).origin : undefined;
+}
+
 export function assetUrl(path: string): string {
   if (!path || isWebUrl(path)) {
     return path;

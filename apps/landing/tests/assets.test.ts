@@ -1,6 +1,6 @@
 import { expect, test } from "bun:test";
 
-import { assetUrl, isWebUrl } from "../src/shared/lib/assets";
+import { assetUrl, isWebUrl, webOrigin } from "../src/shared/lib/assets";
 
 test("assetUrl", () => {
   expect(assetUrl("songs/zero")).toBe("https://r2.ado.fan/songs/zero.webp");
@@ -48,4 +48,11 @@ test("assetUrl keeps an image or video extension the path already has", () => {
 test("assetUrl treats other dots as part of the name", () => {
   expect(assetUrl("songs/vol.2")).toBe("https://r2.ado.fan/songs/vol.2.webp");
   expect(assetUrl("songs.png/zero")).toBe("https://r2.ado.fan/songs.png/zero.webp");
+});
+
+test("only a web url has an origin worth connecting to early", () => {
+  expect(webOrigin("https://i.scdn.co/image/ab676")).toBe("https://i.scdn.co");
+  expect(webOrigin("")).toBeUndefined();
+  expect(webOrigin("/songs/zero.webp")).toBeUndefined();
+  expect(webOrigin("https://")).toBeUndefined();
 });

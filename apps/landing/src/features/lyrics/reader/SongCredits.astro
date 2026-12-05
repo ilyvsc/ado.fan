@@ -62,23 +62,14 @@ const credits = song.credits?.credits ?? [];
 }
 
 <script>
-  import gsap from "gsap";
-  import { ScrollTrigger } from "gsap/ScrollTrigger";
+  import { revealOnScroll } from "@/shared/lib/reveal";
 
-  gsap.registerPlugin(ScrollTrigger);
-
-  gsap.matchMedia().add("(prefers-reduced-motion: no-preference)", () => {
-    const section = document.querySelector("[data-song-credits]");
-    if (!section) {
-      return;
-    }
-    gsap.from(section.children, {
-      opacity: 0,
-      y: 20,
-      duration: 0.8,
-      stagger: 0.15,
-      ease: "power2.out",
-      scrollTrigger: { trigger: section, start: "top 80%" },
+  const section = document.querySelector("[data-song-credits]");
+  if (section) {
+    revealOnScroll(section, section.querySelectorAll<HTMLElement>(":scope > *"), {
+      rootMargin: "0px 0px -20% 0px",
+      duration: 800,
+      stagger: 150,
     });
-  });
+  }
 </script>

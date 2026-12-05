@@ -10,9 +10,10 @@ interface Props {
   head: HeadMeta;
   bodyClass?: string;
   footer?: boolean;
+  preloadSerif?: boolean;
 }
 
-const { head, bodyClass, footer = true } = Astro.props;
+const { head, bodyClass, footer = true, preloadSerif = false } = Astro.props;
 ---
 
 <html lang="en">
@@ -46,7 +47,7 @@ const { head, bodyClass, footer = true } = Astro.props;
       cssVariable="--font-inter"
       preload={[{ weight: "400", style: "normal", subset: "latin" }]}
     />
-    <Font cssVariable="--font-gambarino" />
+    <Font cssVariable="--font-gambarino" preload={preloadSerif} />
     <slot name="head" />
   </head>
   <body class={bodyClass}>

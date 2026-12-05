@@ -18,6 +18,10 @@ const sections: Array<Section> = [];
 let leftAt = 0;
 let announcing = false;
 
+window.addEventListener(LAYOUT_CHANGE_EVENT, () => {
+  ScrollTrigger.refresh();
+});
+
 export function announceLayoutChange(): void {
   if (announcing) {
     return;

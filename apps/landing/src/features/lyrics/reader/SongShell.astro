@@ -32,6 +32,14 @@ const modes = current
 ---
 
 <Base head={head} bodyClass="min-h-dvh bg-background font-sans text-foreground">
+  <noscript slot="head">
+    <style is:inline>
+      [data-favorite],
+      [data-share] {
+        display: none;
+      }
+    </style>
+  </noscript>
   <main class="min-h-screen bg-background" style={themeStyle(song.themeColor)}>
     <SongHeader song={song} albums={albums} />
 
@@ -39,12 +47,20 @@ const modes = current
       <div class="mx-auto mb-8 max-w-5xl">
         {
           modes.length > 0 ? (
-            <LyricsModes
-              client:visible={{ rootMargin: "200px" }}
-              languages={modes}
-            >
-              <LyricsBlock {...block} />
-            </LyricsModes>
+            <div class="group/lyrics">
+              <script is:inline>
+                document.currentScript?.parentElement?.setAttribute(
+                  "data-enhanced",
+                  "",
+                );
+              </script>
+              <LyricsModes
+                client:visible={{ rootMargin: "200px" }}
+                languages={modes}
+              >
+                <LyricsBlock {...block} />
+              </LyricsModes>
+            </div>
           ) : (
             <LyricsBlock {...block} />
           )

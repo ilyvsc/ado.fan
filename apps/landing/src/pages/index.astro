@@ -8,6 +8,7 @@ import WhoIsAdo from "@/features/home/who-is-ado/WhoIsAdo.astro";
 import Timeline from "@/features/timeline/Timeline.astro";
 import { t } from "@/i18n";
 import Base from "@/layouts/Base.astro";
+import { RosesCrownSprite } from "@/shared/components/RosesCrown";
 import ThemeButton from "@/shared/components/ThemeButton.astro";
 import { SEO_BASE_URL, SITE_NAME } from "@/shared/lib/seo";
 import type { HeadMeta } from "@/shared/lib/seo";
@@ -43,7 +44,11 @@ const head: HeadMeta = {
 };
 ---
 
-<Base head={head} bodyClass="min-h-dvh bg-background font-sans text-foreground">
+<Base
+  head={head}
+  bodyClass="min-h-dvh bg-background font-sans text-foreground"
+  preloadSerif
+>
   <link slot="head" rel="preconnect" href="https://r2.ado.fan" />
   <main class="min-h-screen bg-background">
     <HeroSection />
@@ -54,5 +59,6 @@ const head: HeadMeta = {
     <ConnectSection />
     <Newsletter />
     <ThemeButton />
+    <RosesCrownSprite />
   </main>
 </Base>

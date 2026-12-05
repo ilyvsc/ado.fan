@@ -359,6 +359,8 @@ function revealHeader(header: HTMLElement): void {
 }
 
 function traceCrown(crown: HTMLElement): void {
+  const drawing = [...document.querySelectorAll("#roses-crown > path")];
+  crown.querySelector("svg")?.replaceChildren(...drawing.map((path) => path.cloneNode()));
   const paths = [...crown.querySelectorAll("path")];
   gsap.set(paths, {
     fillOpacity: 0,

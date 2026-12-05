@@ -247,7 +247,10 @@ function Modes({
   }
 
   return (
-    <section aria-labelledby="lyrics-heading" className="relative">
+    <section
+      aria-labelledby="lyrics-heading"
+      className="relative hidden group-data-enhanced/lyrics:block"
+    >
       <div className={lyricsClasses.header}>
         <h2 id="lyrics-heading" className={lyricsClasses.heading}>
           {t("lyricsHeading")}
@@ -419,7 +422,7 @@ export default function LyricsModes({
   const search = useSyncExternalStore(
     watchUrl,
     () => window.location.search,
-    () => null,
+    () => "",
   );
   const [fontSize, setFontSize] = useState(DEFAULT_FONT);
 
@@ -427,20 +430,16 @@ export default function LyricsModes({
     window.dispatchEvent(new Event(LAYOUT_CHANGE_EVENT));
   }, [search, fontSize]);
 
-  const state =
-    search === null
-      ? undefined
-      : parseLyricsUrlState(
-          new URLSearchParams(search),
-          languages.map((language) => language.code),
-        );
-  const left = languages.find((language) => language.code === state?.left);
-  const right = languages.find((language) => language.code === state?.right);
-  const ready = state && left && right;
+  const state = parseLyricsUrlState(
+    new URLSearchParams(search),
+    languages.map((language) => language.code),
+  );
+  const left = languages.find((language) => language.code === state.left);
+  const right = languages.find((language) => language.code === state.right);
 
   return (
     <>
-      {ready && (
+      {left && right && (
         <Modes
           languages={languages}
           state={state}
@@ -451,9 +450,7 @@ export default function LyricsModes({
           onFontSize={setFontSize}
         />
       )}
-      <div className="group/lyrics" data-enhanced={ready ? "" : undefined}>
-        {children}
-      </div>
+      {children}
     </>
   );
 }

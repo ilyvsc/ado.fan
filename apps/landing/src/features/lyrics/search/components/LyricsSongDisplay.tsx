@@ -11,10 +11,23 @@ import { GridCard, ListRow } from "./SongCards";
 
 export type ViewMode = "grid" | "list";
 
+type DisplayMode = ViewMode | "auto";
+
 const HEADING_STAGGER_MS = 40;
 
+const SPACING: Record<DisplayMode, { group: string; heading: string }> = {
+  list: { group: "mt-2", heading: "mb-2" },
+  grid: { group: "mt-6", heading: "mb-3" },
+  auto: { group: "mt-2 md:mt-6", heading: "mb-2 md:mb-3" },
+};
+
+const BY_WIDTH: Array<{ view: ViewMode; className?: string }> = [
+  { view: "list", className: "md:hidden" },
+  { view: "grid", className: "max-md:hidden" },
+];
+
 export interface SongDisplayProps {
-  viewMode: ViewMode;
+  viewMode: DisplayMode;
   favorites: ReadonlySet<string>;
   onToggleFavorite: (id: string) => void;
 }
@@ -22,18 +35,25 @@ export interface SongDisplayProps {
 function SongCollection({
   songs,
   start,
-  viewMode,
+  view,
+  className,
   favorites,
   onToggleFavorite,
-}: SongDisplayProps & { songs: Array<SongListItem>; start: number }) {
-  const Card = viewMode === "list" ? ListRow : GridCard;
+}: Omit<SongDisplayProps, "viewMode"> & {
+  songs: Array<SongListItem>;
+  start: number;
+  view: ViewMode;
+  className?: string;
+}) {
+  const Card = view === "list" ? ListRow : GridCard;
   return (
     <div
-      className={
-        viewMode === "list"
+      className={clsx(
+        view === "list"
           ? "flex flex-col divide-y divide-foreground/5"
-          : "grid grid-cols-2 gap-x-4 gap-y-6 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6"
-      }
+          : "grid grid-cols-2 gap-x-4 gap-y-6 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6",
+        className,
+      )}
     >
       {songs.map((song, index) => (
         <div key={song.id} className="min-w-0">
@@ -50,6 +70,16 @@ function SongCollection({
   );
 }
 
+function SongViews({
+  viewMode,
+  ...collection
+}: SongDisplayProps & { songs: Array<SongListItem>; start: number }) {
+  const views = viewMode === "auto" ? BY_WIDTH : [{ view: viewMode }];
+  return views.map((shown) => (
+    <SongCollection key={shown.view} {...collection} {...shown} />
+  ));
+}
+
 export function LyricsSongDisplay({
   songs,
   totalCount = songs.length,
@@ -60,7 +90,7 @@ export function LyricsSongDisplay({
   totalCount?: number;
   showLetterGroups?: boolean;
 }) {
-  const isList = display.viewMode === "list";
+  const spacing = SPACING[display.viewMode];
   const positions = new Map(songs.map((song, index) => [song.id, index]));
 
   return (
@@ -75,21 +105,18 @@ export function LyricsSongDisplay({
 
       {showLetterGroups ? (
         groupByLetter(songs).map(([letter, grouped], groupIndex) => (
-          <div
-            key={letter}
-            className={clsx(groupIndex > 0 && (isList ? "mt-2" : "mt-6"))}
-          >
+          <div key={letter} className={clsx(groupIndex > 0 && spacing.group)}>
             <h3
               id={`letter-${letter}`}
               className={clsx(
                 "text-xs font-bold tracking-widest text-muted-foreground/30 uppercase transition-opacity duration-500 starting:opacity-0",
-                isList ? "mb-2" : "mb-3",
+                spacing.heading,
               )}
               style={stagger(groupIndex, HEADING_STAGGER_MS)}
             >
               {letter}
             </h3>
-            <SongCollection
+            <SongViews
               {...display}
               songs={grouped}
               start={positions.get(grouped[0]?.id ?? "") ?? 0}
@@ -97,7 +124,7 @@ export function LyricsSongDisplay({
           </div>
         ))
       ) : (
-        <SongCollection {...display} songs={songs} start={0} />
+        <SongViews {...display} songs={songs} start={0} />
       )}
     </div>
   );

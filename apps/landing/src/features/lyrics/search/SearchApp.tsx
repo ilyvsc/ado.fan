@@ -49,7 +49,8 @@ export default function SearchApp({
   const { recentIds } = useRecentlyViewed(known);
   const isMobile = useIsMobile();
   const [chosenView, setChosenView] = useState<ViewMode | null>(null);
-  const viewMode = chosenView ?? (isMobile ? "list" : "grid");
+  const widthView = isMobile ? "list" : "grid";
+  const viewMode = chosenView ?? (isMobile === undefined ? "auto" : widthView);
   const deferredQuery = useDeferredValue(query);
   const search = useSongSearch(songs, deferredQuery);
 
@@ -108,7 +109,7 @@ export default function SearchApp({
       <LyricsNavigation
         searchQuery={query}
         onSearchChange={setQuery}
-        viewMode={viewMode}
+        viewMode={viewMode === "auto" ? "grid" : viewMode}
         onViewModeChange={setChosenView}
         onRandomClick={openRandomSong}
         resultCount={settled ? results.length : undefined}

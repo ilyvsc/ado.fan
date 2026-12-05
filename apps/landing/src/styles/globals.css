@@ -104,6 +104,7 @@
 :root {
   --theme-surface: var(--color-background);
   --theme-contrast: var(--color-foreground);
+  --ease-reveal: cubic-bezier(0.33, 1, 0.68, 1);
 }
 
 /* Color customazations for Song Themes */
@@ -133,6 +134,18 @@
   --color-ado-primary-foreground: hsl(240 10% 4%);
   --color-ado-secondary: hsl(182, 14%, 48%);
   --color-ado-secondary-foreground: hsl(0 0% 98%);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  [data-reveal="waiting"] {
+    opacity: 0;
+    translate: 0 --spacing(5);
+  }
+
+  [data-reveal="shown"] {
+    transition-property: opacity, translate;
+    transition-timing-function: var(--ease-reveal);
+  }
 }
 
 /* Accessibility */

@@ -4,6 +4,7 @@ import { buildSearchIndex } from "@/features/lyrics/search/search";
 import { t } from "@/i18n";
 import Base from "@/layouts/Base.astro";
 import ThemeSelector from "@/shared/components/ThemeSelector.astro";
+import { webOrigin } from "@/shared/lib/assets";
 import { recommendedSongs } from "@/shared/lib/catalog";
 import { getSongs } from "@/shared/lib/content";
 import { pageTitle, SEO_BASE_URL, SITE_NAME, songPath } from "@/shared/lib/seo";
@@ -13,6 +14,8 @@ const RECOMMENDED_COUNT = 6;
 const PATH = "/search";
 
 const songs = buildSearchIndex(await getSongs());
+const recommended = recommendedSongs(songs, RECOMMENDED_COUNT);
+const firstCoverOrigin = webOrigin(recommended[0]?.coverArt ?? "");
 
 const head: HeadMeta = {
   title: pageTitle(t("searchTitle")),
@@ -37,6 +40,7 @@ const head: HeadMeta = {
 ---
 
 <Base head={head} bodyClass="min-h-dvh bg-background font-sans text-foreground">
+  {firstCoverOrigin && <link slot="head" rel="preconnect" href={firstCoverOrigin} />}
   <noscript slot="head">
     <style is:inline>
       [data-search-app] {
@@ -46,11 +50,7 @@ const head: HeadMeta = {
   </noscript>
   <main>
     <h1 class="sr-only">{t("searchHeading")}</h1>
-    <SearchApp
-      client:idle
-      songs={songs}
-      recommended={recommendedSongs(songs, RECOMMENDED_COUNT)}
-    />
+    <SearchApp client:idle songs={songs} recommended={recommended} />
     <noscript>
       <div class="mx-auto min-h-screen max-w-3xl px-4 py-6">
         <h2 class="mb-4 text-sm font-semibold tracking-widest text-ado-primary uppercase">
