@@ -13,6 +13,7 @@ import type {
 import { countActiveFilters, getFilterSummary } from "@/admin/lib/filters";
 import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
+import { isString } from "@/lib/guards";
 
 import { DataTableColumnToggle } from "../columns/DataTableColumnToggle";
 import { DataTableFilterPopover } from "../filters/DataTableFilterPopover";
@@ -105,6 +106,7 @@ export function DataTableToolbar<TData>({
 
         {activeSorts.length > 0 && (
           <button
+            type="button"
             onClick={() => {
               table.resetSorting();
             }}
@@ -114,7 +116,7 @@ export function DataTableToolbar<TData>({
             {activeSorts
               .map((sort) => {
                 const header = table.getColumn(sort.id)?.columnDef.header;
-                return typeof header === "string"
+                return isString(header)
                   ? header
                   : sort.id.charAt(0).toUpperCase() + sort.id.slice(1);
               })
@@ -145,6 +147,7 @@ export function DataTableToolbar<TData>({
                 <span className="text-muted-foreground">{f.label}:</span>
                 {getFilterSummary(f, activeFilters[f.id])}
                 <button
+                  type="button"
                   onClick={() => {
                     onFilterChange(f.id, null);
                   }}
@@ -156,6 +159,7 @@ export function DataTableToolbar<TData>({
             ))}
 
           <button
+            type="button"
             onClick={onFiltersClear}
             className="text-xs text-muted-foreground hover:text-foreground"
           >

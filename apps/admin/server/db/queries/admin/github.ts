@@ -35,5 +35,7 @@ export async function syncGithubProfile(
         ...(profile.avatar_url && { image: profile.avatar_url }),
       },
     });
-  } catch {}
+  } catch (error) {
+    console.error("GitHub profile sync failed", error);
+  }
 }

@@ -21,7 +21,7 @@ export default function LyricsError({
         Something broke
       </h1>
       <p className="max-w-sm text-base text-muted-foreground">
-        We couldn't load the lyrics. Try again in a minute.
+        We couldn&apos;t load the lyrics. Try again in a minute.
       </p>
       <Button
         className="h-11 bg-ado-primary text-base font-semibold text-foreground hover:bg-ado-primary/80"

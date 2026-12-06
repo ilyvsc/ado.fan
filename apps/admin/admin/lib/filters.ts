@@ -8,6 +8,8 @@ import type {
   FilterDef,
 } from "@/admin/types/data-table";
 
+import { isString } from "@/lib/guards";
+
 export function matchesSearch(
   search: string,
   ...fields: Array<string | null | undefined>
@@ -19,14 +21,14 @@ export function matchesSearch(
 }
 
 export function matchesSelect(active: ActiveFilterValue, value: string): boolean {
-  return typeof active !== "string" || active === value;
+  return !isString(active) || active === value;
 }
 
 export function matchesSelectIn(
   active: ActiveFilterValue,
   candidates: Array<string>,
 ): boolean {
-  return typeof active !== "string" || candidates.includes(active);
+  return !isString(active) || candidates.includes(active);
 }
 
 export function filtersToCrud(

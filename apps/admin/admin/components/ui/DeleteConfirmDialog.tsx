@@ -66,6 +66,7 @@ function UndoToast({ title, toastId, onUndo }: UndoToastProps) {
         </div>
 
         <button
+          type="button"
           onClick={handleUndo}
           className="flex shrink-0 items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-semibold text-red-400 ring-1 ring-red-500/20 transition-all hover:bg-red-500/8 hover:ring-red-500/30"
         >

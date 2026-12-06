@@ -77,6 +77,7 @@ export function DataTableFilterSheet({
             </SheetTitle>
             {activeCount > 0 && (
               <button
+                type="button"
                 onClick={onClearAll}
                 className="text-xs text-muted-foreground hover:text-foreground"
               >

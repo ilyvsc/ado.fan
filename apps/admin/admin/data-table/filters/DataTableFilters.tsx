@@ -38,6 +38,7 @@ function FilterLabel({
       </span>
       {hasValue && (
         <button
+          type="button"
           onClick={onClear}
           className="flex items-center gap-0.5 text-xs text-muted-foreground transition-colors hover:text-foreground"
         >
@@ -73,6 +74,7 @@ export function SwitchFilter({
 
   return (
     <button
+      type="button"
       onClick={handleCycle}
       className={cn(
         "h-8 gap-1.5 rounded-md border px-3 text-xs font-medium transition-colors",
@@ -119,6 +121,7 @@ export function SelectFilter({
           const active = value === opt.value;
           return (
             <button
+              type="button"
               key={opt.value}
               onClick={() => {
                 if (active) {
@@ -253,6 +256,7 @@ export function YearRangeFilter({
 
           return (
             <button
+              type="button"
               key={year}
               onClick={() => {
                 toggleYear(year);

@@ -51,7 +51,7 @@ function formatStat(value: number | null) {
 }
 
 export function Footer({ githubData }: { githubData: GitHubData }) {
-  const year = new Date().getFullYear();
+  const [year] = useState(() => new Date().getFullYear());
   const rootRef = useRef<HTMLElement>(null);
   const pathname = usePathname();
 
@@ -97,7 +97,7 @@ export function Footer({ githubData }: { githubData: GitHubData }) {
           <div className="mb-10 flex items-center gap-4">
             <div className="h-px flex-1 bg-foreground/10" />
             <div className="flex items-center gap-2 font-mono text-xs tracking-widest uppercase">
-              <span className="text-foreground/40">You're at</span>
+              <span className="text-foreground/40">You&apos;re at</span>
               <span className="text-foreground">{pathname}</span>
             </div>
             <div className="h-px flex-1 bg-foreground/10" />

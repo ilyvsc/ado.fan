@@ -17,8 +17,8 @@ import type { Prisma } from "./generated/client";
 
 import { prisma } from "./client";
 
-function loadJsonFile(path: string): Song | AlbumDefinition {
-  return JSON.parse(readFileSync(path, "utf8"));
+function loadJsonFile<T>(path: string): T {
+  return JSON.parse(readFileSync(path, "utf8")) as T;
 }
 
 function loadJsonFilesFromDir(path: string): Array<unknown> {
@@ -30,7 +30,7 @@ function loadJsonFilesFromDir(path: string): Array<unknown> {
 function loadSongs(path: string): Array<Song> {
   const files = globSync(join(path, "songs/**/meta.json"));
   const songs = files.map((file) => {
-    const song = loadJsonFile(file) as Song;
+    const song = loadJsonFile<Song>(file);
     const descPath = join(dirname(file), "description.md");
     if (existsSync(descPath)) {
       song.description = readFileSync(descPath, "utf8").trim();

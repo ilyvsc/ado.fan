@@ -2,6 +2,8 @@ import type { ESTree } from "@oxlint/plugins";
 
 import { defineRule } from "@oxlint/plugins";
 
+import { isOptionObject } from "../shared/guards.ts";
+
 type RuntimeFunction = ESTree.ArrowFunctionExpression | ESTree.Function;
 
 function isRuntimeFunction(node: ESTree.Node): node is RuntimeFunction {
@@ -64,10 +66,7 @@ export const noRuntimeTypeofRule = defineRule({
       UnaryExpression(node) {
         const option = context.options?.[0];
         const allowInTypeGuards =
-          typeof option === "object" &&
-          option !== null &&
-          !Array.isArray(option) &&
-          option.allowInTypeGuards === true;
+          isOptionObject(option) && option.allowInTypeGuards === true;
         if (
           node.operator === "typeof" &&
           !isExistenceProbe(node) &&

@@ -8,6 +8,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Separator } from "@/components/ui/separator";
+import { isString } from "@/lib/guards";
 import { cn } from "@/lib/utils";
 
 interface Props<T> {
@@ -178,6 +179,7 @@ export function DataTableColumnToggle<T>({
         <div className="flex items-center justify-between px-2 py-1.5">
           <span className="text-xs font-medium text-muted-foreground">Columns</span>
           <button
+            type="button"
             onClick={onResetAction}
             className="group flex items-center gap-1 text-xs text-muted-foreground transition-colors hover:text-foreground"
           >
@@ -193,7 +195,7 @@ export function DataTableColumnToggle<T>({
             const isVisible = column.getIsVisible();
             const isDragging = drag?.id === column.id;
             const header = column.columnDef.header;
-            const label = typeof header === "string" ? header : column.id;
+            const label = isString(header) ? header : column.id;
 
             const showDropIndicator = drag && !isDragging && dropIndex === i;
             const showDropIndicatorAfter =
@@ -240,6 +242,7 @@ export function DataTableColumnToggle<T>({
                   </div>
 
                   <button
+                    type="button"
                     onClick={() => {
                       column.toggleVisibility();
                     }}

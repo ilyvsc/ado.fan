@@ -144,12 +144,16 @@ export async function getVerifiedChanges(): Promise<Array<VerifiedChange>> {
   try {
     const config = getSyncConfig();
     repoUrl = `https://github.com/${config.owner}/${config.repo}`;
-  } catch {}
+  } catch (error) {
+    console.error("GitHub sync config unavailable, commit links hidden", error);
+  }
 
   if (repoUrl && shas.length) {
     try {
       checked = await verifyCommits(shas);
-    } catch {}
+    } catch (error) {
+      console.error("Commit verification failed, changes left unchecked", error);
+    }
   }
 
   return changes.map((change) => ({

@@ -129,8 +129,8 @@ export function NewsletterSection() {
               className="mt-3 max-w-lg text-sm leading-relaxed text-muted-foreground md:text-base"
             >
               Keep up with official news and updates. Be the first to hear about new
-              music, upcoming live shows, tour dates, and special announcements as they're
-              released.
+              music, upcoming live shows, tour dates, and special announcements as
+              they&apos;re released.
             </p>
           </div>
 
@@ -139,7 +139,7 @@ export function NewsletterSection() {
             className="mt-6 overflow-hidden border-t border-foreground/10 pt-4"
           >
             <p className="mb-3 text-xs font-medium tracking-widest text-muted-foreground/50 uppercase">
-              What you'll receive
+              What you&apos;ll receive
             </p>
 
             <div ref={marqueeTrackRef} className="flex w-max gap-6">
@@ -191,7 +191,7 @@ export function NewsletterSection() {
             via <span className="font-medium text-ado-primary-foreground">
               umusic.jp
             </span>{" "}
-            Ado's official newsletter platform
+            Ado&apos;s official newsletter platform
           </p>
         </div>
       </div>

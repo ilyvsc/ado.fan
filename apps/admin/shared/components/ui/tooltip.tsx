@@ -1,7 +1,8 @@
 "use client";
 
+import type { ComponentProps } from "react";
+
 import * as TooltipPrimitive from "@radix-ui/react-tooltip";
-import * as React from "react";
 
 import { cn } from "@/lib/utils";
 
@@ -15,7 +16,7 @@ function TooltipContent({
   className,
   sideOffset = 4,
   ...props
-}: React.ComponentProps<typeof TooltipPrimitive.Content>) {
+}: ComponentProps<typeof TooltipPrimitive.Content>) {
   return (
     <TooltipPrimitive.Content
       data-slot="tooltip-content"

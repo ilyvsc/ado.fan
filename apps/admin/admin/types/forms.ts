@@ -1,4 +1,4 @@
-import * as React from "react";
+import type { ComponentType, ReactNode } from "react";
 
 export type FieldType =
   | "text"
@@ -18,7 +18,7 @@ export interface FieldConfig {
   type?: FieldType;
   placeholder?: string;
   description?: string;
-  icon?: React.ComponentType<{ className?: string }>;
+  icon?: ComponentType<{ className?: string }>;
   options?: Array<{ label: string; value: string }>;
   optional?: boolean;
   readOnly?: boolean;
@@ -43,9 +43,9 @@ export interface FieldGroup {
 
 export interface TabConfig {
   label: string;
-  icon?: React.ComponentType<{ className?: string }>;
+  icon?: ComponentType<{ className?: string }>;
   groups?: Array<FieldGroup>;
-  content?: React.ReactNode;
+  content?: ReactNode;
   columns?: 1 | 2;
 }
 

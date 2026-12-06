@@ -30,10 +30,10 @@ async function entityInfoByRows(
   rows: Array<{ entity: ContentEntityType; entityId: string }>,
 ): Promise<Map<string, EntityInfo>> {
   const songIds = [
-    ...new Set(rows.filter((r) => r.entity === "song").map((r) => r.entityId)),
+    ...new Set(rows.flatMap((r) => (r.entity === "song" ? [r.entityId] : []))),
   ];
   const albumIds = [
-    ...new Set(rows.filter((r) => r.entity === "album").map((r) => r.entityId)),
+    ...new Set(rows.flatMap((r) => (r.entity === "album" ? [r.entityId] : []))),
   ];
 
   const [songs, albums] = await Promise.all([

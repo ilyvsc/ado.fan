@@ -1,14 +1,12 @@
 "use client";
 
+import type { ComponentProps } from "react";
+
 import * as SwitchPrimitives from "@radix-ui/react-switch";
-import * as React from "react";
 
 import { cn } from "@/lib/utils";
 
-function Switch({
-  className,
-  ...props
-}: React.ComponentProps<typeof SwitchPrimitives.Root>) {
+function Switch({ className, ...props }: ComponentProps<typeof SwitchPrimitives.Root>) {
   return (
     <SwitchPrimitives.Root
       data-slot="switch"

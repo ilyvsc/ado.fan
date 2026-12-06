@@ -1,6 +1,8 @@
-import type { ESTree, SourceCode } from "@oxlint/plugins";
+import type { ESTree, Options, SourceCode } from "@oxlint/plugins";
 
 import { defineRule } from "@oxlint/plugins";
+
+import { isOptionObject, isString } from "../shared/guards.ts";
 
 type TypeAssertion = ESTree.TSAsExpression | ESTree.TSTypeAssertion;
 
@@ -22,8 +24,10 @@ function isConstAssertion(node: TypeAssertion): boolean {
   );
 }
 
-function configuredSafetyMarkers(option: unknown): ReadonlyArray<string> {
-  if (typeof option !== "object" || option === null || !("markers" in option)) {
+function configuredSafetyMarkers(
+  option: Options[number] | undefined,
+): ReadonlyArray<string> {
+  if (!isOptionObject(option)) {
     return DEFAULT_SAFETY_MARKERS;
   }
   const configured = option.markers;
@@ -31,7 +35,7 @@ function configuredSafetyMarkers(option: unknown): ReadonlyArray<string> {
     return DEFAULT_SAFETY_MARKERS;
   }
   const markers = configured.flatMap((marker) =>
-    typeof marker === "string" && marker.trim().length > 0 ? [marker.trim()] : [],
+    isString(marker) && marker.trim().length > 0 ? [marker.trim()] : [],
   );
   return markers.length > 0 ? markers : DEFAULT_SAFETY_MARKERS;
 }

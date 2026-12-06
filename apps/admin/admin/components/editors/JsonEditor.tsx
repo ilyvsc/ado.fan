@@ -27,8 +27,18 @@ function tokenize(raw: string): string {
     );
 }
 
+function isJsonContainer(
+  val: Prisma.JsonValue | undefined,
+): val is Prisma.JsonObject | Prisma.JsonArray {
+  return val !== null && typeof val === "object";
+}
+
+function isJsonObject(val: Prisma.JsonValue | undefined): val is Prisma.JsonObject {
+  return isJsonContainer(val) && !Array.isArray(val);
+}
+
 export function serialize(val: Prisma.JsonValue, depth = 0): string {
-  if (val === null || typeof val !== "object") {
+  if (!isJsonContainer(val)) {
     return JSON.stringify(val);
   }
 
@@ -40,11 +50,7 @@ export function serialize(val: Prisma.JsonValue, depth = 0): string {
       return "[]";
     }
     const simple = val.every(
-      (el) =>
-        el !== null &&
-        typeof el === "object" &&
-        !Array.isArray(el) &&
-        Object.values(el).every((v) => v === null || typeof v !== "object"),
+      (el) => isJsonObject(el) && Object.values(el).every((v) => !isJsonContainer(v)),
     );
     if (simple) {
       return `[${val.map((el) => JSON.stringify(el)).join(", ")}]`;
@@ -94,11 +100,14 @@ export function JsonEditor({
   };
 
   const handleFormat = () => {
+    let formatted: string;
     try {
-      const formatted = JSON.stringify(JSON.parse(value), null, 2);
-      onChange(formatted);
-      onValidityChange?.(true);
-    } catch {}
+      formatted = JSON.stringify(JSON.parse(value), null, 2);
+    } catch {
+      return;
+    }
+    onChange(formatted);
+    onValidityChange?.(true);
   };
 
   const displayError = liveError ?? error;

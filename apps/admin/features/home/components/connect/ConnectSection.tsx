@@ -187,8 +187,9 @@ export function ConnectSection() {
               She even has a secret base
             </h3>
             <p className="mt-3 text-base leading-7 text-muted-foreground md:text-lg">
-              Doki Doki Secret Base is Ado's membership fan club: exclusive vlogs, tour
-              diaries, broadcasts, and member-only stories inside a pixel-art hideout.
+              Doki Doki Secret Base is Ado&apos;s membership fan club: exclusive vlogs,
+              tour diaries, broadcasts, and member-only stories inside a pixel-art
+              hideout.
             </p>
             <Link
               href={dokiDokiUrl}

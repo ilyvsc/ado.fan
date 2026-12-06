@@ -58,6 +58,7 @@ export function DataTableBulkBar<TData>({
             const Icon = action.icon;
             return (
               <button
+                type="button"
                 key={action.label}
                 onClick={() => {
                   action.onClick(
@@ -82,6 +83,7 @@ export function DataTableBulkBar<TData>({
 
           {onBulkDelete && (
             <button
+              type="button"
               onClick={() => {
                 setConfirmOpen(true);
               }}
@@ -93,6 +95,7 @@ export function DataTableBulkBar<TData>({
           )}
 
           <button
+            type="button"
             onClick={() => {
               table.resetRowSelection();
             }}

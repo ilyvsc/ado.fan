@@ -3,7 +3,7 @@ import type { LucideIcon } from "lucide-react";
 import { ImageOff } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
-import React from "react";
+import React, { useState } from "react";
 
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { cn } from "@/lib/utils";
@@ -124,12 +124,14 @@ export function DateTimeCell({
 }: CellProps & {
   highlightExpired?: boolean;
 }) {
+  const [now] = useState(() => new Date());
+
   if (!value) {
     return <NullCell className={className} />;
   }
 
   const date = new Date(value as string | Date);
-  const expired = highlightExpired && date < new Date();
+  const expired = highlightExpired && date < now;
 
   return (
     <span

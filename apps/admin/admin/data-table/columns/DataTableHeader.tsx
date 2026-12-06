@@ -7,6 +7,7 @@ import { flexRender } from "@tanstack/react-table";
 import { ArrowUpDown, ChevronDown, ChevronUp } from "lucide-react";
 
 import { TableHead } from "@/components/ui/table";
+import { isString } from "@/lib/guards";
 import { cn } from "@/lib/utils";
 
 export function SortableHeader({
@@ -22,6 +23,7 @@ export function SortableHeader({
   const sorted = column.getIsSorted();
   return (
     <button
+      type="button"
       onClick={() => {
         column.toggleSorting(sorted === "asc");
       }}
@@ -46,7 +48,7 @@ function HeaderContent<TData>({ header }: { header: Header<TData, unknown> }) {
 
   const { header: headerDef } = header.column.columnDef;
 
-  if (typeof headerDef !== "string") {
+  if (!isString(headerDef)) {
     return flexRender(headerDef, header.getContext());
   }
 

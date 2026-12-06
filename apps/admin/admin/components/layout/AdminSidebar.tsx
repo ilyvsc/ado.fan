@@ -298,6 +298,7 @@ export function AdminSidebar({
             </Tooltip>
           ) : (
             <button
+              type="button"
               onClick={onToggle}
               className="ml-auto flex items-center gap-1.5 rounded-md px-2 py-1.5 text-muted-foreground transition-colors duration-150 hover:bg-foreground/5 hover:text-foreground"
             >
@@ -310,97 +311,95 @@ export function AdminSidebar({
         </div>
 
         <nav className="flex flex-1 flex-col gap-1 px-3 py-4">
-          {navGroups
-            .map((group) => ({
-              ...group,
-              items: group.items.filter((item) => {
-                if (!item.resource) {
-                  return true;
-                }
-                if (levels === null) {
-                  return false;
-                }
-                if (item.superadminOnly && user?.role !== Role.superadmin) {
-                  return false;
-                }
-                return levels[item.resource] !== PermissionLevel.none;
-              }),
-            }))
-            .filter((group) => group.items.length > 0)
-            .map((group) => {
-              const items = group.items.map((item) => (
-                <NavLink
-                  key={item.href}
-                  item={item}
-                  active={isActive(item.href, item.exact)}
-                  collapsed={collapsed}
-                  onNavigate={onNavigate}
-                />
-              ));
-
-              if (!group.label) {
-                return (
-                  <div key="_root" className="flex flex-col gap-0.5">
-                    {items}
-                  </div>
-                );
+          {navGroups.flatMap((group) => {
+            const visibleItems = group.items.filter((item) => {
+              if (!item.resource) {
+                return true;
               }
+              if (levels === null) {
+                return false;
+              }
+              if (item.superadminOnly && user?.role !== Role.superadmin) {
+                return false;
+              }
+              return levels[item.resource] !== PermissionLevel.none;
+            });
+            if (visibleItems.length === 0) {
+              return [];
+            }
 
-              const isOpen = openGroups[group.label] ?? true;
-              const GroupIcon = group.icon;
-              return (
-                <div key={group.label} className="flex flex-col gap-0.5">
-                  {!collapsed && (
-                    <button
-                      onClick={() => {
-                        setOpenGroups((prev) => ({
-                          ...prev,
-                          [group.label]: !isOpen,
-                        }));
-                      }}
-                      className="flex w-full items-center gap-2.5 rounded-md px-2.5 py-1.5 text-sm font-medium text-muted-foreground transition-colors hover:bg-foreground/5 hover:text-foreground"
-                    >
-                      <GroupIcon className="size-3.5 shrink-0" />
-                      <span className="flex-1 text-left">{group.label}</span>
-                      <ChevronDown
-                        className={cn(
-                          "size-3 shrink-0 transition-transform duration-200",
-                          !isOpen && "-rotate-90",
-                        )}
-                      />
-                    </button>
-                  )}
+            const items = visibleItems.map((item) => (
+              <NavLink
+                key={item.href}
+                item={item}
+                active={isActive(item.href, item.exact)}
+                collapsed={collapsed}
+                onNavigate={onNavigate}
+              />
+            ));
 
-                  <div
-                    className={cn(
-                      "grid transition-[grid-template-rows] duration-200 ease-in-out",
-                      collapsed
-                        ? "grid-rows-[1fr]"
-                        : isOpen
-                          ? "grid-rows-[1fr]"
-                          : "grid-rows-[0fr]",
-                    )}
+            if (!group.label) {
+              return [
+                <div key="_root" className="flex flex-col gap-0.5">
+                  {items}
+                </div>,
+              ];
+            }
+
+            const isOpen = openGroups[group.label] ?? true;
+            const GroupIcon = group.icon;
+            return [
+              <div key={group.label} className="flex flex-col gap-0.5">
+                {!collapsed && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setOpenGroups((prev) => ({
+                        ...prev,
+                        [group.label]: !isOpen,
+                      }));
+                    }}
+                    className="flex w-full items-center gap-2.5 rounded-md px-2.5 py-1.5 text-sm font-medium text-muted-foreground transition-colors hover:bg-foreground/5 hover:text-foreground"
                   >
-                    <div className="overflow-hidden">
-                      <div
-                        className={cn(
-                          "flex flex-col gap-0.5 pt-0.5",
-                          !collapsed && "pl-2",
-                        )}
-                      >
-                        {items}
-                      </div>
+                    <GroupIcon className="size-3.5 shrink-0" />
+                    <span className="flex-1 text-left">{group.label}</span>
+                    <ChevronDown
+                      className={cn(
+                        "size-3 shrink-0 transition-transform duration-200",
+                        !isOpen && "-rotate-90",
+                      )}
+                    />
+                  </button>
+                )}
+
+                <div
+                  className={cn(
+                    "grid transition-[grid-template-rows] duration-200 ease-in-out",
+                    collapsed
+                      ? "grid-rows-[1fr]"
+                      : isOpen
+                        ? "grid-rows-[1fr]"
+                        : "grid-rows-[0fr]",
+                  )}
+                >
+                  <div className="overflow-hidden">
+                    <div
+                      className={cn("flex flex-col gap-0.5 pt-0.5", !collapsed && "pl-2")}
+                    >
+                      {items}
                     </div>
                   </div>
                 </div>
-              );
-            })}
+              </div>,
+            ];
+          })}
         </nav>
 
         <div className="border-t border-foreground/10 p-3">
           <DropdownMenu modal={false}>
             <DropdownMenuTrigger asChild>
               <button
+                type="button"
                 className={cn(
                   "flex w-full items-center gap-2.5 rounded-md p-1 text-left transition-colors duration-150 hover:bg-foreground/5",
                   collapsed && "justify-center",

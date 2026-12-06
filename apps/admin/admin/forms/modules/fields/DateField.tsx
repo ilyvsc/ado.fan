@@ -1,6 +1,8 @@
+import type { ChangeEvent, ChangeEventHandler, KeyboardEvent } from "react";
+
 import { format, isValid, parse } from "date-fns";
 import { CalendarIcon } from "lucide-react";
-import * as React from "react";
+import { useRef, useState } from "react";
 
 import { Calendar } from "@/components/ui/calendar";
 import { FormControl, FormItem } from "@/components/ui/form";
@@ -34,7 +36,7 @@ interface CalendarDropdownOption {
 
 interface CalendarDropdownProps {
   value?: string | number | ReadonlyArray<string>;
-  onChange?: React.ChangeEventHandler<HTMLSelectElement>;
+  onChange?: ChangeEventHandler<HTMLSelectElement>;
   options?: Array<CalendarDropdownOption>;
   "aria-label"?: string;
 }
@@ -54,7 +56,7 @@ function CalendarDropdown({
       onValueChange={(val) =>
         onChange?.({
           target: { value: val },
-        } as React.ChangeEvent<HTMLSelectElement>)
+        } as ChangeEvent<HTMLSelectElement>)
       }
     >
       <SelectTrigger
@@ -95,7 +97,7 @@ function clampSegment(val: string, min: number, max: number): string {
   return String(Math.min(Math.max(n, min), max)).padStart(2, "0");
 }
 
-function blockNonNumeric(e: React.KeyboardEvent) {
+function blockNonNumeric(e: KeyboardEvent) {
   if (e.key.length === 1 && !e.ctrlKey && !e.metaKey && !/\d/.test(e.key)) {
     e.preventDefault();
   }
@@ -111,20 +113,20 @@ export function DateField({
   const isoValue: string = rhfField.value ?? "";
   const parsed = parseIsoDate(isoValue);
   const fromYear = field.fromYear ?? 2017;
-  const toYear = new Date().getFullYear();
 
-  const [open, setOpen] = React.useState(false);
-  const [editing, setEditing] = React.useState<Segments | null>(null);
+  const [toYear] = useState(() => new Date().getFullYear());
+  const [open, setOpen] = useState(false);
+  const [editing, setEditing] = useState<Segments | null>(null);
 
-  const [prevIso, setPrevIso] = React.useState(isoValue);
+  const [prevIso, setPrevIso] = useState(isoValue);
   if (isoValue !== prevIso) {
     setPrevIso(isoValue);
     setEditing(null);
   }
 
-  const mmRef = React.useRef<HTMLInputElement>(null);
-  const ddRef = React.useRef<HTMLInputElement>(null);
-  const yyyyRef = React.useRef<HTMLInputElement>(null);
+  const mmRef = useRef<HTMLInputElement>(null);
+  const ddRef = useRef<HTMLInputElement>(null);
+  const yyyyRef = useRef<HTMLInputElement>(null);
 
   const mm = editing?.mm ?? (parsed ? format(parsed, "MM") : "");
   const dd = editing?.dd ?? (parsed ? format(parsed, "dd") : "");
@@ -138,7 +140,7 @@ export function DateField({
     rhfField.onChange(isValid(d) ? format(d, "yyyy-MM-dd") : "");
   }
 
-  function handleMmChange(e: React.ChangeEvent<HTMLInputElement>) {
+  function handleMmChange(e: ChangeEvent<HTMLInputElement>) {
     const raw = e.target.value.replaceAll(/\D/g, "").slice(0, 2);
     const value = raw.length === 2 ? clampSegment(raw, 1, 12) : raw;
     const segs: Segments = { mm: value, dd, yyyy };
@@ -149,7 +151,7 @@ export function DateField({
     }
   }
 
-  function handleDdChange(e: React.ChangeEvent<HTMLInputElement>) {
+  function handleDdChange(e: ChangeEvent<HTMLInputElement>) {
     const raw = e.target.value.replaceAll(/\D/g, "").slice(0, 2);
     const value = raw.length === 2 ? clampSegment(raw, 1, 31) : raw;
     const segs: Segments = { mm, dd: value, yyyy };
@@ -160,7 +162,7 @@ export function DateField({
     }
   }
 
-  function handleYyyyChange(e: React.ChangeEvent<HTMLInputElement>) {
+  function handleYyyyChange(e: ChangeEvent<HTMLInputElement>) {
     const raw = e.target.value.replaceAll(/\D/g, "").slice(0, 4);
     const value =
       raw.length === 4
@@ -174,14 +176,14 @@ export function DateField({
     tryCommit(segs);
   }
 
-  function handleDdKeyDown(e: React.KeyboardEvent<HTMLInputElement>) {
+  function handleDdKeyDown(e: KeyboardEvent<HTMLInputElement>) {
     blockNonNumeric(e);
     if (e.key === "Backspace" && !dd) {
       mmRef.current?.focus();
     }
   }
 
-  function handleYyyyKeyDown(e: React.KeyboardEvent<HTMLInputElement>) {
+  function handleYyyyKeyDown(e: KeyboardEvent<HTMLInputElement>) {
     blockNonNumeric(e);
     if (e.key === "Backspace" && !yyyy) {
       ddRef.current?.focus();

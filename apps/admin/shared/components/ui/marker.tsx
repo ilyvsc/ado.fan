@@ -1,8 +1,8 @@
 import type { VariantProps } from "class-variance-authority";
+import type { ComponentProps } from "react";
 
 import { cva } from "class-variance-authority";
 import { Slot } from "radix-ui";
-import * as React from "react";
 
 import { cn } from "@/lib/utils";
 
@@ -25,7 +25,7 @@ function Marker({
   variant = "default",
   asChild = false,
   ...props
-}: React.ComponentProps<"div"> &
+}: ComponentProps<"div"> &
   VariantProps<typeof markerVariants> & {
     asChild?: boolean;
   }) {
@@ -41,7 +41,7 @@ function Marker({
   );
 }
 
-function MarkerIcon({ className, ...props }: React.ComponentProps<"span">) {
+function MarkerIcon({ className, ...props }: ComponentProps<"span">) {
   return (
     <span
       data-slot="marker-icon"
@@ -52,7 +52,7 @@ function MarkerIcon({ className, ...props }: React.ComponentProps<"span">) {
   );
 }
 
-function MarkerContent({ className, ...props }: React.ComponentProps<"span">) {
+function MarkerContent({ className, ...props }: ComponentProps<"span">) {
   return (
     <span
       data-slot="marker-content"

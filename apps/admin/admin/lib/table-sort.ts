@@ -6,6 +6,10 @@ function isNumber(value: SortableValue): value is number {
   return Number.isFinite(value);
 }
 
+function isDate(value: SortableValue): value is Date {
+  return Object.prototype.toString.call(value) === "[object Date]";
+}
+
 export function sortData<T>(data: Array<T>, sorting: SortingState): Array<T> {
   if (!sorting.length) {
     return data;
@@ -15,7 +19,7 @@ export function sortData<T>(data: Array<T>, sorting: SortingState): Array<T> {
       const av = (a as Record<string, SortableValue>)[id];
       const bv = (b as Record<string, SortableValue>)[id];
       let cmp: number;
-      if (av instanceof Date && bv instanceof Date) {
+      if (isDate(av) && isDate(bv)) {
         cmp = av.getTime() - bv.getTime();
       } else if (isNumber(av) && isNumber(bv)) {
         cmp = av - bv;

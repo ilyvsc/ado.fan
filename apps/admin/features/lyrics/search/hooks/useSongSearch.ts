@@ -37,23 +37,25 @@ export function useSongSearch(query: string) {
     }
 
     const controller = new AbortController();
-    const timer = setTimeout(() => {
+    const search = async () => {
       setState({ results: [], loading: true, error: null });
 
-      fetchSongSearch(trimmedQuery, controller.signal)
-        .then((results) => {
-          setState({ results, loading: false, error: null });
-        })
-        .catch((error: unknown) => {
-          if (error instanceof Error && error.name === "AbortError") {
-            return;
-          }
-          setState({
-            results: [],
-            loading: false,
-            error: error instanceof Error ? error.message : "Unknown error",
-          });
+      try {
+        const results = await fetchSongSearch(trimmedQuery, controller.signal);
+        setState({ results, loading: false, error: null });
+      } catch (error) {
+        if (error instanceof Error && error.name === "AbortError") {
+          return;
+        }
+        setState({
+          results: [],
+          loading: false,
+          error: error instanceof Error ? error.message : "Unknown error",
         });
+      }
+    };
+    const timer = setTimeout(() => {
+      void search();
     }, SEARCH_DEBOUNCE_MS);
 
     return () => {

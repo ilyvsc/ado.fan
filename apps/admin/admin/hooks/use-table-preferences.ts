@@ -2,6 +2,7 @@
 
 import type { VisibilityState } from "@tanstack/react-table";
 
+import { functionalUpdate } from "@tanstack/react-table";
 import { useRef, useSyncExternalStore } from "react";
 
 interface TablePreferences {
@@ -27,14 +28,12 @@ function writePrefs(tableId: string, prefs: Partial<TablePreferences>) {
     localStorage.setItem(getKey(tableId), JSON.stringify(prefs));
     // ponytail: synthetic event so same-tab useSyncExternalStore re-reads.
     window.dispatchEvent(new StorageEvent("storage", { key: getKey(tableId) }));
-  } catch {}
+  } catch (error) {
+    console.error("Could not save table preferences", error);
+  }
 }
 
 const EMPTY_PREFS: Partial<TablePreferences> = {};
-
-function isUpdaterFunction<T>(updater: T | ((prev: T) => T)): updater is (prev: T) => T {
-  return updater instanceof Function;
-}
 
 function subscribe(callback: () => void) {
   window.addEventListener("storage", callback);
@@ -86,18 +85,14 @@ export function useTablePreferences(
   function setColumnVisibility(
     updater: VisibilityState | ((prev: VisibilityState) => VisibilityState),
   ) {
-    const next: VisibilityState = isUpdaterFunction(updater)
-      ? updater(columnVisibility)
-      : updater;
+    const next = functionalUpdate(updater, columnVisibility);
     writePrefs(tableId, { ...readPrefs(tableId), columnVisibility: next });
   }
 
   function setColumnOrder(
     updater: Array<string> | ((prev: Array<string>) => Array<string>),
   ) {
-    const next: Array<string> = isUpdaterFunction(updater)
-      ? updater(columnOrder)
-      : updater;
+    const next = functionalUpdate(updater, columnOrder);
     writePrefs(tableId, { ...readPrefs(tableId), columnOrder: next });
   }
 
