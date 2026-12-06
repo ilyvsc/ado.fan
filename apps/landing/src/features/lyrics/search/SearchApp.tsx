@@ -1,17 +1,9 @@
 import { clsx } from "clsx";
-import {
-  Activity,
-  useCallback,
-  useDeferredValue,
-  useEffect,
-  useMemo,
-  useState,
-} from "react";
+import { Activity, useCallback, useDeferredValue, useMemo, useState } from "react";
 
 import type { SongListItem } from "@/types/song";
 
 import { plural, t } from "@/i18n";
-import { LAYOUT_CHANGE_EVENT } from "@/shared/lib/events";
 import { songPath } from "@/shared/lib/seo";
 
 import type { ViewMode } from "./components/LyricsSongDisplay";
@@ -70,12 +62,6 @@ export default function SearchApp({
   const results = useMemo(() => sortSongs(search.results, sort), [search.results, sort]);
   const letters = useMemo(() => activeLetters(filtered), [filtered]);
   const display = useDisplayPagination(filtered);
-
-  const searching = Boolean(deferredQuery);
-
-  useEffect(() => {
-    window.dispatchEvent(new Event(LAYOUT_CHANGE_EVENT));
-  }, [searching, results, filtered, viewMode, recentSongs]);
 
   const showLetterGroups = !deferredQuery && sort === "az";
   const settled = Boolean(deferredQuery) && !(search.pending && results.length === 0);

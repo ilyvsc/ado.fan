@@ -76,6 +76,16 @@ Rules narrowed for the landing build.
 The em dash rule skips every page under `search/`, `/search` included, because
 lyrics, descriptions and the admin's song titles are content.
 
+### Size headroom
+
+`search/index.html` is 241,136 bytes against the 300,000 byte ceiling in `scripts/check-site.ts` (`SIZE_MAX`), measured on 2026-12-06 with 106 songs. Each added song costs about 650 to 700 bytes there: its escaped entry in the island props and its link in the `<noscript>` list. That leaves room for roughly 85 more songs. `sitemap.xml` is the next largest file.
+
+When `bun scripts/check-site.ts` reports `search/index.html` over 300KB, choose one:
+
+- Take the index out of the HTML. `/search/index.json` is already built and nothing reads it yet; the island would fetch it at idle instead of receiving it as props.
+- Cut the page markup, for example the grid copy of the first cards that sits next to the list copy.
+- Add `search/index.html` to `SIZE_WAIVERS` with a new ceiling and list it in the table above. Do not raise `SIZE_MAX` for every file.
+
 ## apps/landing: sloplint, rendered pages
 
 `node .claude/skills/hallmark/scripts/sloplint.mjs --url <url> --render`, run on 2026-12-04 against the final static build served locally, and against the live site for comparison (Chrome 159).
@@ -98,6 +108,7 @@ No remaining finding was introduced by the port. "Owner" marks what is inherited
 | FAIL 44d   | `/search`                       | At 1920 the first text sits at the edge and the "hero" is 9197px                                 | The page is a full width sticky bar over a long list, not a landing hero. Same on the live site | yes   |
 | FAIL 73    | `/search`                       | Title text painted under the Japanese title                                                      | False positive: the second line of a `line-clamp-1` title is clipped (scroll height 40, box 20) |       |
 | FAIL 76    | `/404`                          | `ado-angry.webp` does not load                                                                   | The file is missing on `r2.ado.fan`; the live site asks for the same URL. Upload it             | yes   |
+| FAIL 76    | `/`                             | `others/dokidoki-secret-club/ado-dokidoki-background-mobile-text.webp` does not load             | The file is missing on `r2.ado.fan` (404); the live site asks for the same URL. Upload it       | yes   |
 | REFLEX 39b | `/`, `/search/usseewa`          | Row toggles 211px and taller; lyrics controls 32px                                               | Today's controls (live: 30 to 32px on the song page)                                            | yes   |
 | REFLEX 44c | all five                        | Hero shorter or longer than the 1440 x 900 screen, and on the song page 72px off the text centre | Today's headers and hero, same markup                                                           | yes   |
 | REFLEX 59  | `/`                             | Smallest section gap 32px                                                                        | Today's composition                                                                             | yes   |

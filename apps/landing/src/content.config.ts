@@ -3,8 +3,10 @@ import type { Loader } from "astro/loaders";
 import { glob } from "astro/loaders";
 import { z } from "astro/zod";
 import { defineCollection } from "astro:content";
+import { existsSync, readdirSync } from "node:fs";
 import { readFile } from "node:fs/promises";
 
+import { assertContentLayout } from "@/shared/lib/catalog";
 import { escapeRawHtml, tidyDescriptionHtml } from "@/shared/lib/markdown";
 import {
   albumSchema,
@@ -15,8 +17,18 @@ import {
 const renderedDescription = z.object({ descriptionHtml: z.string().optional() });
 const metaDescription = z.object({ description: z.string().optional() });
 
-function files(pattern: string) {
-  return glob({ pattern, base: "../../content", generateId: ({ entry }) => entry });
+const CONTENT_BASE = "../../content";
+
+function files(pattern: string): Loader {
+  const loader = glob({ pattern, base: CONTENT_BASE, generateId: ({ entry }) => entry });
+  return {
+    name: loader.name,
+    load(context) {
+      const root = new URL(CONTENT_BASE, context.config.root);
+      assertContentLayout(existsSync(root) ? readdirSync(root) : []);
+      return loader.load(context);
+    },
+  };
 }
 
 function withDescriptionHtml(

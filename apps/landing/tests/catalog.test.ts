@@ -8,6 +8,7 @@ import {
   assembleAlbums,
   assembleCatalog,
   assembleSong,
+  assertContentLayout,
   assertLyricsOwners,
   assertUniqueSongIds,
   recommendedSongs,
@@ -248,6 +249,24 @@ test("the catalog attaches files to songs by folder and sorts by title", () => {
     { language: "ja", translator: null, lines: ["line"] },
   ]);
   expect(catalog.lyrics.get("b")).toBeUndefined();
+});
+
+test("the catalog rejects an empty song set", () => {
+  expect(() =>
+    assembleCatalog({
+      songs: [],
+      descriptions: [],
+      lyrics: [lyricsFile("songs/a/lyrics/en.md", "a", "en")],
+    }),
+  ).toThrow("The catalog has no songs");
+});
+
+test("a prisma folder in the content checkout is rejected with a pointer to the deploy notes", () => {
+  expect(() => assertContentLayout(["albums", "prisma", "songs"])).toThrow(
+    /wrong prefix.*docs\/deploy\.md/,
+  );
+  expect(() => assertContentLayout(["albums", "songs"])).not.toThrow();
+  expect(() => assertContentLayout([])).not.toThrow();
 });
 
 test("the catalog rejects duplicate song ids with both paths", () => {

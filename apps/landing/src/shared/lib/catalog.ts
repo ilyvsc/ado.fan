@@ -104,6 +104,14 @@ export function assembleSong({
   };
 }
 
+export function assertContentLayout(topLevel: ReadonlyArray<string>): void {
+  if (topLevel.includes("prisma")) {
+    throw new Error(
+      "content/prisma exists: the exporter wrote to the wrong prefix. The landing reads songs/ and albums/ at the content repo root and never reads prisma/. Fix the exporter prefix and move the files, see docs/deploy.md.",
+    );
+  }
+}
+
 export function assembleCatalog(files: {
   songs: Array<ContentFile<RenderedSongMeta>>;
   descriptions: Array<{
@@ -113,6 +121,11 @@ export function assembleCatalog(files: {
   }>;
   lyrics: Array<ContentFile<LyricsFrontmatter>>;
 }): Catalog {
+  if (files.songs.length === 0) {
+    throw new Error(
+      "The catalog has no songs. Expected content/songs/**/meta.json: the content repo is empty or uses another layout, see docs/deploy.md.",
+    );
+  }
   const songFiles = files.songs.toSorted(byPath);
   const lyricsFiles = files.lyrics.toSorted(byPath);
   const lyricsSources = lyricsFiles.map(({ id, data }) => ({ ...data, source: id }));

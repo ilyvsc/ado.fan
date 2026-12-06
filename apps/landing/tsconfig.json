@@ -1,6 +1,7 @@
 {
   "extends": ["astro/tsconfigs/strict", "../../tsconfig.base.json"],
   "compilerOptions": {
+    "rootDir": ".",
     "jsx": "react-jsx",
     "jsxImportSource": "react",
     "types": ["bun"],

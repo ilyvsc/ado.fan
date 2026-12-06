@@ -10,7 +10,7 @@ interface Props {
 const { id, title, coverArt, themeColor, youtubeId, nicoId } = Astro.props.song;
 ---
 
-<div data-song-card class="group relative isolate flex w-full flex-col items-start md:w-2xl">
+<div data-song-card class="group relative isolate flex w-full flex-col items-start group-data-pinned/timeline:w-2xl">
   <a
     href={`/search/${id}`}
     data-play

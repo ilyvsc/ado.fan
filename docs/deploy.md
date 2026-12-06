@@ -12,6 +12,7 @@ Clear these before the cutover steps.
    - The content repo is `songs/<group>/<id>/` and `albums/<name>.json`. `albums/onepiece.json` holds the id `uta-songs-one-piece-film-red`.
    - The landing reads `songs/**` and `albums/*.json`. Files committed under `prisma/fixtures/` in the content repo are never read, so admin edits would not reach the site. With only the prefix removed, the first sync of an existing song or of that album creates a duplicate id, and the landing build fails.
    - Fix: flatten the content repo (`songs/<id>/`, and rename `albums/onepiece.json` to `albums/uta-songs-one-piece-film-red.json`) or teach the exporter the grouped layout. In both cases drop the `prisma/fixtures/` prefix.
+   - The landing build now fails on purpose when `content/prisma/` exists, and when it finds no songs at all, so a wrong layout cannot publish an empty site. Delete `prisma/` from the content repo once the files are moved.
    - Confirm the value of `GITHUB_SYNC_REPO` on the deployed project. It is not in the repo.
 3. Upload two files to `r2.ado.fan`. Both answer 404 today:
    - `ado-angry.webp`
@@ -56,30 +57,32 @@ Environment variables, for Production and Preview:
 
 ## Admin project
 
-| Setting                                                    | Value           |
-| ---------------------------------------------------------- | --------------- |
-| Root Directory                                             | `apps/admin`    |
-| Production Branch                                          | `develop`       |
-| Include files outside the root directory in the Build Step | On              |
-| Framework Preset                                           | Next.js         |
-| Install Command                                            | `bun install`   |
-| Build Command                                              | `bun run build` |
-| Node.js Version                                            | 24.x            |
+| Setting                                                    | Value                               |
+| ---------------------------------------------------------- | ----------------------------------- |
+| Root Directory                                             | `apps/admin`                        |
+| Production Branch                                          | `develop`                           |
+| Include files outside the root directory in the Build Step | On                                  |
+| Framework Preset                                           | Next.js                             |
+| Install Command                                            | `bun install`                       |
+| Build Command                                              | `CIRCLE_NODE_TOTAL=3 bun run build` |
+| Node.js Version                                            | 24.x                                |
+
+The admin build command needs `CIRCLE_NODE_TOTAL=3` (the same as the CI step). Next 16 spawns 15 build workers when it does not see that variable, each worker opens its own Prisma pool, and the database's connection limit rejects them (`Too many database connections opened`). With it set, Next starts 2 workers.
 
 Environment variables: copy the ones on the current project and check them against this list.
 
-| Name                                       | Notes                                                              |
-| ------------------------------------------ | ------------------------------------------------------------------ |
-| `DATABASE_URL`                             | Postgres                                                           |
-| `NEXT_PUBLIC_CDN_URL`                      | `https://r2.ado.fan`. The build fails without it                   |
-| `BETTER_AUTH_URL`                          | `https://ado.fan`                                                  |
-| `BETTER_AUTH_SECRET`                       | Keep the current value                                             |
-| `GITHUB_CLIENT_ID`, `GITHUB_CLIENT_SECRET` | OAuth app with callback `https://ado.fan/api/auth/callback/github` |
-| `GITHUB_SYNC_TOKEN`                        | Contents and Pull requests, read and write, on the content repo    |
-| `GITHUB_SYNC_REPO`                         | Must equal `CONTENT_REPO`                                          |
-| `GITHUB_SYNC_BASE`                         | Must equal `CONTENT_BRANCH`. Default `develop`                     |
-| `GITHUB_SYNC_BRANCH`                       | Branch the sync commits to. Default `content`                      |
-| `CRON_SECRET`                              | The daily sync cron in `apps/admin/vercel.json` needs it           |
+| Name                                       | Notes                                                                 |
+| ------------------------------------------ | --------------------------------------------------------------------- |
+| `DATABASE_URL`                             | Postgres                                                              |
+| `NEXT_PUBLIC_CDN_URL`                      | `https://r2.ado.fan`. The build fails without it                      |
+| `BETTER_AUTH_URL`                          | `https://ado.fan`                                                     |
+| `BETTER_AUTH_SECRET`                       | Keep the current value                                                |
+| `GITHUB_CLIENT_ID`, `GITHUB_CLIENT_SECRET` | OAuth app with callback `https://ado.fan/api/auth/callback/github`    |
+| `GITHUB_SYNC_TOKEN`                        | Contents and Pull requests, read and write, on the content repo       |
+| `GITHUB_SYNC_REPO`                         | Must equal `CONTENT_REPO`                                             |
+| `GITHUB_SYNC_BASE`                         | Must equal `CONTENT_BRANCH`. The code default is `develop`, so set it |
+| `GITHUB_SYNC_BRANCH`                       | Branch the sync commits to. Default `content`                         |
+| `CRON_SECRET`                              | The daily sync cron in `apps/admin/vercel.json` needs it              |
 
 Never set `ADMIN_DEV_BYPASS` on Vercel. Every admin response carries `X-Robots-Tag: noindex`.
 
@@ -102,7 +105,7 @@ The admin production domain must not sit behind Vercel Authentication set to "Al
 ## Content deploy hook
 
 1. On the landing project, under Settings, Git, Deploy Hooks, create a hook for the production branch of this repo. Its URL is a secret.
-2. Copy [`migration/content-repo-deploy-hook.yml`](./migration/content-repo-deploy-hook.yml) to `.github/workflows/deploy-landing.yml` on the content branch of the content repo. Change `develop` if `CONTENT_BRANCH` is different.
+2. Copy [`migration/content-repo-deploy-hook.yml`](./migration/content-repo-deploy-hook.yml) to `.github/workflows/deploy-landing.yml` on the content branch of the content repo. The template triggers on `main`, the content repo's branch. Change it if `CONTENT_BRANCH` is different.
 3. Add the hook URL as the Actions secret `VERCEL_DEPLOY_HOOK_LANDING` in the content repo.
 
 If the URL leaks, revoke the hook, create a new one and update the secret.

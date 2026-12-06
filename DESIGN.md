@@ -71,7 +71,7 @@ Four are added to the Tailwind scale: `xs` 420px, `2xl` 1536px, `3xl` 1920px and
 - `html` sets `overflow-anchor: none`, because Firefox scroll anchoring fights GSAP ScrollTrigger pins.
 - On the landing, the footer and the song credits fade in once from `--spacing(5)` below with `--ease-reveal`. An IntersectionObserver sets `data-reveal`; without scripting or with reduced motion nothing is hidden.
 - `--animate-glide` is the 18 second linear loop of the newsletter benefits row on the landing. Under reduced motion the row does not move and wraps instead.
-- On the landing home page, with reduced motion or without scripting, the story panels and concert cards stack in normal flow, the timeline scrolls sideways natively from 768px up, and the concert scrub video is not shown.
+- On the landing home page, with reduced motion or without scripting, the story panels and concert cards stack in normal flow, the timeline stacks vertically at every width with one song column below 1536px and two from there, and the concert scrub video is not shown. The horizontal pinned travel exists only while scripting runs and motion is allowed.
 
 ## Rules
 

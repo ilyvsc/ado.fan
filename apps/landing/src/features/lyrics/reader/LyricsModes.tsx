@@ -13,12 +13,11 @@ import {
   Plus,
   Type,
 } from "lucide-react";
-import { useEffect, useState, useSyncExternalStore } from "react";
+import { useState, useSyncExternalStore } from "react";
 
 import type { LyricsLanguage } from "@/types/lyrics";
 
 import { t } from "@/i18n";
-import { LAYOUT_CHANGE_EVENT } from "@/shared/lib/events";
 
 import type { LyricsUrlState, LyricsViewMode } from "./url-state";
 
@@ -425,10 +424,6 @@ export default function LyricsModes({
     () => "",
   );
   const [fontSize, setFontSize] = useState(DEFAULT_FONT);
-
-  useEffect(() => {
-    window.dispatchEvent(new Event(LAYOUT_CHANGE_EVENT));
-  }, [search, fontSize]);
 
   const state = parseLyricsUrlState(
     new URLSearchParams(search),

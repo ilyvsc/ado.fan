@@ -25,16 +25,16 @@ const [first] = groups;
 
         <div
           data-timeline-view
-          class="relative w-full border-t border-ado-secondary-foreground/10 group-data-pinned/timeline:overflow-clip md:flex md:flex-1 md:items-center md:overflow-x-auto"
+          class="relative w-full border-t border-ado-secondary-foreground/10 group-data-pinned/timeline:flex group-data-pinned/timeline:flex-1 group-data-pinned/timeline:items-center group-data-pinned/timeline:overflow-clip"
         >
           <div
             data-timeline-track
-            class="flex flex-col gap-12 px-6 py-10 group-data-pinned/timeline:pt-0 group-data-pinned/timeline:pb-6 md:w-max md:flex-row md:items-center md:gap-5 md:px-20 lg:group-data-pinned/timeline:pb-10 3xl:gap-8 3xl:px-28 3xl:group-data-pinned/timeline:pb-12"
+            class="flex flex-col gap-12 px-6 py-10 group-data-pinned/timeline:w-max group-data-pinned/timeline:flex-row group-data-pinned/timeline:items-center group-data-pinned/timeline:gap-5 group-data-pinned/timeline:pt-0 group-data-pinned/timeline:pb-6 md:px-20 lg:group-data-pinned/timeline:pb-10 3xl:group-data-pinned/timeline:pb-12"
           >
             {groups.map(({ year, songs }) => (
               <div
                 data-year-section={year}
-                class="group/year relative flex flex-col gap-5 md:flex-row md:items-center md:justify-center md:gap-4 md:px-6"
+                class="group/year relative flex flex-col gap-5 group-data-pinned/timeline:flex-row group-data-pinned/timeline:items-center group-data-pinned/timeline:justify-center group-data-pinned/timeline:gap-4 group-data-pinned/timeline:px-6"
               >
                 <button
                   type="button"
@@ -42,12 +42,12 @@ const [first] = groups;
                   disabled
                   aria-expanded="true"
                   aria-controls={`timeline-${year}`}
-                  class="group/toggle z-10 flex shrink-0 cursor-pointer items-center justify-between gap-4 self-stretch text-left text-ado-secondary-foreground disabled:cursor-default md:pointer-events-none md:h-full md:flex-col md:justify-center md:self-auto"
+                  class="group/toggle z-10 flex shrink-0 cursor-pointer items-center justify-between gap-4 self-stretch text-left text-ado-secondary-foreground disabled:cursor-default md:pointer-events-none group-data-pinned/timeline:h-full group-data-pinned/timeline:flex-col group-data-pinned/timeline:justify-center group-data-pinned/timeline:self-auto"
                 >
-                  <span class="font-serif text-5xl leading-none font-black tracking-tight text-ado-secondary-foreground transition duration-500 ease-out md:writing-vertical md:text-9xl md:group-data-inactive/year:scale-95 md:group-data-inactive/year:opacity-20">
+                  <span class="font-serif text-5xl leading-none font-black tracking-tight text-ado-secondary-foreground transition duration-500 ease-out md:text-7xl group-data-pinned/timeline:writing-vertical group-data-pinned/timeline:text-9xl md:group-data-inactive/year:scale-95 md:group-data-inactive/year:opacity-20">
                     {year}
                   </span>
-                  <span aria-hidden="true" class="h-px flex-1 bg-ado-secondary-foreground/40 md:hidden" />
+                  <span aria-hidden="true" class="h-px flex-1 bg-ado-secondary-foreground/40 group-data-pinned/timeline:hidden" />
                   <ChevronDown
                     className="size-9 shrink-0 text-ado-secondary-foreground/70 transition-transform duration-300 group-disabled/toggle:hidden group-aria-expanded/toggle:rotate-180 md:hidden"
                     aria-hidden="true"
@@ -55,7 +55,7 @@ const [first] = groups;
                 </button>
 
                 <div id={`timeline-${year}`} data-year-panel>
-                  <div class="flex flex-col gap-2 md:grid md:grid-flow-col md:grid-rows-4 md:gap-x-2">
+                  <div class="flex flex-col gap-2 md:grid 2xl:grid-cols-2 group-data-pinned/timeline:grid-cols-none group-data-pinned/timeline:grid-flow-col group-data-pinned/timeline:grid-rows-4 group-data-pinned/timeline:gap-x-2">
                     {songs.map((song) => (
                       <TimelineCard song={song} />
                     ))}
