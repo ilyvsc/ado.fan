@@ -390,6 +390,14 @@ const vercel = (redirect: Record<string, string | number | boolean>) =>
     redirects: [{ source: "/lyrics/:path*", destination: "/search/:path*", ...redirect }],
   });
 
+const withOrigin = (origin: string) =>
+  JSON.stringify({
+    redirects: [
+      { source: "/lyrics/:path*", destination: "/search/:path*", statusCode: 301 },
+    ],
+    rewrites: [{ source: "/admin/:path*", destination: `${origin}/admin/:path*` }],
+  });
+
 describe("checkUrls", () => {
   const baseline = [
     "<loc>https://ado.fan</loc>",
@@ -399,10 +407,10 @@ describe("checkUrls", () => {
   const run = (over: Partial<Parameters<typeof checkUrls>[0]> = {}) =>
     checkUrls({ baseline, files: FILES, ...over });
   const noRedirect =
-    "apps/landing/vercel.json: needs a permanent /lyrics/:path* to /search/:path* redirect";
+    "apps/landing/vercel.json: needs a /lyrics/:path* to /search/:path* redirect with statusCode 301 and no permanent flag";
 
   test("every legacy URL maps to a built page", () => {
-    expect(run()).toEqual({ total: 3, mapped: 3, failures: [] });
+    expect(run()).toEqual({ total: 3, mapped: 3, failures: [], warnings: [] });
   });
 
   test("a missing target fails", () => {
@@ -412,6 +420,7 @@ describe("checkUrls", () => {
       failures: [
         "https://ado.fan/lyrics/usseewa: no built page at https://ado.fan/search/usseewa",
       ],
+      warnings: [],
     });
   });
 
@@ -419,14 +428,29 @@ describe("checkUrls", () => {
     expect(run({ baseline: "" }).failures).toEqual(["baseline sitemap lists no URLs"]);
   });
 
-  test("vercel.json must redirect lyrics permanently", () => {
-    expect(run({ vercel: "{}" }).failures).toEqual([noRedirect]);
-    expect(run({ vercel: vercel({ permanent: false }) }).failures).toEqual([noRedirect]);
-    expect(run({ vercel: vercel({ statusCode: 302 }) }).failures).toEqual([noRedirect]);
-    expect(run({ vercel: vercel({ destination: "/search" }) }).failures).toEqual([
-      noRedirect,
-    ]);
-    expect(run({ vercel: vercel({ permanent: true }) }).failures).toEqual([]);
+  test("vercel.json must redirect lyrics with a 301", () => {
+    const rejected = [
+      "{}",
+      vercel({}),
+      vercel({ permanent: true }),
+      vercel({ permanent: false }),
+      vercel({ statusCode: 302 }),
+      vercel({ statusCode: 308 }),
+      vercel({ statusCode: 301, permanent: true }),
+      vercel({ statusCode: 301, destination: "/search" }),
+    ];
+    for (const config of rejected) {
+      expect(run({ vercel: config }).failures).toEqual([noRedirect]);
+    }
     expect(run({ vercel: vercel({ statusCode: 301 }) }).failures).toEqual([]);
+  });
+
+  test("the placeholder admin origin warns without failing", () => {
+    const pending = run({ vercel: withOrigin("https://admin-origin.invalid") });
+    expect(pending.failures).toEqual([]);
+    expect(pending.warnings).toEqual([
+      expect.stringContaining("https://admin-origin.invalid"),
+    ]);
+    expect(run({ vercel: withOrigin("https://admin.example.com") }).warnings).toEqual([]);
   });
 });

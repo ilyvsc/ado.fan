@@ -23,6 +23,7 @@ const never = new Set([
 const neverScopes = ["@radix-ui/", "@prisma/", "@refinedev/"];
 
 interface Manifest {
+  scripts?: Record<string, string>;
   dependencies?: Record<string, string>;
   devDependencies?: Record<string, string>;
 }
@@ -50,4 +51,11 @@ test("landing manifest lists no forbidden dependency", async () => {
     join(import.meta.dir, "../apps/landing/package.json"),
   ).json();
   expect(forbiddenIn(manifest)).toEqual([]);
+});
+
+test("landing build clears the cached content data store", async () => {
+  const manifest: Manifest = await Bun.file(
+    join(import.meta.dir, "../apps/landing/package.json"),
+  ).json();
+  expect(manifest.scripts?.build).toBe("astro build --force");
 });

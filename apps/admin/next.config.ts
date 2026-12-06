@@ -6,6 +6,9 @@ const r2 = new URL(cdn);
 
 const nextConfig: NextConfig = {
   allowedDevOrigins: ["10.0.0.*", "localhost"],
+  headers: async () => [
+    { source: "/(.*)", headers: [{ key: "X-Robots-Tag", value: "noindex" }] },
+  ],
   images: {
     remotePatterns: [
       {

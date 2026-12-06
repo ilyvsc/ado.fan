@@ -40,3 +40,9 @@ jobs:
 
       - name: Check
         run: bun run check
+
+      - name: Build admin
+        run: CIRCLE_NODE_TOTAL=3 bun run --cwd apps/admin build
+        env:
+          BETTER_AUTH_SECRET: ci-build-only-secret-0123456789abcdef
+          BETTER_AUTH_URL: http://localhost:3000

@@ -5,7 +5,7 @@
   "scripts": {
     "dev": "astro dev",
     "prebuild": "bun ../../scripts/pull-content.ts",
-    "build": "astro build",
+    "build": "astro build --force",
     "preview": "astro preview",
     "sync": "astro sync",
     "typecheck": "astro check"

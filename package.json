@@ -13,7 +13,7 @@
     "test": "bun test apps/landing/tests scripts && node --test tools/anti-slop/rules/*.test.ts",
     "lint": "oxlint --deny-warnings .",
     "format": "oxfmt .",
-    "check": "bun run content:pull && bun run --cwd apps/landing sync && oxfmt --check . && oxlint --deny-warnings . && bun run typecheck && bun run test && bun run --cwd apps/landing build && bun scripts/check-site.ts"
+    "check": "bun run content:pull && bun run --cwd apps/landing sync && oxfmt --check . && oxlint --deny-warnings . && bun run typecheck && bun run test && bun run --cwd apps/landing build && bun scripts/check-site.ts && bun scripts/check-urls.ts"
   },
   "devDependencies": {
     "@cloudflare/oxlint-config": "^0.2.0",
