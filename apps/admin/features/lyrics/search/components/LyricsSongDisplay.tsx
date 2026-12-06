@@ -20,7 +20,7 @@ export function LyricsSongDisplay({
   favorites,
   onToggleFavorite,
 }: {
-  songs: (SongListItem | SearchResult)[];
+  songs: Array<SongListItem | SearchResult>;
   viewMode?: ViewMode;
   totalCount?: number;
   showLetterGroups?: boolean;
@@ -34,7 +34,9 @@ export function LyricsSongDisplay({
   useGSAP(
     () => {
       const container = containerRef.current;
-      if (!container) return;
+      if (!container) {
+        return;
+      }
 
       const prefersReduced = window.matchMedia(
         "(prefers-reduced-motion: reduce)",
@@ -45,26 +47,34 @@ export function LyricsSongDisplay({
         "[data-letter-heading]",
       );
 
-      const newItems: HTMLElement[] = [];
-      const newHeadings: HTMLElement[] = [];
+      const newItems: Array<HTMLElement> = [];
+      const newHeadings: Array<HTMLElement> = [];
 
       allItems.forEach((item) => {
         const id = item.dataset.songId;
-        if (!id || animatedIds.current.has(id)) return;
+        if (!id || animatedIds.current.has(id)) {
+          return;
+        }
         animatedIds.current.add(id);
         newItems.push(item);
       });
 
       allHeadings.forEach((el) => {
         const letter = el.dataset.letterHeading;
-        if (!letter || animatedLetters.current.has(letter)) return;
+        if (!letter || animatedLetters.current.has(letter)) {
+          return;
+        }
         animatedLetters.current.add(letter);
         newHeadings.push(el);
       });
 
       if (prefersReduced) {
-        if (newHeadings.length) gsap.set(newHeadings, { opacity: 1 });
-        if (newItems.length) gsap.set(newItems, { opacity: 1, y: 0, clearProps: "all" });
+        if (newHeadings.length) {
+          gsap.set(newHeadings, { opacity: 1 });
+        }
+        if (newItems.length) {
+          gsap.set(newItems, { opacity: 1, y: 0, clearProps: "all" });
+        }
         return;
       }
 
@@ -96,7 +106,9 @@ export function LyricsSongDisplay({
     },
   );
 
-  if (songs.length === 0) return null;
+  if (songs.length === 0) {
+    return null;
+  }
 
   const displayCount = totalCount ?? songs.length;
 
@@ -111,7 +123,7 @@ export function LyricsSongDisplay({
   );
 
   if (showLetterGroups) {
-    const groups = songs.reduce<Record<string, (SongListItem | SearchResult)[]>>(
+    const groups = songs.reduce<Record<string, Array<SongListItem | SearchResult>>>(
       (acc, song) => {
         const firstChar = song.title.english.trim().charAt(0).toUpperCase();
         const groupKey = /^\d$/.test(firstChar) ? "#" : firstChar || "#";

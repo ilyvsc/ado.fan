@@ -23,10 +23,10 @@ import { applySortAndFilter, sortSongs } from "./utils/sort";
 
 interface LyricsSearchPageProps {
   recommended: {
-    latest: SongListItem[];
-    random: SongListItem[];
+    latest: Array<SongListItem>;
+    random: Array<SongListItem>;
   };
-  allSongs: SongListItem[];
+  allSongs: Array<SongListItem>;
 }
 
 export function LyricsSearchPage({ recommended, allSongs }: LyricsSearchPageProps) {
@@ -51,7 +51,9 @@ export function LyricsSearchPage({ recommended, allSongs }: LyricsSearchPageProp
 
   const deferredQuery = useDeferredValue(searchQuery);
   const search = useSongSearch(deferredQuery);
-  if (search.error) throw new Error(`Search failed (${search.error})`);
+  if (search.error) {
+    throw new Error(`Search failed (${search.error})`);
+  }
   const viewMode = viewModeOverride ?? (isMobile ? "list" : "grid");
 
   const availableYears = useMemo(
@@ -93,7 +95,9 @@ export function LyricsSearchPage({ recommended, allSongs }: LyricsSearchPageProp
     const set = new Set<string>();
     for (const s of filteredSongs) {
       const first = s.title.english[0];
-      if (!first) continue;
+      if (!first) {
+        continue;
+      }
       set.add(/\d/.test(first) ? "#" : first.toUpperCase());
     }
     return set;
@@ -103,7 +107,9 @@ export function LyricsSearchPage({ recommended, allSongs }: LyricsSearchPageProp
     setRandomError(false);
     try {
       const songId = await getRandomSongId();
-      if (songId) router.push(`/lyrics/${songId}`);
+      if (songId) {
+        router.push(`/lyrics/${songId}`);
+      }
     } catch {
       setRandomError(true);
       setTimeout(() => {

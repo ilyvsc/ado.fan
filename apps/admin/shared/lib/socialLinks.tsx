@@ -15,7 +15,7 @@ import { BadgeJapaneseYen, CircleQuestionMark, Cloud, Disc3, Music4 } from "luci
 
 import type { Category, SocialLink } from "@/types/social";
 
-export const categories: Category[] = [
+export const categories: Array<Category> = [
   {
     id: "social-media",
     label: "Social Media",
@@ -174,4 +174,4 @@ export const categories: Category[] = [
 
 export const linksCategories = Object.fromEntries(
   categories.map((cat) => [cat.id, cat.data]),
-) as Record<string, SocialLink[]>;
+) as Record<string, Array<SocialLink>>;

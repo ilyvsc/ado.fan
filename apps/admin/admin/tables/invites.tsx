@@ -1,6 +1,7 @@
 "use client";
 
 import type { ColumnDef } from "@tanstack/react-table";
+import type { LucideIcon } from "lucide-react";
 
 import {
   Activity,
@@ -9,7 +10,6 @@ import {
   CircleSlash,
   Clock,
   ShieldCheck,
-  type LucideIcon,
 } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useTransition } from "react";
@@ -36,7 +36,7 @@ import { ROLES } from "@/admin/lib/permissions";
 import { undoToast } from "@/admin/lib/toast";
 import { cn } from "@/lib/utils";
 
-const INVITE_STATUSES: InviteStatus[] = ["active", "used", "revoked", "expired"];
+const INVITE_STATUSES: Array<InviteStatus> = ["active", "used", "revoked", "expired"];
 
 const STATUS_CONFIG: Record<InviteStatus, { className: string; icon: LucideIcon }> = {
   active: { className: "text-green-600", icon: CircleCheck },
@@ -46,12 +46,14 @@ const STATUS_CONFIG: Record<InviteStatus, { className: string; icon: LucideIcon 
 };
 
 function permsSummary(perms: Partial<Record<Resource, Level>> | null): string {
-  if (!perms) return "-";
+  if (!perms) {
+    return "-";
+  }
   const entries = Object.entries(perms).filter(([, v]) => v !== "none");
   return entries.length ? entries.map(([k, v]) => `${k}: ${v}`).join(", ") : "-";
 }
 
-const columns: ColumnDef<InviteRecord>[] = [
+const columns: Array<ColumnDef<InviteRecord>> = [
   {
     id: "id",
     header: "ID",
@@ -210,11 +212,11 @@ export const invitesTableConfig: ClientTableConfig<InviteRecord> = {
     matchesSelect(activeFilters.usedBy, i.usedById ?? ""),
 };
 
-export function InvitesTable({ invites }: { invites: InviteRecord[] }) {
+export function InvitesTable({ invites }: { invites: Array<InviteRecord> }) {
   const router = useRouter();
   const [, startTransition] = useTransition();
 
-  function bulkRevoke(rows: InviteRecord[], reset: () => void) {
+  function bulkRevoke(rows: Array<InviteRecord>, reset: () => void) {
     const active = rows.filter((r) => r.status === "active");
     if (!active.length) {
       toast.error("No active invites selected.");

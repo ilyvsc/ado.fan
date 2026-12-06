@@ -6,7 +6,7 @@ import { useRef, useSyncExternalStore } from "react";
 
 interface TablePreferences {
   columnVisibility: VisibilityState;
-  columnOrder: string[];
+  columnOrder: Array<string>;
 }
 
 function getKey(tableId: string) {
@@ -46,7 +46,7 @@ function subscribe(callback: () => void) {
 export function useTablePreferences(
   tableId: string,
   defaultVisibility: VisibilityState = {},
-  defaultOrder: string[] = [],
+  defaultOrder: Array<string> = [],
 ) {
   // Cache raw JSON string -> parsed object so `getSnapshot` returns a stable reference
   const cacheRef = useRef<{
@@ -60,7 +60,9 @@ export function useTablePreferences(
   function getSnapshot(): Partial<TablePreferences> {
     try {
       const raw = localStorage.getItem(getKey(tableId));
-      if (raw === cacheRef.current.raw) return cacheRef.current.prefs;
+      if (raw === cacheRef.current.raw) {
+        return cacheRef.current.prefs;
+      }
       const prefs: Partial<TablePreferences> = raw
         ? (JSON.parse(raw) as Partial<TablePreferences>)
         : {};
@@ -77,7 +79,7 @@ export function useTablePreferences(
     () => EMPTY_PREFS,
   );
   const columnVisibility: VisibilityState = snap.columnVisibility ?? defaultVisibility;
-  const columnOrder: string[] = snap.columnOrder?.length
+  const columnOrder: Array<string> = snap.columnOrder?.length
     ? snap.columnOrder
     : defaultOrder;
 
@@ -90,8 +92,12 @@ export function useTablePreferences(
     writePrefs(tableId, { ...readPrefs(tableId), columnVisibility: next });
   }
 
-  function setColumnOrder(updater: string[] | ((prev: string[]) => string[])) {
-    const next: string[] = isUpdaterFunction(updater) ? updater(columnOrder) : updater;
+  function setColumnOrder(
+    updater: Array<string> | ((prev: Array<string>) => Array<string>),
+  ) {
+    const next: Array<string> = isUpdaterFunction(updater)
+      ? updater(columnOrder)
+      : updater;
     writePrefs(tableId, { ...readPrefs(tableId), columnOrder: next });
   }
 

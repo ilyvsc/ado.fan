@@ -19,7 +19,7 @@ export interface FieldConfig {
   placeholder?: string;
   description?: string;
   icon?: React.ComponentType<{ className?: string }>;
-  options?: { label: string; value: string }[];
+  options?: Array<{ label: string; value: string }>;
   optional?: boolean;
   readOnly?: boolean;
   disabled?: boolean;
@@ -34,7 +34,7 @@ export interface FieldConfig {
 
 export interface FieldGroup {
   title?: string;
-  fields: FieldConfig[];
+  fields: Array<FieldConfig>;
   cols?: number;
   col?: 1 | 2;
   row?: number;
@@ -44,12 +44,12 @@ export interface FieldGroup {
 export interface TabConfig {
   label: string;
   icon?: React.ComponentType<{ className?: string }>;
-  groups?: FieldGroup[];
+  groups?: Array<FieldGroup>;
   content?: React.ReactNode;
   columns?: 1 | 2;
 }
 
 export interface FormConfig {
-  groups?: FieldGroup[];
-  tabs?: TabConfig[];
+  groups?: Array<FieldGroup>;
+  tabs?: Array<TabConfig>;
 }

@@ -79,7 +79,9 @@ export const auth = betterAuth({
 
         after: async (user) => {
           const token = (await cookies()).get(INVITE_COOKIE)?.value;
-          if (!token) return;
+          if (!token) {
+            return;
+          }
 
           const invite = await prisma.invite
             .update({
@@ -89,7 +91,9 @@ export const auth = betterAuth({
             .catch(() => null);
 
           const perms = invite?.permissions as Record<string, Level> | null;
-          if (!perms) return;
+          if (!perms) {
+            return;
+          }
 
           const rows = OVERRIDABLE.flatMap((resource) => {
             const level = perms[resource];
@@ -107,13 +111,17 @@ export const auth = betterAuth({
     account: {
       create: {
         after: async (account) => {
-          if (account.providerId !== "github") return;
+          if (account.providerId !== "github") {
+            return;
+          }
           await syncGithubProfile(account.userId, account.accessToken);
         },
       },
       update: {
         after: async (account) => {
-          if (account.providerId !== "github") return;
+          if (account.providerId !== "github") {
+            return;
+          }
           await syncGithubProfile(account.userId, account.accessToken);
         },
       },

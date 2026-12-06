@@ -13,9 +13,11 @@ const UNKNOWN_USER: ChangeUser = { id: "", name: "Unknown", image: null };
 const UNKNOWN_ENTITY: EntityInfo = { title: null, coverArt: null };
 
 /** Id/name/image for a batch of users, keyed by id. */
-async function usersById(userIds: string[]): Promise<Map<string, ChangeUser>> {
+async function usersById(userIds: Array<string>): Promise<Map<string, ChangeUser>> {
   const ids = [...new Set(userIds)];
-  if (!ids.length) return new Map();
+  if (!ids.length) {
+    return new Map();
+  }
   const users = await prisma.user.findMany({
     where: { id: { in: ids } },
     select: { id: true, name: true, image: true },
@@ -25,7 +27,7 @@ async function usersById(userIds: string[]): Promise<Map<string, ChangeUser>> {
 
 /** Title + cover per changed entity, so the UI shows a name instead of a raw cuid. */
 async function entityInfoByRows(
-  rows: { entity: ContentEntityType; entityId: string }[],
+  rows: Array<{ entity: ContentEntityType; entityId: string }>,
 ): Promise<Map<string, EntityInfo>> {
   const songIds = [
     ...new Set(rows.filter((r) => r.entity === "song").map((r) => r.entityId)),
@@ -75,7 +77,9 @@ export async function getLastChange(
     orderBy: { createdAt: "desc" },
     select: { userId: true, createdAt: true, syncedAt: true },
   });
-  if (!row) return null;
+  if (!row) {
+    return null;
+  }
 
   const users = await usersById([row.userId]);
   return {
@@ -86,7 +90,7 @@ export async function getLastChange(
 }
 
 /** Most recent changes across all entities, newest first. */
-export async function getRecentChanges(limit = 100): Promise<RecentChange[]> {
+export async function getRecentChanges(limit = 100): Promise<Array<RecentChange>> {
   const rows = await prisma.contentChange.findMany({
     orderBy: { createdAt: "desc" },
     take: limit,
@@ -118,7 +122,7 @@ export async function getRecentChanges(limit = 100): Promise<RecentChange[]> {
 }
 
 /** What a sync would commit right now: one row per distinct unsynced entity. */
-export async function getPendingPreview(): Promise<PendingPreview[]> {
+export async function getPendingPreview(): Promise<Array<PendingPreview>> {
   const rows = await prisma.contentChange.findMany({
     where: { syncedAt: null },
     orderBy: { createdAt: "desc" },
@@ -133,8 +137,9 @@ export async function getPendingPreview(): Promise<PendingPreview[]> {
   for (const row of rows) {
     const key = `${row.entity}:${row.entityId}`;
     const existing = grouped.get(key);
-    if (existing) existing.count += 1;
-    else
+    if (existing) {
+      existing.count += 1;
+    } else {
       grouped.set(key, {
         entity: row.entity,
         entityId: row.entityId,
@@ -143,6 +148,7 @@ export async function getPendingPreview(): Promise<PendingPreview[]> {
         user: users.get(row.userId) ?? UNKNOWN_USER,
         entityInfo: entityInfo.get(key) ?? UNKNOWN_ENTITY,
       });
+    }
   }
   return [...grouped.values()];
 }

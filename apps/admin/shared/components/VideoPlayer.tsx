@@ -1,6 +1,8 @@
 "use client";
 
-import { useEffect, useRef, type Ref } from "react";
+import type { Ref } from "react";
+
+import { useEffect, useRef } from "react";
 
 import type { Song } from "@/types/song";
 
@@ -43,7 +45,7 @@ interface YouTubePlayerProps {
 function postCommand(
   iframe: HTMLIFrameElement | null,
   func: string,
-  args: unknown[] = [],
+  args: Array<unknown> = [],
 ) {
   iframe?.contentWindow?.postMessage(
     JSON.stringify({ event: "command", func, args }),
@@ -67,8 +69,12 @@ export function YouTubePlayer({
   }, [isPaused]);
 
   useEffect(() => {
-    if (!loop || isPaused) return;
-    if (loop.end <= loop.start) return;
+    if (!loop || isPaused) {
+      return;
+    }
+    if (loop.end <= loop.start) {
+      return;
+    }
 
     const duration = (loop.end - loop.start) * 1000;
     const interval = setInterval(() => {
@@ -81,7 +87,9 @@ export function YouTubePlayer({
   }, [loop, isPaused]);
 
   const id = song?.youtubeId ?? youtubeId;
-  if (!id) return null;
+  if (!id) {
+    return null;
+  }
 
   const videoTitle = song ? `${song.title.english} by Ado` : (title ?? "YouTube Video");
 
@@ -89,7 +97,9 @@ export function YouTubePlayer({
   params.set("enablejsapi", "1");
   params.set("rel", "0");
   params.set("playlist", id);
-  if (loop) params.set("start", String(loop.start));
+  if (loop) {
+    params.set("start", String(loop.start));
+  }
 
   return (
     <VideoPlayer
@@ -116,7 +126,9 @@ export function NicoNicoPlayer({
   title?: string;
 }>) {
   const id = song?.nicoId ?? nicoId;
-  if (!id) return null;
+  if (!id) {
+    return null;
+  }
 
   const videoTitle = song ? `${song.title.english} by Ado` : (title ?? "NicoNico Video");
 

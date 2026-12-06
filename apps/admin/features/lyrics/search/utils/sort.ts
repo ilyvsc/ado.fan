@@ -1,9 +1,9 @@
 import type { SongListItem, SongSortOption } from "@/types/song";
 
 export function sortSongs<T extends { title: { english: string }; releaseDate: string }>(
-  songs: T[],
+  songs: Array<T>,
   sort: SongSortOption,
-): T[] {
+): Array<T> {
   const copy = [...songs];
   switch (sort) {
     case "za":
@@ -22,10 +22,10 @@ export function sortSongs<T extends { title: { english: string }; releaseDate: s
 }
 
 export function applySortAndFilter(
-  songs: SongListItem[],
+  songs: Array<SongListItem>,
   sort: SongSortOption,
   year: number | null,
-): SongListItem[] {
+): Array<SongListItem> {
   const filtered = year
     ? songs.filter((s) => new Date(s.releaseDate).getFullYear() === year)
     : songs;

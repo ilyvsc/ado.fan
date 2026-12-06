@@ -8,20 +8,22 @@ import { prisma, Prisma } from "../client";
 
 type Provider = "discord" | "github";
 
-const PROVIDERS: Provider[] = ["discord", "github"];
+const PROVIDERS: Array<Provider> = ["discord", "github"];
 const RESOURCES = ["songs", "albums", "externalLinks", "members", "roles"];
-const PERMISSION_LEVELS: PermissionLevel[] = ["none", "read", "write"];
+const PERMISSION_LEVELS: Array<PermissionLevel> = ["none", "read", "write"];
 
 function randomProvider(): Provider {
   return faker.helpers.arrayElement(PROVIDERS);
 }
 
 function randomRole(index: number): Role {
-  if (index < 5) return "admin";
+  if (index < 5) {
+    return "admin";
+  }
   return "contributor";
 }
 
-function pickOther<T>(arr: T[], exclude: T): T {
+function pickOther<T>(arr: Array<T>, exclude: T): T {
   const candidates = arr.filter((x) => x !== exclude);
   return faker.helpers.arrayElement(candidates);
 }
@@ -74,7 +76,7 @@ async function seedUsers() {
       );
 
       email =
-        `${firstName.toLowerCase()}${separator}${lastName.toLowerCase()}${suffix ?? ""}@ado.fan`.replace(
+        `${firstName.toLowerCase()}${separator}${lastName.toLowerCase()}${suffix ?? ""}@ado.fan`.replaceAll(
           /[^a-z0-9@._-]/g,
           "",
         );
@@ -147,7 +149,9 @@ async function seedAccounts(users: Awaited<ReturnType<typeof seedUsers>>["users"
       } while (usedProviders.has(provider) && attempts < 10);
 
       const pairKey = `${user.id}::${provider}`;
-      if (usedProviders.has(provider) || usedProviderPairs.has(pairKey)) continue;
+      if (usedProviders.has(provider) || usedProviderPairs.has(pairKey)) {
+        continue;
+      }
 
       usedProviders.add(provider);
       usedProviderPairs.add(pairKey);
@@ -177,7 +181,9 @@ async function seedAccounts(users: Awaited<ReturnType<typeof seedUsers>>["users"
 
 async function seedPermissions(users: Awaited<ReturnType<typeof seedUsers>>["users"]) {
   const permissions = users.flatMap((user) => {
-    if (user.role === Role.superadmin) return [];
+    if (user.role === Role.superadmin) {
+      return [];
+    }
 
     const numPerms = faker.number.int({ min: 0, max: 3 });
     const assignedResources = faker.helpers.arrayElements(RESOURCES, numPerms);
@@ -213,7 +219,7 @@ async function seedInvites(
         { probability: 0.35 },
       );
 
-      email = `${firstName}${separator}${lastName}${suffix ?? ""}@ado.fan`.replace(
+      email = `${firstName}${separator}${lastName}${suffix ?? ""}@ado.fan`.replaceAll(
         /[^a-z0-9@._-]/g,
         "",
       );

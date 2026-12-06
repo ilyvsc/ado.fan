@@ -9,7 +9,7 @@ export async function dbGetUserRole(userId: string) {
 }
 
 /** Name/email/avatar for a batch of user ids, keyed by id. */
-export async function dbGetUserDisplayData(userIds: string[]) {
+export async function dbGetUserDisplayData(userIds: Array<string>) {
   const users = await prisma.user.findMany({
     where: { id: { in: userIds } },
     select: { id: true, name: true, email: true, image: true },

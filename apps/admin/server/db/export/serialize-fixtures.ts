@@ -25,7 +25,7 @@ export interface LyricsFixtureInput {
   songId: string;
   language: string;
   translator: string | null;
-  lines: string[];
+  lines: Array<string>;
 }
 
 export interface AlbumFixtureInput {
@@ -37,7 +37,7 @@ export interface AlbumFixtureInput {
   coverArt: string | null;
   credits: Credits | null;
   externalLinks: ExternalLinks;
-  tracks: { songId: string; trackNumber: number; isBonusTrack: boolean }[];
+  tracks: Array<{ songId: string; trackNumber: number; isBonusTrack: boolean }>;
 }
 
 // ponytail: targets the refactored FLAT fixtures layout — songs/<id>/…, albums/<id>.json.
@@ -53,18 +53,26 @@ export function toRawCoverArt(
   stored: string,
   cdnUrl = process.env.NEXT_PUBLIC_CDN_URL,
 ): string {
-  if (!stored) return "";
+  if (!stored) {
+    return "";
+  }
   const cdn = (cdnUrl ?? "").replace(/\/$/, "");
   let path = stored;
-  if (cdn && path.startsWith(cdn)) path = path.slice(cdn.length);
-  if (path.endsWith(".webp")) path = path.slice(0, -".webp".length);
+  if (cdn && path.startsWith(cdn)) {
+    path = path.slice(cdn.length);
+  }
+  if (path.endsWith(".webp")) {
+    path = path.slice(0, -".webp".length);
+  }
   return path;
 }
 
 function lyricsFrontmatter(lyric: LyricsFixtureInput): string {
   const lines = [`language: ${lyric.language}`, `songId: ${lyric.songId}`];
   // JSON.stringify yields a valid double-quoted YAML scalar (handles names with punctuation).
-  if (lyric.translator) lines.push(`translator: ${JSON.stringify(lyric.translator)}`);
+  if (lyric.translator) {
+    lines.push(`translator: ${JSON.stringify(lyric.translator)}`);
+  }
   return `---\n${lines.join("\n")}\n---\n\n${lyric.lines.join("\n")}\n`;
 }
 
@@ -83,9 +91,9 @@ interface SongMeta {
 
 export function songFixtureFiles(
   song: SongFixtureInput,
-  lyrics: LyricsFixtureInput[],
+  lyrics: Array<LyricsFixtureInput>,
   opts: { cdnUrl?: string } = {},
-): FixtureFile[] {
+): Array<FixtureFile> {
   const meta: SongMeta = {
     id: song.id,
     title: { english: song.titleEnglish, japanese: song.titleJapanese ?? "" },
@@ -96,10 +104,14 @@ export function songFixtureFiles(
     coverArt: toRawCoverArt(song.coverArt ?? "", opts.cdnUrl),
     themeColor: song.themeColor ?? "",
   };
-  if (song.credits) meta.credits = song.credits;
-  if (song.externalLinks.length) meta.externalLinks = song.externalLinks;
+  if (song.credits) {
+    meta.credits = song.credits;
+  }
+  if (song.externalLinks.length) {
+    meta.externalLinks = song.externalLinks;
+  }
 
-  const files: FixtureFile[] = [
+  const files: Array<FixtureFile> = [
     { path: `${SONG_DIR}/${song.id}/meta.json`, content: json(meta) },
   ];
 
@@ -135,13 +147,13 @@ interface AlbumData {
   coverArt: string;
   credits?: Credits;
   externalLinks?: ExternalLinks;
-  tracks: AlbumTrackData[];
+  tracks: Array<AlbumTrackData>;
 }
 
 export function albumFixtureFiles(
   album: AlbumFixtureInput,
   opts: { cdnUrl?: string } = {},
-): FixtureFile[] {
+): Array<FixtureFile> {
   const data: AlbumData = {
     id: album.id,
     titleEnglish: album.titleEnglish,
@@ -151,12 +163,18 @@ export function albumFixtureFiles(
     coverArt: toRawCoverArt(album.coverArt ?? "", opts.cdnUrl),
     tracks: album.tracks.map((t) => {
       const track: AlbumTrackData = { songId: t.songId, trackNumber: t.trackNumber };
-      if (t.isBonusTrack) track.isBonusTrack = true;
+      if (t.isBonusTrack) {
+        track.isBonusTrack = true;
+      }
       return track;
     }),
   };
-  if (album.credits) data.credits = album.credits;
-  if (album.externalLinks.length) data.externalLinks = album.externalLinks;
+  if (album.credits) {
+    data.credits = album.credits;
+  }
+  if (album.externalLinks.length) {
+    data.externalLinks = album.externalLinks;
+  }
 
   return [{ path: `${ALBUM_DIR}/${album.id}.json`, content: json(data) }];
 }

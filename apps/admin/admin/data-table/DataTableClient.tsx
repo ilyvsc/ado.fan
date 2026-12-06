@@ -12,8 +12,8 @@ import { DataTableToolbar } from "./toolbar";
 
 interface Props<T extends { id: string }> {
   config: ClientTableConfig<T>;
-  data: T[];
-  bulkActions?: BulkAction<T>[];
+  data: Array<T>;
+  bulkActions?: Array<BulkAction<T>>;
 }
 
 export function DataTableClient<T extends { id: string }>({

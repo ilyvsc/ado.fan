@@ -1,15 +1,17 @@
+import type { ContentPrInfo } from "@/lib/github-sync";
+
 import {
   commitFixtureFiles,
   ensureContentPr,
   getLatestContentPr,
   getSyncConfig,
   verifyCommits,
-  type ContentPrInfo,
 } from "@/lib/github-sync";
 
 export type { ContentPrInfo } from "@/lib/github-sync";
 
 import type { FixtureFile } from "./export/serialize-fixtures";
+import type { RecentChange } from "./queries/admin/changes";
 
 import { exportEntity } from "./export";
 import {
@@ -22,7 +24,6 @@ import {
   markSynced,
   resetSyncedByCommitShas,
   resetSyncedWithoutCommit,
-  type RecentChange,
 } from "./queries/admin/changes";
 
 export interface SyncRun {
@@ -30,6 +31,9 @@ export interface SyncRun {
   commit?: string;
   pr?: string | null;
 }
+
+const mention = (editor: { name: string; username: string | null }) =>
+  editor.username ? `@${editor.username}` : editor.name;
 
 // Commit every pending entity's fixtures to the content branch, mark them synced,
 // and open/refresh the promotion PR. Shared by the cron route and the manual button.
@@ -41,9 +45,9 @@ export async function runSync(): Promise<SyncRun> {
     return { synced: 0, pr };
   }
 
-  const files: FixtureFile[] = [];
+  const files: Array<FixtureFile> = [];
   const exportable: typeof pending = [];
-  const orphanedChangeIds: string[] = [];
+  const orphanedChangeIds: Array<string> = [];
 
   for (const item of pending) {
     const exported = await exportEntity(item.entity, item.entityId);
@@ -74,9 +78,6 @@ export async function runSync(): Promise<SyncRun> {
     coAuthors,
   );
   await markSynced(changeIds, commit.sha);
-
-  const mention = (editor: { name: string; username: string | null }) =>
-    editor.username ? `@${editor.username}` : editor.name;
 
   const changeLines = attributions.map(
     (a) =>
@@ -113,7 +114,9 @@ export async function requeueMissingCommits(): Promise<RequeueRun> {
   const orphaned = await resetSyncedWithoutCommit();
 
   const recordedShas = await getSyncedCommitShas();
-  if (!recordedShas.length) return { checked: 0, requeued: orphaned };
+  if (!recordedShas.length) {
+    return { checked: 0, requeued: orphaned };
+  }
 
   const existsOnGithub = await verifyCommits(recordedShas);
   const missingShas = recordedShas.filter((sha) => existsOnGithub.get(sha) === false);
@@ -129,7 +132,7 @@ export interface VerifiedChange extends RecentChange {
 const VERIFY_CAP = 20; // verifies only the 20 newest distinct shas per load
 
 // GitHub -> admin direction: confirm the shas we stored still exist on the repo.
-export async function getVerifiedChanges(): Promise<VerifiedChange[]> {
+export async function getVerifiedChanges(): Promise<Array<VerifiedChange>> {
   const changes = await getRecentChanges();
   const shas = [
     ...new Set(changes.flatMap((c) => (c.commitSha ? [c.commitSha] : []))),

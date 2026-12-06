@@ -10,7 +10,9 @@ import { getLastPr, getVerifiedChanges } from "@/db/sync";
 
 export default async function ChangesPage() {
   const user = await getSessionIdentity();
-  if (!user) redirect("/admin/sign-in");
+  if (!user) {
+    redirect("/admin/sign-in");
+  }
 
   const isSuperadmin = user.role === Role.superadmin;
   const changes = await getVerifiedChanges();

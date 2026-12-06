@@ -8,6 +8,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
 
+import type { AlbumFormValues } from "@/admin/schemas/albums";
 import type { FormConfig } from "@/admin/types/forms";
 import type { Album } from "@/types/album";
 
@@ -18,12 +19,12 @@ import { FormSkeleton } from "@/admin/components/ui/TableSkeleton";
 import { GenericForm } from "@/admin/forms/form";
 import { FormActions } from "@/admin/forms/FormActions";
 import { toFieldValuesResolver } from "@/admin/forms/validation";
-import { albumFormSchema, type AlbumFormValues } from "@/admin/schemas/albums";
+import { albumFormSchema } from "@/admin/schemas/albums";
 import { Form } from "@/components/ui/form";
 import { TypographyMuted } from "@/components/ui/typography";
 
 export function SongAlbums({ songId }: { songId: string }) {
-  const [albums, setAlbums] = useState<Album[] | null>(null);
+  const [albums, setAlbums] = useState<Array<Album> | null>(null);
 
   useEffect(() => {
     void adminGetSongAlbums(songId).then(setAlbums);
@@ -97,7 +98,7 @@ export function SongAlbums({ songId }: { songId: string }) {
                             ? `#${track.trackNumber}${track.isBonusTrack ? " (bonus)" : ""}`
                             : "—",
                         ],
-                      ] satisfies [string, React.ReactNode][]
+                      ] satisfies Array<[string, React.ReactNode]>
                     ).map(([label, value]) => (
                       <div key={label} className="flex items-baseline gap-1">
                         <dt className="shrink-0 text-xs text-muted-foreground/40">

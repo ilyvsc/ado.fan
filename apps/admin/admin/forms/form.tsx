@@ -4,9 +4,10 @@ import type { UseFormReturn } from "react-hook-form";
 
 import type { FormConfig } from "@/admin/types/forms";
 
+import type { ParseableSchema } from "./validation";
+
 import { FormGroup } from "./modules/FormGroups";
 import { AdminFormTabs } from "./modules/FormTabs";
-import { type ParseableSchema } from "./validation";
 
 export function GenericForm({
   form,

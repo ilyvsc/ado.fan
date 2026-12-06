@@ -13,7 +13,9 @@ export function useFrozenViewportHeight(
 ) {
   useLayoutEffect(() => {
     const el = ref.current;
-    if (!el || window.innerWidth < minWidth) return;
+    if (!el || window.innerWidth < minWidth) {
+      return;
+    }
     el.style.height = `${window.innerHeight}px`;
   }, [ref, minWidth]);
 }

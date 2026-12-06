@@ -1,4 +1,4 @@
-import { ControllerRenderProps } from "react-hook-form";
+import type { ControllerRenderProps } from "react-hook-form";
 
 import type { FieldConfig } from "@/admin/types/forms";
 
@@ -40,7 +40,9 @@ export function FieldLabel({
 }
 
 export function FieldDescription({ description }: { description?: string }) {
-  if (!description) return null;
+  if (!description) {
+    return null;
+  }
   return (
     <FormDescription className="text-xs leading-snug text-muted-foreground/70">
       {description}

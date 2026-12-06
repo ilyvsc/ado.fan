@@ -16,8 +16,9 @@ import { useRouter } from "next/navigation";
 import { Fragment, useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 
+import type { ContextMenuAction } from "@/admin/types/data-table";
+
 import { DeleteConfirmDialog } from "@/admin/components/ui/DeleteConfirmDialog";
-import { type ContextMenuAction } from "@/admin/types/data-table";
 import {
   ContextMenu,
   ContextMenuContent,
@@ -35,7 +36,7 @@ interface DataTableContextMenuProps<TData extends { id: string }> {
   resource: string;
   basePath: string;
   getRowLabel: (row: TData) => string;
-  extraActions?: ContextMenuAction<TData>[];
+  extraActions?: Array<ContextMenuAction<TData>>;
   deleteWarning?: string;
   isSelected?: boolean;
   onSelectToggle?: () => void;
@@ -64,7 +65,9 @@ export function DataTableContextMenu<TData extends { id: string }>({
 
   useEffect(() => {
     return () => {
-      if (copyTimerRef.current) clearTimeout(copyTimerRef.current);
+      if (copyTimerRef.current) {
+        clearTimeout(copyTimerRef.current);
+      }
     };
   }, []);
 
@@ -84,7 +87,9 @@ export function DataTableContextMenu<TData extends { id: string }>({
 
   function handleCopyId() {
     void navigator.clipboard.writeText(row.id);
-    if (copyTimerRef.current) clearTimeout(copyTimerRef.current);
+    if (copyTimerRef.current) {
+      clearTimeout(copyTimerRef.current);
+    }
     setCopied(true);
     copyTimerRef.current = setTimeout(() => {
       setCopied(false);
@@ -92,7 +97,9 @@ export function DataTableContextMenu<TData extends { id: string }>({
   }
 
   async function handleDuplicate() {
-    if (!onDuplicate || duplicating) return;
+    if (!onDuplicate || duplicating) {
+      return;
+    }
     setDuplicating(true);
     try {
       const { id } = await onDuplicate(row.id);

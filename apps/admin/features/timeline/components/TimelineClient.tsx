@@ -18,7 +18,9 @@ gsap.registerPlugin(ScrollTrigger, ScrollToPlugin);
 
 function handleSkip() {
   const scrollTrigger = ScrollTrigger.getById("timeline-scroll");
-  if (!scrollTrigger) return;
+  if (!scrollTrigger) {
+    return;
+  }
 
   gsap.to(window, {
     scrollTo: scrollTrigger.end,
@@ -27,7 +29,11 @@ function handleSkip() {
   });
 }
 
-export function TimelineClient({ timelineGroups }: { timelineGroups: TimelineGroups[] }) {
+export function TimelineClient({
+  timelineGroups,
+}: {
+  timelineGroups: Array<TimelineGroups>;
+}) {
   const sectionRef = useRef<HTMLElement>(null);
   const wrapperRef = useRef<HTMLDivElement>(null);
   const contentRef = useRef<HTMLDivElement>(null);
@@ -43,8 +49,11 @@ export function TimelineClient({ timelineGroups }: { timelineGroups: TimelineGro
   const toggleYear = (year: number) => {
     setOpenYears((prev) => {
       const next = new Set(prev);
-      if (next.has(year)) next.delete(year);
-      else next.add(year);
+      if (next.has(year)) {
+        next.delete(year);
+      } else {
+        next.add(year);
+      }
       return next;
     });
   };
@@ -59,7 +68,9 @@ export function TimelineClient({ timelineGroups }: { timelineGroups: TimelineGro
       const section = sectionRef.current;
       const wrapper = wrapperRef.current;
       const content = contentRef.current;
-      if (!section || !wrapper || !content) return;
+      if (!section || !wrapper || !content) {
+        return;
+      }
 
       const sections = gsap.utils.toArray<HTMLElement>(
         content.querySelectorAll("[data-year-section]"),
@@ -77,10 +88,14 @@ export function TimelineClient({ timelineGroups }: { timelineGroups: TimelineGro
           return rect.left <= wrapperCenter && rect.right >= wrapperCenter;
         });
 
-        if (!activeSection) return;
+        if (!activeSection) {
+          return;
+        }
 
         const year = Number(activeSection.dataset.yearSection);
-        if (!year || year === activeYearRef.current) return;
+        if (!year || year === activeYearRef.current) {
+          return;
+        }
 
         activeYearRef.current = year;
         setActiveYear(year);
@@ -90,8 +105,10 @@ export function TimelineClient({ timelineGroups }: { timelineGroups: TimelineGro
 
       mm.add("(min-width: 768px)", () => {
         const getScrollDistance = () => {
-          const last = sections[sections.length - 1];
-          if (!last) return content.offsetWidth - wrapper.clientWidth;
+          const last = sections.at(-1);
+          if (!last) {
+            return content.offsetWidth - wrapper.clientWidth;
+          }
           return last.offsetLeft + last.offsetWidth / 2 - wrapper.clientWidth / 2;
         };
 

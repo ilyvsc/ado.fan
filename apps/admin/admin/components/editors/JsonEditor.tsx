@@ -3,36 +3,42 @@
 import { WandSparkles } from "lucide-react";
 import { useRef, useMemo } from "react";
 
+import type { Prisma } from "@/prisma/client";
+
 import { cn } from "@/lib/utils";
-import { Prisma } from "@/prisma/client";
 
 function tokenize(raw: string): string {
   return raw
-    .replace(/&/g, "&amp;")
-    .replace(/</g, "&lt;")
-    .replace(/>/g, "&gt;")
-    .replace(
+    .replaceAll("&", "&amp;")
+    .replaceAll("<", "&lt;")
+    .replaceAll(">", "&gt;")
+    .replaceAll(
       /("(?:\\u[a-zA-Z0-9]{4}|\\[^u]|[^\\"])*"(?:\s*:)?|\b(?:true|false|null)\b|-?\d+(?:\.\d*)?(?:[eE][+-]?\d+)?)/g,
       (match) => {
         if (match.startsWith('"')) {
           const cls = match.endsWith(":") || match.endsWith('":') ? "t-key" : "t-str";
           return `<span class="${cls}">${match}</span>`;
         }
-        if (match === "true" || match === "false" || match === "null")
+        if (match === "true" || match === "false" || match === "null") {
           return `<span class="t-kw">${match}</span>`;
+        }
         return `<span class="t-num">${match}</span>`;
       },
     );
 }
 
 export function serialize(val: Prisma.JsonValue, depth = 0): string {
-  if (val === null || typeof val !== "object") return JSON.stringify(val);
+  if (val === null || typeof val !== "object") {
+    return JSON.stringify(val);
+  }
 
   const pad = "  ".repeat(depth);
   const inner = "  ".repeat(depth + 1);
 
   if (Array.isArray(val)) {
-    if (val.length === 0) return "[]";
+    if (val.length === 0) {
+      return "[]";
+    }
     const simple = val.every(
       (el) =>
         el !== null &&
@@ -40,22 +46,28 @@ export function serialize(val: Prisma.JsonValue, depth = 0): string {
         !Array.isArray(el) &&
         Object.values(el).every((v) => v === null || typeof v !== "object"),
     );
-    if (simple) return `[${val.map((el) => JSON.stringify(el)).join(", ")}]`;
+    if (simple) {
+      return `[${val.map((el) => JSON.stringify(el)).join(", ")}]`;
+    }
     return `[\n${val.map((el) => `${inner}${serialize(el, depth + 1)}`).join(",\n")}\n${pad}]`;
   }
 
   const entries = Object.entries(val);
-  if (entries.length === 0) return "{}";
+  if (entries.length === 0) {
+    return "{}";
+  }
   return `{\n${entries.map(([k, v]) => `${inner}${JSON.stringify(k)}: ${serialize(v ?? null, depth + 1)}`).join(",\n")}\n${pad}}`;
 }
 
 function parseError(raw: string): string | null {
-  if (!raw.trim()) return null;
+  if (!raw.trim()) {
+    return null;
+  }
   try {
     JSON.parse(raw);
     return null;
-  } catch (e) {
-    return e instanceof Error ? e.message : "Invalid JSON";
+  } catch (error) {
+    return error instanceof Error ? error.message : "Invalid JSON";
   }
 }
 
@@ -117,7 +129,9 @@ export function JsonEditor({
             handleChange(e.target.value);
           }}
           onScroll={(e) => {
-            if (preRef.current) preRef.current.scrollTop = e.currentTarget.scrollTop;
+            if (preRef.current) {
+              preRef.current.scrollTop = e.currentTarget.scrollTop;
+            }
           }}
           rows={rows}
           spellCheck={false}

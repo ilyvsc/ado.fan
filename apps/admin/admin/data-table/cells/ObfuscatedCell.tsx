@@ -45,7 +45,9 @@ export function ObfuscatedCell({
 }: ObfuscatedCellProps) {
   const [visible, setVisible] = useState(false);
 
-  if (!value) return <span className="text-xs text-muted-foreground/40">-</span>;
+  if (!value) {
+    return <span className="text-xs text-muted-foreground/40">-</span>;
+  }
 
   return (
     <button

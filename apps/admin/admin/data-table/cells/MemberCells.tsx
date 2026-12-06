@@ -2,7 +2,9 @@
 
 import { ShieldCheck } from "lucide-react";
 
-import { type Member } from "@/admin/actions/roles";
+import type { Member } from "@/admin/actions/roles";
+import type { InviteRole } from "@/admin/lib/permissions";
+
 import { PermissionsDialog } from "@/admin/components/dialogs/MemberPermissionsDialog";
 import { MemberSessionsDialog } from "@/admin/components/dialogs/MemberSessionsDialog";
 import {
@@ -10,7 +12,6 @@ import {
   OVERRIDABLE,
   PermissionLevel,
   Role,
-  type InviteRole,
 } from "@/admin/lib/permissions";
 import { LEVEL_META, SECTION_META } from "@/admin/lib/sections";
 import {

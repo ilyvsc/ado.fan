@@ -1,10 +1,12 @@
 "use client";
 
+import type { CSSProperties } from "react";
+
 import { useGSAP } from "@gsap/react";
 import gsap from "gsap";
 import { Music, Play, X } from "lucide-react";
 import Image from "next/image";
-import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 
 import type { Song } from "@/types/song";
@@ -34,7 +36,9 @@ function ImmersivePlayer({
   useGSAP(
     () => {
       const root = scopeRef.current;
-      if (!root) return;
+      if (!root) {
+        return;
+      }
 
       const q = gsap.utils.selector(root);
       const backdrop = q(".player-backdrop")[0];
@@ -182,7 +186,9 @@ export function SongCard({ song }: { song: Song }) {
   };
 
   useEffect(() => {
-    if (!isExpanded || !showControls) return;
+    if (!isExpanded || !showControls) {
+      return;
+    }
 
     const timeoutId = setTimeout(() => {
       setShowControls(false);
@@ -194,7 +200,9 @@ export function SongCard({ song }: { song: Song }) {
   }, [isExpanded, showControls]);
 
   useLayoutEffect(() => {
-    if (!isExpanded) return;
+    if (!isExpanded) {
+      return;
+    }
     dialogRef.current?.focus();
 
     const originalOverflow = document.body.style.overflow;
@@ -207,7 +215,9 @@ export function SongCard({ song }: { song: Song }) {
 
   useEffect(() => {
     const handlePlay = (e: Event) => {
-      if ((e as CustomEvent).detail !== song.id) setExpandedState(false);
+      if ((e as CustomEvent).detail !== song.id) {
+        setExpandedState(false);
+      }
     };
     window.addEventListener("timeline-play", handlePlay);
     return () => {

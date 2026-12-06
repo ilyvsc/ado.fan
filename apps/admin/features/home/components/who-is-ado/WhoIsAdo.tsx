@@ -71,12 +71,12 @@ export interface ConcertEntry {
   title: string;
   headline: string;
   hero: string;
-  stack: readonly string[];
-  paragraphs: readonly string[];
+  stack: ReadonlyArray<string>;
+  paragraphs: ReadonlyArray<string>;
   logo?: string;
 }
 
-export const concerts: readonly ConcertEntry[] = [
+export const concerts: ReadonlyArray<ConcertEntry> = [
   {
     id: "wish",
     year: "2024",
@@ -118,7 +118,7 @@ export const concerts: readonly ConcertEntry[] = [
   },
 ];
 
-export const videoConcerts: readonly ConcertEntry[] = [
+export const videoConcerts: ReadonlyArray<ConcertEntry> = [
   {
     id: "shinzou",
     year: "2024",
@@ -152,11 +152,15 @@ function AnimatedImage({
 
   useGSAP(
     () => {
-      if (!ref.current) return;
+      if (!ref.current) {
+        return;
+      }
 
       const q = gsap.utils.selector(ref);
       const image = q(".animated-image")[0];
-      if (!image) return;
+      if (!image) {
+        return;
+      }
 
       const reveal = gsap.from(ref.current, {
         autoAlpha: 0,
@@ -218,8 +222,9 @@ function OverlayReveal({
 
   useGSAP(
     () => {
-      if (!containerRef.current || !overlayOneRef.current || !overlayTwoRef.current)
+      if (!containerRef.current || !overlayOneRef.current || !overlayTwoRef.current) {
         return;
+      }
 
       gsap.set(overlayOneRef.current, { yPercent: -100 });
 
@@ -261,13 +266,17 @@ function DesktopStory() {
 
   useGSAP(
     () => {
-      if (!ref.current) return;
+      if (!ref.current) {
+        return;
+      }
 
       const q = gsap.utils.selector(ref);
       const heading = q(".intro-heading")[0];
       const text = q(".intro-text")[0];
       const textCol = q(".intro-text-col")[0];
-      if (!heading || !text || !textCol) return;
+      if (!heading || !text || !textCol) {
+        return;
+      }
 
       const tl = gsap.timeline({
         scrollTrigger: {
@@ -358,7 +367,9 @@ function MobileStory() {
 
   useGSAP(
     () => {
-      if (!ref.current) return;
+      if (!ref.current) {
+        return;
+      }
 
       const q = gsap.utils.selector(ref);
       const blocks = q(".mobile-block");

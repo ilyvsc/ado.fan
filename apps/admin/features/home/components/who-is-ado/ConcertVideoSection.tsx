@@ -8,7 +8,7 @@ import { useRef } from "react";
 import { Image } from "@/components/ui/image";
 import { useFrozenViewportHeight } from "@/hooks/use-frozen-viewport-height";
 
-import { ConcertEntry } from "./WhoIsAdo";
+import type { ConcertEntry } from "./WhoIsAdo";
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -22,17 +22,23 @@ function VideoPart({ videoSrc }: { entry: ConcertEntry; videoSrc: string }) {
     () => {
       const container = containerRef.current;
       const video = videoRef.current;
-      if (!container || !video) return;
+      if (!container || !video) {
+        return;
+      }
 
       const q = gsap.utils.selector(container);
       const flood = q(".video-flood")[0];
 
-      if (flood) gsap.set(flood, { opacity: 0 });
+      if (flood) {
+        gsap.set(flood, { opacity: 0 });
+      }
 
       let st: ScrollTrigger | null = null;
 
       const build = () => {
-        if (!video.duration) return;
+        if (!video.duration) {
+          return;
+        }
 
         st = ScrollTrigger.create({
           trigger: container,
@@ -65,8 +71,11 @@ function VideoPart({ videoSrc }: { entry: ConcertEntry; videoSrc: string }) {
         ScrollTrigger.refresh();
       };
 
-      if (video.readyState >= 1) build();
-      else video.addEventListener("loadedmetadata", build, { once: true });
+      if (video.readyState >= 1) {
+        build();
+      } else {
+        video.addEventListener("loadedmetadata", build, { once: true });
+      }
 
       return () => {
         video.removeEventListener("loadedmetadata", build);
@@ -99,7 +108,9 @@ function ContentPart({ entry }: { entry: ConcertEntry }) {
   useGSAP(
     () => {
       const section = sectionRef.current;
-      if (!section) return;
+      if (!section) {
+        return;
+      }
 
       gsap.set(section, { marginTop: "-100vh" });
 
@@ -185,7 +196,9 @@ function ContentPart({ entry }: { entry: ConcertEntry }) {
           },
         );
 
-        if (!img) return;
+        if (!img) {
+          return;
+        }
 
         gsap.fromTo(
           img,
@@ -280,7 +293,7 @@ export function ConcertVideoSection({
   entries,
   videoSrc,
 }: {
-  entries: readonly ConcertEntry[];
+  entries: ReadonlyArray<ConcertEntry>;
   videoSrc: string;
 }) {
   return (

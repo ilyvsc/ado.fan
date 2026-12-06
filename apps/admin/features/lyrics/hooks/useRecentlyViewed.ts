@@ -7,7 +7,10 @@ import { useLocalStorage } from "./useLocalStorage";
 const MAX_ITEMS = 8;
 
 export function useRecentlyViewed() {
-  const [recentIds, setRecentIds] = useLocalStorage<string[]>("ado-recently-viewed", []);
+  const [recentIds, setRecentIds] = useLocalStorage<Array<string>>(
+    "ado-recently-viewed",
+    [],
+  );
 
   const addRecentSong = useCallback(
     (id: string) => {

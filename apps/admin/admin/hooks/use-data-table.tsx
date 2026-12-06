@@ -1,5 +1,6 @@
 "use client";
 
+import type { CrudFilter } from "@refinedev/core";
 import type {
   ColumnDef,
   ColumnSizingState,
@@ -8,7 +9,6 @@ import type {
   VisibilityState,
 } from "@tanstack/react-table";
 
-import { CrudFilter } from "@refinedev/core";
 import {
   getCoreRowModel,
   getExpandedRowModel,
@@ -16,12 +16,9 @@ import {
 } from "@tanstack/react-table";
 import { useCallback, useMemo, useState } from "react";
 
+import type { ActiveFilterValue, ActiveFilters, FilterDef } from "@/admin/types/filters";
+
 import { filtersToCrud } from "@/admin/lib/filters";
-import {
-  type ActiveFilterValue,
-  type ActiveFilters,
-  type FilterDef,
-} from "@/admin/types/filters";
 import { Checkbox } from "@/components/ui/checkbox";
 
 import { useDebouncedValue } from "./use-debounced-value";
@@ -59,8 +56,8 @@ function SelectColumn<TData>(): ColumnDef<TData> {
 
 interface UseAdminTableOptions<TData> {
   tableId: string;
-  columns: ColumnDef<TData>[];
-  filters?: FilterDef[];
+  columns: Array<ColumnDef<TData>>;
+  filters?: Array<FilterDef>;
   defaultVisibility?: VisibilityState;
   pageSize?: number;
 }
@@ -102,7 +99,7 @@ export function useAdminTable<TData>({
     setCurrent(1);
   }, []);
 
-  const allColumns = useMemo<ColumnDef<TData>[]>(
+  const allColumns = useMemo<Array<ColumnDef<TData>>>(
     () => [SelectColumn<TData>(), ...columns],
     [columns],
   );
@@ -110,7 +107,9 @@ export function useAdminTable<TData>({
   const defaultOrder = useMemo(
     () =>
       allColumns.map((c) => {
-        if (c.id) return c.id;
+        if (c.id) {
+          return c.id;
+        }
         return "accessorKey" in c ? String(c.accessorKey) : "";
       }),
     [allColumns],
@@ -150,7 +149,7 @@ export function useAdminTable<TData>({
     onColumnOrderChange: setColumnOrder,
     onExpandedChange: setExpanded,
     getSubRows: (row) => {
-      return (row as TData & { children?: TData[] }).children;
+      return (row as TData & { children?: Array<TData> }).children;
     },
     columnResizeMode: "onChange",
     getCoreRowModel: getCoreRowModel(),
@@ -162,7 +161,7 @@ export function useAdminTable<TData>({
   const debouncedSearch = useDebouncedValue(search, 300);
 
   const refineFilters = useMemo(() => {
-    const filters: CrudFilter[] = [];
+    const filters: Array<CrudFilter> = [];
     if (debouncedSearch) {
       filters.push({
         field: "q",

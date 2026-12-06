@@ -17,7 +17,9 @@ export function SongCreditsDetails({ song }: { song: Song }) {
 
   useGSAP(
     () => {
-      if (!sectionRef.current) return;
+      if (!sectionRef.current) {
+        return;
+      }
 
       gsap.from(sectionRef.current.children, {
         opacity: 0,
@@ -34,7 +36,9 @@ export function SongCreditsDetails({ song }: { song: Song }) {
     { scope: sectionRef },
   );
 
-  if (!hasDescription && !hasCredits) return null;
+  if (!hasDescription && !hasCredits) {
+    return null;
+  }
 
   return (
     <section

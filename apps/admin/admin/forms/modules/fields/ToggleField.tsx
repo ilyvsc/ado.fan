@@ -1,7 +1,9 @@
 import { FormControl, FormItem } from "@/components/ui/form";
 import { Switch } from "@/components/ui/switch";
 
-import { FieldDescription, FieldLabel, FieldProps } from "./FieldShared";
+import type { FieldProps } from "./FieldShared";
+
+import { FieldDescription, FieldLabel } from "./FieldShared";
 
 export function ToggleField({ field, rhfField, required }: FieldProps) {
   return (

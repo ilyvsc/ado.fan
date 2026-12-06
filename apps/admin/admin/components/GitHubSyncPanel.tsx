@@ -42,7 +42,7 @@ export function GitHubSyncPanel({
   lastPr?: ContentPrInfo | null;
 }) {
   const router = useRouter();
-  const [pending, setPending] = useState<PendingPreview[] | null>(null);
+  const [pending, setPending] = useState<Array<PendingPreview> | null>(null);
   const [result, setResult] = useState<{
     run?: SyncRun;
     error?: string;
@@ -54,7 +54,9 @@ export function GitHubSyncPanel({
   useEffect(refresh, []);
 
   useEffect(() => {
-    if (refreshTick > 0) router.refresh();
+    if (refreshTick > 0) {
+      router.refresh();
+    }
   }, [refreshTick, router]);
 
   const onSync = () => {
@@ -64,8 +66,8 @@ export function GitHubSyncPanel({
         setResult({ run });
         refresh();
         setRefreshTick((tick) => tick + 1);
-      } catch (e) {
-        setResult({ error: e instanceof Error ? e.message : "Sync failed." });
+      } catch (error) {
+        setResult({ error: error instanceof Error ? error.message : "Sync failed." });
       }
     });
   };
@@ -76,9 +78,9 @@ export function GitHubSyncPanel({
         await requeueUnverifiedChanges();
         refresh();
         setRefreshTick((tick) => tick + 1);
-      } catch (e) {
+      } catch (error) {
         setResult({
-          error: e instanceof Error ? e.message : "Re-queue failed.",
+          error: error instanceof Error ? error.message : "Re-queue failed.",
         });
       }
     });

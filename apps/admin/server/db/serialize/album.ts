@@ -1,8 +1,8 @@
+import type { Prisma } from "@/prisma/client";
 import type { Album, AlbumMinimal } from "@/types/album";
 
-import { Prisma } from "@/prisma/client";
+import type { albumListPrismaSelect, albumMinimalPrismaSelect } from "../select/album";
 
-import { albumListPrismaSelect, albumMinimalPrismaSelect } from "../select/album";
 import { serializeSongListItem } from "./song";
 
 export function serializeAlbumWithoutLyrics(

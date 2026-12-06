@@ -14,7 +14,7 @@ import { Locale } from "@/i18n/types";
 export function useLyricsUrlState({
   availableLanguages,
 }: {
-  availableLanguages: LyricsLanguage[];
+  availableLanguages: Array<LyricsLanguage>;
 }) {
   const router = useRouter();
   const pathname = usePathname();
@@ -37,7 +37,7 @@ export function useLyricsUrlState({
   const normalize = useCallback(
     (raw: { get(key: string): string | null }): LyricsUrlState => {
       const valid = (c: string | null) =>
-        c && (codes as readonly string[]).includes(c) ? c : undefined;
+        c && (codes as ReadonlyArray<string>).includes(c) ? c : undefined;
 
       const lang = valid(raw.get("lang"));
       const leftParam = valid(raw.get("left"));
@@ -57,7 +57,9 @@ export function useLyricsUrlState({
 
       if (left === right && codes.length > 1) {
         const alternative = codes.find((c) => c !== left);
-        if (alternative) right = alternative;
+        if (alternative) {
+          right = alternative;
+        }
       }
 
       const mode: LyricsViewMode = modeParam === "lined" ? "lined" : "compare";
@@ -103,7 +105,9 @@ export function useLyricsUrlState({
     },
 
     setLeft: (code: string) => {
-      if (!(codes as readonly string[]).includes(code)) return;
+      if (!(codes as ReadonlyArray<string>).includes(code)) {
+        return;
+      }
       updateUrl(
         isTwoLangMode && code === state.right
           ? { left: code, right: state.left }
@@ -112,7 +116,9 @@ export function useLyricsUrlState({
     },
 
     setRight: (code: string) => {
-      if (!(codes as readonly string[]).includes(code)) return;
+      if (!(codes as ReadonlyArray<string>).includes(code)) {
+        return;
+      }
       updateUrl(
         isTwoLangMode && code === state.left
           ? { left: state.right, right: code }
@@ -121,7 +127,9 @@ export function useLyricsUrlState({
     },
 
     swapLanguages: () => {
-      if (!isTwoLangMode) return;
+      if (!isTwoLangMode) {
+        return;
+      }
       updateUrl({ left: state.right, right: state.left });
     },
   };

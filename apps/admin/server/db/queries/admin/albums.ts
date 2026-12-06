@@ -1,4 +1,6 @@
-import { Prisma, prisma } from "@/prisma/client";
+import type { Prisma } from "@/prisma/client";
+
+import { prisma } from "@/prisma/client";
 
 const albumAdminSelect = {
   id: true,
@@ -28,7 +30,9 @@ export async function dbGetAlbum(id: string) {
 
 export async function dbListAlbums(params: {
   where: Prisma.AlbumWhereInput;
-  orderBy: Prisma.AlbumOrderByWithRelationInput | Prisma.AlbumOrderByWithRelationInput[];
+  orderBy:
+    | Prisma.AlbumOrderByWithRelationInput
+    | Array<Prisma.AlbumOrderByWithRelationInput>;
   skip: number;
   take: number;
 }) {
@@ -74,7 +78,9 @@ export async function dbDuplicateAlbum(id: string): Promise<{ id: string }> {
     where: { id },
     select: albumAdminSelect,
   });
-  if (!source) throw new Error(`Album not found: ${id}`);
+  if (!source) {
+    throw new Error(`Album not found: ${id}`);
+  }
 
   const newId = `${source.id}-copy`;
   const album = await prisma.album.create({

@@ -29,7 +29,9 @@ async function MembersSection({ currentUserId }: { currentUserId: string }) {
 
 export default async function RolesPage() {
   const user = await getSessionIdentity();
-  if (user?.role !== Role.superadmin) redirect("/admin");
+  if (user?.role !== Role.superadmin) {
+    redirect("/admin");
+  }
 
   return (
     <div className="flex flex-col gap-8">

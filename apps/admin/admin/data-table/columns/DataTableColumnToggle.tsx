@@ -1,6 +1,7 @@
 "use client";
 
-import { Table } from "@tanstack/react-table";
+import type { Table } from "@tanstack/react-table";
+
 import { Check, Columns3, Eye, EyeOff, GripVertical, RotateCcw } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
 
@@ -11,9 +12,9 @@ import { cn } from "@/lib/utils";
 
 interface Props<T> {
   table: Table<T>;
-  lockedColumnIds?: string[];
+  lockedColumnIds?: Array<string>;
   onResetAction: () => void;
-  onReorderAction: (newOrder: string[]) => void;
+  onReorderAction: (newOrder: Array<string>) => void;
 }
 
 interface DragState {
@@ -46,7 +47,9 @@ export function DataTableColumnToggle<T>({
     (y: number): number => {
       const entries = toggleable.flatMap((col) => {
         const el = itemRefs.current.get(col.id);
-        if (!el) return [];
+        if (!el) {
+          return [];
+        }
         const rect = el.getBoundingClientRect();
         return [{ id: col.id, midY: rect.top + rect.height / 2 }];
       });
@@ -76,7 +79,9 @@ export function DataTableColumnToggle<T>({
   );
 
   useEffect(() => {
-    if (!drag) return;
+    if (!drag) {
+      return;
+    }
 
     function onPointerMove(e: PointerEvent) {
       setDrag((prev) =>
@@ -88,15 +93,19 @@ export function DataTableColumnToggle<T>({
 
     function onPointerUp(e: PointerEvent) {
       setDrag((prev) => {
-        if (!prev) return null;
+        if (!prev) {
+          return null;
+        }
 
         const dropIndex = getDropIndex(e.clientY);
         const order = getOrder();
-        const toggleableIds = toggleable.map((c) => c.id);
+        const toggleableIds = new Set(toggleable.map((c) => c.id));
 
-        const toggleableOrder = order.filter((id) => toggleableIds.includes(id));
+        const toggleableOrder = order.filter((id) => toggleableIds.has(id));
         const fromIdx = toggleableOrder.indexOf(prev.id);
-        if (fromIdx === -1) return null;
+        if (fromIdx === -1) {
+          return null;
+        }
 
         const toIdx = Math.max(0, Math.min(dropIndex, toggleableOrder.length - 1));
         if (fromIdx !== toIdx) {
@@ -105,7 +114,7 @@ export function DataTableColumnToggle<T>({
           reordered.splice(toIdx, 0, prev.id);
 
           const next = order.map((id) =>
-            toggleableIds.includes(id) ? (reordered.shift() ?? id) : id,
+            toggleableIds.has(id) ? (reordered.shift() ?? id) : id,
           );
           onReorderAction(next);
         }
@@ -127,13 +136,21 @@ export function DataTableColumnToggle<T>({
 
   const orderedToggleable = (() => {
     const order = getOrder();
-    if (!order.length) return toggleable;
+    if (!order.length) {
+      return toggleable;
+    }
     return [...toggleable].sort((a, b) => {
       const ai = order.indexOf(a.id);
       const bi = order.indexOf(b.id);
-      if (ai === -1 && bi === -1) return 0;
-      if (ai === -1) return 1;
-      if (bi === -1) return -1;
+      if (ai === -1 && bi === -1) {
+        return 0;
+      }
+      if (ai === -1) {
+        return 1;
+      }
+      if (bi === -1) {
+        return -1;
+      }
       return ai - bi;
     });
   })();
@@ -193,8 +210,11 @@ export function DataTableColumnToggle<T>({
 
                 <div
                   ref={(el) => {
-                    if (el) itemRefs.current.set(column.id, el);
-                    else itemRefs.current.delete(column.id);
+                    if (el) {
+                      itemRefs.current.set(column.id, el);
+                    } else {
+                      itemRefs.current.delete(column.id);
+                    }
                   }}
                   className={cn(
                     "flex w-full items-center gap-1.5 rounded-md px-1.5 py-1.5 transition-colors",

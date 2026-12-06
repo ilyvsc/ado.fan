@@ -9,10 +9,12 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useMemo, useRef, useState } from "react";
 
+import type { GitHubData } from "@/lib/github";
+
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { useSocialLinks } from "@/hooks/useSocialLinks";
 import { formatDate } from "@/lib/date";
-import { githubLinks, type GitHubData } from "@/lib/github";
+import { githubLinks } from "@/lib/github";
 import { linksCategories } from "@/lib/socialLinks";
 
 gsap.registerPlugin(ScrollTrigger);
@@ -42,7 +44,9 @@ const linksClass =
 const compactNumber = new Intl.NumberFormat("en", { notation: "compact" });
 
 function formatStat(value: number | null) {
-  if (value === null) return "—";
+  if (value === null) {
+    return "—";
+  }
   return compactNumber.format(value);
 }
 

@@ -45,7 +45,9 @@ function UndoToast({ title, toastId, onUndo }: UndoToastProps) {
         className="absolute bottom-0 left-0 h-px w-full bg-red-500/60"
         style={{ transition: `width ${UNDO_DURATION}ms linear` }}
         ref={(el) => {
-          if (el) requestAnimationFrame(() => (el.style.width = "0%"));
+          if (el) {
+            requestAnimationFrame(() => (el.style.width = "0%"));
+          }
         }}
       />
 
@@ -104,7 +106,9 @@ function DeleteConfirmDialog({
           toastId={toastId}
           onUndo={() => {
             cancelledRef.current = true;
-            if (timerRef.current) clearTimeout(timerRef.current);
+            if (timerRef.current) {
+              clearTimeout(timerRef.current);
+            }
           }}
         />
       ),

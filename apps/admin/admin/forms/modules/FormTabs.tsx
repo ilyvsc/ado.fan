@@ -1,13 +1,17 @@
 "use client";
 
-import { Control, type FieldErrors, useFormState } from "react-hook-form";
+import type { Control } from "react-hook-form";
+import type { FieldErrors } from "react-hook-form";
+
+import { useFormState } from "react-hook-form";
 
 import type { TabConfig } from "@/admin/types/forms";
 
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { cn } from "@/lib/utils";
 
-import { type ParseableSchema } from "../validation";
+import type { ParseableSchema } from "../validation";
+
 import { GroupsLayout } from "./FormGroups";
 
 function tabHasError(tab: TabConfig, errors: FieldErrors): boolean {
@@ -20,7 +24,7 @@ export function AdminFormTabs({
   control,
   schema,
 }: {
-  tabs: TabConfig[];
+  tabs: Array<TabConfig>;
   control: unknown;
   schema?: ParseableSchema;
 }) {

@@ -1,6 +1,7 @@
 "use client";
 
-import { type ColumnDef } from "@tanstack/react-table";
+import type { ColumnDef } from "@tanstack/react-table";
+
 import {
   Album,
   ChevronRight,
@@ -26,7 +27,7 @@ function editHref(change: ChangeRow): string {
   return `${base}/${change.entityId}/edit`;
 }
 
-const columns: ColumnDef<ChangeRow>[] = [
+const columns: Array<ColumnDef<ChangeRow>> = [
   {
     id: "entity",
     accessorKey: "entity",

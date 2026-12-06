@@ -45,8 +45,10 @@ export function SongHeaderActions({
       try {
         await navigator.share(shareData);
         return;
-      } catch (err) {
-        if (err instanceof DOMException && err.name === "AbortError") return;
+      } catch (error) {
+        if (error instanceof DOMException && error.name === "AbortError") {
+          return;
+        }
       }
     }
 

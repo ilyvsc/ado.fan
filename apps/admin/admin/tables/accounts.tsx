@@ -22,7 +22,7 @@ import { DataTableClient } from "@/admin/data-table/DataTableClient";
 import { matchesSearch, matchesSelect, userSelectFilter } from "@/admin/lib/filters";
 import { undoToast } from "@/admin/lib/toast";
 
-const columns: ColumnDef<AdminAccount>[] = [
+const columns: Array<ColumnDef<AdminAccount>> = [
   {
     accessorKey: "id",
     header: "ID",
@@ -118,11 +118,11 @@ export const accountsTableConfig: ClientTableConfig<AdminAccount> = {
     matchesSelect(activeFilters.provider, a.providerId),
 };
 
-export function AccountsTable({ accounts }: { accounts: AdminAccount[] }) {
+export function AccountsTable({ accounts }: { accounts: Array<AdminAccount> }) {
   const router = useRouter();
   const [, startTransition] = useTransition();
 
-  function bulkDelete(rows: AdminAccount[], reset: () => void) {
+  function bulkDelete(rows: Array<AdminAccount>, reset: () => void) {
     reset();
     undoToast({
       title: `Delete ${rows.length} account${rows.length === 1 ? "" : "s"}`,

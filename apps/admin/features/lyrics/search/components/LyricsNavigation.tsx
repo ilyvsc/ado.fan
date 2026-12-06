@@ -1,5 +1,7 @@
 "use client";
 
+import type { LucideIcon } from "lucide-react";
+
 import { useGSAP } from "@gsap/react";
 import gsap from "gsap";
 import {
@@ -15,7 +17,6 @@ import {
   Search,
   Shuffle,
   X,
-  type LucideIcon,
 } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 
@@ -31,11 +32,11 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { cn } from "@/lib/utils";
 
-const SORT_OPTIONS: {
+const SORT_OPTIONS: Array<{
   value: SongSortOption;
   label: string;
   icon: LucideIcon;
-}[] = [
+}> = [
   { value: "az", label: "A → Z", icon: ArrowDownAZ },
   { value: "za", label: "Z → A", icon: ArrowDownZA },
   { value: "newest", label: "Newest", icon: ArrowDown01 },
@@ -102,7 +103,7 @@ interface LyricsNavigationProps {
   sort: SongSortOption;
   onSortChange: (sort: SongSortOption) => void;
   totalCount: number;
-  availableYears: number[];
+  availableYears: Array<number>;
   selectedYear: number | null;
   onYearChange: (year: number | null) => void;
   showSaved: boolean;
@@ -133,8 +134,12 @@ export function LyricsNavigation({
 
   useGSAP(
     () => {
-      if (!navRef.current) return;
-      if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+      if (!navRef.current) {
+        return;
+      }
+      if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+        return;
+      }
       gsap.fromTo(
         navRef.current,
         { y: -10, opacity: 0 },
@@ -172,7 +177,9 @@ export function LyricsNavigation({
 
   const currentSort = SORT_OPTIONS.find((o) => o.value === sort) ?? SORT_OPTIONS[0];
 
-  if (!currentSort) return null;
+  if (!currentSort) {
+    return null;
+  }
 
   const SortIcon = currentSort.icon;
 

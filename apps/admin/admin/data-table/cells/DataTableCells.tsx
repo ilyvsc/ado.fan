@@ -1,4 +1,6 @@
-import { ImageOff, type LucideIcon } from "lucide-react";
+import type { LucideIcon } from "lucide-react";
+
+import { ImageOff } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import React from "react";
@@ -59,7 +61,9 @@ export function NullCell({ className }: { className?: string }) {
 }
 
 export function NullableCell({ value, className }: CellProps) {
-  if (value === null || value === undefined || value === "") return <NullCell />;
+  if (value === null || value === undefined || value === "") {
+    return <NullCell />;
+  }
   return <TextCell value={value} className={className} />;
 }
 
@@ -70,7 +74,9 @@ export function ColorCell({
   value: string | null;
   className?: string;
 }) {
-  if (!value) return <NullCell />;
+  if (!value) {
+    return <NullCell />;
+  }
   return (
     <div className={cn("flex items-center gap-2", className)}>
       <div
@@ -95,7 +101,9 @@ export function CountCell({
   icon: LucideIcon;
   className?: string;
 }) {
-  if (count === 0) return <NullCell />;
+  if (count === 0) {
+    return <NullCell />;
+  }
   return (
     <div
       className={cn(
@@ -116,7 +124,9 @@ export function DateTimeCell({
 }: CellProps & {
   highlightExpired?: boolean;
 }) {
-  if (!value) return <NullCell className={className} />;
+  if (!value) {
+    return <NullCell className={className} />;
+  }
 
   const date = new Date(value as string | Date);
   const expired = highlightExpired && date < new Date();
@@ -200,7 +210,9 @@ export function VideoLinksCell({
   nicoId?: string | null;
   youtubeId?: string | null;
 }) {
-  if (!nicoId && !youtubeId) return <NullCell />;
+  if (!nicoId && !youtubeId) {
+    return <NullCell />;
+  }
 
   return (
     <div className="flex items-center gap-1.5">

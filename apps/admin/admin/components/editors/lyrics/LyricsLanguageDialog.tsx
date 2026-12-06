@@ -13,7 +13,7 @@ export function LanguageDialog({
   existing,
   onAdd,
 }: {
-  existing: string[];
+  existing: Array<string>;
   onAdd: (language: string) => void;
 }) {
   const [open, setOpen] = useState(false);
@@ -31,7 +31,9 @@ export function LanguageDialog({
 
   const addCustom = () => {
     const code = custom.trim().toLowerCase();
-    if (!code) return;
+    if (!code) {
+      return;
+    }
     onAdd(code);
     setCustom("");
     setOpen(false);

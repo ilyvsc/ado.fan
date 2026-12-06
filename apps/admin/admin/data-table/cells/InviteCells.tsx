@@ -5,7 +5,9 @@ import { useRouter } from "next/navigation";
 import { useTransition } from "react";
 import { toast } from "sonner";
 
-import { type InviteRecord, revokeInvite } from "@/admin/actions/invites";
+import type { InviteRecord } from "@/admin/actions/invites";
+
+import { revokeInvite } from "@/admin/actions/invites";
 import { undoToast } from "@/admin/lib/toast";
 import { Button } from "@/components/ui/button";
 

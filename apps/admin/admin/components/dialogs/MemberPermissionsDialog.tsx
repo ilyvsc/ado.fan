@@ -76,7 +76,9 @@ export function PermissionsDialog({
       open={open}
       onOpenChange={(next) => {
         setOpen(next);
-        if (next) load();
+        if (next) {
+          load();
+        }
       }}
     >
       <DialogTrigger asChild>

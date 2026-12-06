@@ -24,14 +24,14 @@ interface ListParams {
   page: number;
   pageSize: number;
   search?: string;
-  filters?: ListFilter[];
-  sorters?: CrudSort[];
+  filters?: Array<ListFilter>;
+  sorters?: Array<CrudSort>;
 }
 
 type ResourceFormValues = AlbumFormValues | SongFormValues;
 
 interface ResourceHandlers {
-  getList: (params: ListParams) => Promise<{ data: BaseRecord[]; total: number }>;
+  getList: (params: ListParams) => Promise<{ data: Array<BaseRecord>; total: number }>;
   getOne: (id: string) => Promise<BaseRecord>;
   create: (variables: ResourceFormValues) => Promise<BaseRecord>;
   update: (id: string, variables: ResourceFormValues) => Promise<BaseRecord>;
@@ -77,7 +77,7 @@ export const adminDataProvider: DataProvider = {
       filters: fieldFilters.length ? fieldFilters : undefined,
       sorters: sorters?.length ? sorters : undefined,
     });
-    return { data: data as never[], total };
+    return { data: data as Array<never>, total };
   },
 
   getOne: async ({ resource, id }) => ({

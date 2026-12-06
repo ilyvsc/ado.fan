@@ -23,9 +23,9 @@ interface BaseFilterDef {
 export type FilterDef = BaseFilterDef &
   (
     | { type: "search" }
-    | { type: "select"; options?: FilterOption[] }
-    | { type: "multi-select"; options?: FilterOption[] }
-    | { type: "checkbox-group"; options?: FilterOption[] }
+    | { type: "select"; options?: Array<FilterOption> }
+    | { type: "multi-select"; options?: Array<FilterOption> }
+    | { type: "checkbox-group"; options?: Array<FilterOption> }
     | { type: "switch" }
     | { type: "year-range"; min: number; max: number }
     | { type: "slider"; min: number; max: number; unit?: string }
@@ -35,7 +35,7 @@ export type FilterDef = BaseFilterDef &
 
 export type ActiveFilterValue =
   | string
-  | string[]
+  | Array<string>
   | boolean
   | [number, number]
   | [string, string]

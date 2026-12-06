@@ -41,7 +41,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       url: `${SEO_BASE_URL}/lyrics/${song.id}`,
       alternates: buildLocalizedUrls(`/lyrics/${song.id}`),
       images: song.coverArt ? [song.coverArt] : [],
-      videos: videos,
+      videos,
       lastModified: song.releaseDate,
       changeFrequency: "monthly" as const,
       priority: 0.7,

@@ -20,7 +20,7 @@ export function useSearchFilters() {
   const [selectedYear, setSelectedYear] = useState<number | null>(() => {
     const year = searchParams.get("year");
     const number = year ? Number(year) : null;
-    return number && !isNaN(number) ? number : null;
+    return number && !Number.isNaN(number) ? number : null;
   });
 
   const [showSaved, setShowSaved] = useState(() => searchParams.get("saved") === "1");
@@ -28,10 +28,18 @@ export function useSearchFilters() {
   useEffect(() => {
     const timer = setTimeout(() => {
       const params = new URLSearchParams();
-      if (searchQuery) params.set("q", searchQuery);
-      if (sort !== "az") params.set("sort", sort);
-      if (selectedYear !== null) params.set("year", String(selectedYear));
-      if (showSaved) params.set("saved", "1");
+      if (searchQuery) {
+        params.set("q", searchQuery);
+      }
+      if (sort !== "az") {
+        params.set("sort", sort);
+      }
+      if (selectedYear !== null) {
+        params.set("year", String(selectedYear));
+      }
+      if (showSaved) {
+        params.set("saved", "1");
+      }
       const search = params.toString();
       const current = window.location.search.replace(/^\?/, "");
       if (search !== current) {

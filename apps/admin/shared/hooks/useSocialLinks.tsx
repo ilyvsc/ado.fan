@@ -7,7 +7,7 @@ export function useSocialLinks({
   links,
   className,
 }: {
-  links: readonly SocialLink[];
+  links: ReadonlyArray<SocialLink>;
   className?: string;
 }) {
   return links.map(({ url, description, icon, name }) => {

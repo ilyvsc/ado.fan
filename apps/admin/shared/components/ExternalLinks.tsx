@@ -29,7 +29,9 @@ function ExternalLinkItem({
 
   useGSAP(
     () => {
-      if (!contentRef.current) return;
+      if (!contentRef.current) {
+        return;
+      }
 
       const ctx = gsap.context(() => {
         gsap.to(contentRef.current, {
@@ -48,9 +50,15 @@ function ExternalLinkItem({
   );
 
   const title = useMemo(() => {
-    if (link.title) return link.title;
-    if (isYouTube) return "YouTube";
-    if (isNico) return "NicoNico";
+    if (link.title) {
+      return link.title;
+    }
+    if (isYouTube) {
+      return "YouTube";
+    }
+    if (isNico) {
+      return "NicoNico";
+    }
     return "Link";
   }, [link.title, isYouTube, isNico]);
 
@@ -179,7 +187,9 @@ export function ExternalLinks({ links }: { links: ExternalLinks }) {
     setOpenIndex((current) => (current === index ? null : index));
   }, []);
 
-  if (!links.length) return null;
+  if (!links.length) {
+    return null;
+  }
 
   return (
     <section

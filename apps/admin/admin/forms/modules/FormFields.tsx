@@ -1,12 +1,14 @@
 "use client";
 
-import { Control, FieldValues, Path } from "react-hook-form";
+import type { Control, FieldValues, Path } from "react-hook-form";
 
 import type { FieldConfig } from "@/admin/types/forms";
 
 import { FormField } from "@/components/ui/form";
 
-import { isFieldRequired, type ParseableSchema } from "../validation";
+import type { ParseableSchema } from "../validation";
+
+import { isFieldRequired } from "../validation";
 import {
   CheckboxField,
   ColorField,

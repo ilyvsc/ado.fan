@@ -1,6 +1,8 @@
 "use client";
 
-import { flexRender, type Row } from "@tanstack/react-table";
+import type { Row } from "@tanstack/react-table";
+
+import { flexRender } from "@tanstack/react-table";
 
 import type { ContextMenuConfig } from "@/admin/types/data-table";
 

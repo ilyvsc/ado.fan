@@ -48,23 +48,39 @@ type OsName =
 type BrowserName = "Edge" | "Opera" | "Firefox" | "Chrome" | "Safari" | "Unknown";
 
 function parseUA(ua: string | null) {
-  if (!ua) return { browser: "Unknown" as BrowserName, os: "Unknown" as OsName };
+  if (!ua) {
+    return { browser: "Unknown" as BrowserName, os: "Unknown" as OsName };
+  }
 
   let os: OsName = "Unknown";
-  if (/CrOS/i.test(ua)) os = "ChromeOS";
-  else if (/Windows NT/i.test(ua)) os = "Windows";
-  else if (/iPhone/i.test(ua)) os = "iOS";
-  else if (/iPad/i.test(ua)) os = "iPadOS";
-  else if (/Android/i.test(ua)) os = "Android";
-  else if (/Mac OS X/i.test(ua)) os = "macOS";
-  else if (/Linux/i.test(ua)) os = "Linux";
+  if (/CrOS/i.test(ua)) {
+    os = "ChromeOS";
+  } else if (/Windows NT/i.test(ua)) {
+    os = "Windows";
+  } else if (/iPhone/i.test(ua)) {
+    os = "iOS";
+  } else if (/iPad/i.test(ua)) {
+    os = "iPadOS";
+  } else if (/Android/i.test(ua)) {
+    os = "Android";
+  } else if (/Mac OS X/i.test(ua)) {
+    os = "macOS";
+  } else if (/Linux/i.test(ua)) {
+    os = "Linux";
+  }
 
   let browser: BrowserName = "Unknown";
-  if (/Edg\//i.test(ua)) browser = "Edge";
-  else if (/OPR\/|Opera\//i.test(ua)) browser = "Opera";
-  else if (/Firefox\/\d/i.test(ua)) browser = "Firefox";
-  else if (/Chrome\/\d/i.test(ua)) browser = "Chrome";
-  else if (/Version\/\d/i.test(ua) && /Safari/i.test(ua)) browser = "Safari";
+  if (/Edg\//i.test(ua)) {
+    browser = "Edge";
+  } else if (/OPR\/|Opera\//i.test(ua)) {
+    browser = "Opera";
+  } else if (/Firefox\/\d/i.test(ua)) {
+    browser = "Firefox";
+  } else if (/Chrome\/\d/i.test(ua)) {
+    browser = "Chrome";
+  } else if (/Version\/\d/i.test(ua) && /Safari/i.test(ua)) {
+    browser = "Safari";
+  }
 
   return { browser, os };
 }
@@ -93,7 +109,7 @@ function PlatformIcon({ ua, className }: { ua: string | null; className?: string
 export function MemberSessionsDialog({ member }: { member: Member }) {
   const router = useRouter();
   const [open, setOpen] = useState(false);
-  const [sessions, setSessions] = useState<Session[]>([]);
+  const [sessions, setSessions] = useState<Array<Session>>([]);
   const [loading, setLoading] = useState(false);
   const [pending, startTransition] = useTransition();
 
@@ -137,7 +153,9 @@ export function MemberSessionsDialog({ member }: { member: Member }) {
       open={open}
       onOpenChange={(next) => {
         setOpen(next);
-        if (next) load();
+        if (next) {
+          load();
+        }
       }}
     >
       <DialogTrigger asChild>

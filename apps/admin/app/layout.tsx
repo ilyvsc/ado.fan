@@ -29,12 +29,12 @@ const schema = JSON.stringify({
       "@id": "https://ado.fan/#website",
       name: "ado.fan",
       url: "https://ado.fan",
-      description: description,
+      description,
       about: {
         "@type": "Person",
         "@id": "https://ado.fan/#person",
         name: "Ado",
-        sameAs: sameAs,
+        sameAs,
       },
     },
   ],
@@ -47,7 +47,7 @@ export const metadata: Metadata = {
     template: "%s - ado.fan",
   },
   alternates: buildAlternates(),
-  description: description,
+  description,
   keywords: SITE_KEYWORDS,
   formatDetection: {
     email: false,
@@ -58,7 +58,7 @@ export const metadata: Metadata = {
   robots: { index: true, follow: true },
   openGraph: {
     title: "Ado's Fan Tribute: Japan's Anonymous Superstar",
-    description: description,
+    description,
     url: "https://ado.fan",
     siteName: "ado.fan",
     type: "website",
@@ -67,7 +67,7 @@ export const metadata: Metadata = {
   twitter: {
     card: "summary_large_image",
     title: "Ado's Fan Tribute: Japan's Anonymous Superstar",
-    description: description,
+    description,
   },
   icons: {
     icon: [

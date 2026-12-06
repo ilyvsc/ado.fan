@@ -1,5 +1,7 @@
+import type { Prisma } from "@/prisma/client";
+
 import { songListPrismaSelect, songPrismaSelect } from "@/db/select/song";
-import { Prisma, prisma } from "@/prisma/client";
+import { prisma } from "@/prisma/client";
 
 export interface SongMutationData {
   titleEnglish: string;
@@ -21,7 +23,9 @@ export async function dbGetSong(id: string) {
 
 export async function dbListSongs(params: {
   where: Prisma.SongWhereInput;
-  orderBy: Prisma.SongOrderByWithRelationInput | Prisma.SongOrderByWithRelationInput[];
+  orderBy:
+    | Prisma.SongOrderByWithRelationInput
+    | Array<Prisma.SongOrderByWithRelationInput>;
   skip: number;
   take: number;
 }) {
@@ -61,7 +65,9 @@ export async function dbDuplicateSong(id: string): Promise<{ id: string }> {
     where: { id },
     select: songPrismaSelect,
   });
-  if (!source) throw new Error(`Song not found: ${id}`);
+  if (!source) {
+    throw new Error(`Song not found: ${id}`);
+  }
 
   const newId = `${source.id}-copy`;
   const song = await prisma.song.create({
@@ -95,7 +101,7 @@ export async function dbGetSongLyrics(songId: string) {
 export async function dbUpsertLyrics(
   songId: string,
   language: string,
-  lines: string[],
+  lines: Array<string>,
   translator: string | null,
 ) {
   return prisma.lyrics.upsert({

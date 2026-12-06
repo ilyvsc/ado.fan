@@ -18,7 +18,9 @@ export function DataTablePagination({
   total,
   onPageChange,
 }: DataTablePaginationProps) {
-  if (pageCount <= 1) return null;
+  if (pageCount <= 1) {
+    return null;
+  }
 
   return (
     <div className="flex items-center justify-between">

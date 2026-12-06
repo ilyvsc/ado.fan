@@ -4,9 +4,10 @@ import { Copy, SlidersHorizontal, UserPlus } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
 
+import type { InvitePermissions } from "@/admin/actions/invites";
 import type { InviteRole, Level, Resource } from "@/admin/lib/permissions";
 
-import { createInvite, type InvitePermissions } from "@/admin/actions/invites";
+import { createInvite } from "@/admin/actions/invites";
 import { INVITE_ROLES, OVERRIDABLE, LEVEL_OPTIONS, Role } from "@/admin/lib/permissions";
 import { LEVEL_META, SECTION_META } from "@/admin/lib/sections";
 import { Button } from "@/components/ui/button";

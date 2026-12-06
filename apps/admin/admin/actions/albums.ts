@@ -1,8 +1,10 @@
 "use server";
 
+import type { AlbumFormValues } from "@/admin/schemas/albums";
+import type { Prisma } from "@/prisma/client";
+
 import { requireResource } from "@/admin/auth/guard";
 import { invalidateContentTag } from "@/admin/lib/cache";
-import { type AlbumFormValues } from "@/admin/schemas/albums";
 import {
   dbCreateAlbum,
   dbDeleteAlbum,
@@ -12,16 +14,17 @@ import {
   dbUpdateAlbum,
 } from "@/db/queries/admin/albums";
 import { recordChange } from "@/db/queries/admin/changes";
-import { Prisma } from "@/prisma/client";
 import { assertCredits, parseCredits } from "@/schemas/credits";
 
 import type { ListFilter } from "../types/filters";
 
 import { isNumericFilterValue } from "../forms/validation";
 
-function buildFilterWhere(filters?: ListFilter[]): Prisma.AlbumWhereInput {
-  if (!filters?.length) return {};
-  const conditions: Prisma.AlbumWhereInput[] = [];
+function buildFilterWhere(filters?: Array<ListFilter>): Prisma.AlbumWhereInput {
+  if (!filters?.length) {
+    return {};
+  }
+  const conditions: Array<Prisma.AlbumWhereInput> = [];
 
   for (const f of filters) {
     switch (f.field) {
@@ -40,8 +43,12 @@ function buildFilterWhere(filters?: ListFilter[]): Prisma.AlbumWhereInput {
         }
         break;
       case "hasTracks":
-        if (f.value === true) conditions.push({ tracks: { some: {} } });
-        if (f.value === false) conditions.push({ tracks: { none: {} } });
+        if (f.value === true) {
+          conditions.push({ tracks: { some: {} } });
+        }
+        if (f.value === false) {
+          conditions.push({ tracks: { none: {} } });
+        }
         break;
     }
   }
@@ -59,8 +66,8 @@ export async function adminListAlbums({
   page: number;
   pageSize: number;
   search?: string;
-  filters?: ListFilter[];
-  sorters?: { field: string; order: "asc" | "desc" }[];
+  filters?: Array<ListFilter>;
+  sorters?: Array<{ field: string; order: "asc" | "desc" }>;
 }) {
   await requireResource("albums", "read");
   const searchWhere: Prisma.AlbumWhereInput = search
@@ -95,7 +102,9 @@ export async function adminListAlbums({
 export async function adminGetAlbum(id: string) {
   await requireResource("albums", "read");
   const album = await dbGetAlbum(id);
-  if (!album) throw new Error(`Album not found: ${id}`);
+  if (!album) {
+    throw new Error(`Album not found: ${id}`);
+  }
   return {
     ...album,
     releaseDate: album.releaseDate.toISOString().slice(0, 10),

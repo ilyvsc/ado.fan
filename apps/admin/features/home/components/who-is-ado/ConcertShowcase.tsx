@@ -5,13 +5,17 @@ import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { useCallback, useRef, useState } from "react";
 
+import type { LightboxProps } from "@/components/ui/lightbox";
+
 import { getAssetUrl, Image } from "@/components/ui/image";
-import { Lightbox, type LightboxProps } from "@/components/ui/lightbox";
+import { Lightbox } from "@/components/ui/lightbox";
 import { useFrozenViewportHeight } from "@/hooks/use-frozen-viewport-height";
 import { cn } from "@/lib/utils";
 
+import type { ConcertEntry } from "./WhoIsAdo";
+
 import { ConcertVideoSection } from "./ConcertVideoSection";
-import { type ConcertEntry, videoConcerts, concerts } from "./WhoIsAdo";
+import { videoConcerts, concerts } from "./WhoIsAdo";
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -21,14 +25,18 @@ function MobileConcertCard({ concert }: { concert: ConcertEntry }) {
   useGSAP(
     () => {
       const article = ref.current;
-      if (!article) return;
+      if (!article) {
+        return;
+      }
 
       const q = gsap.utils.selector(article);
       const image = q(".concert-mobile-image")[0];
       const overlay = q(".concert-mobile-overlay")[0];
       const content = q(".concert-mobile-content")[0];
 
-      if (!image || !content) return;
+      if (!image || !content) {
+        return;
+      }
 
       const tl = gsap.timeline({
         scrollTrigger: {
@@ -125,7 +133,9 @@ function StackedConcertCard({
   useGSAP(
     () => {
       const card = ref.current;
-      if (!card) return;
+      if (!card) {
+        return;
+      }
 
       const q = gsap.utils.selector(card);
       const title = q(".stack-title")[0];
@@ -200,7 +210,7 @@ function StackedConcertCard({
         );
       }
 
-      const cleanups: (() => void)[] = [];
+      const cleanups: Array<() => void> = [];
 
       if (portraitImg) {
         const parallax = gsap.fromTo(

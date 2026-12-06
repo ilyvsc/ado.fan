@@ -9,7 +9,7 @@ import { LyricsSongDisplay } from "./LyricsSongDisplay";
 interface SearchResultsPanelProps {
   loading: boolean;
   query: string;
-  results: SongListItem[];
+  results: Array<SongListItem>;
   sort: SongSortOption;
   viewMode: "grid" | "list";
   favorites: Set<string>;

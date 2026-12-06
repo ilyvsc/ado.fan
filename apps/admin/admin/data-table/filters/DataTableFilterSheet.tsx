@@ -22,7 +22,7 @@ import {
 import { FilterControl, isFilterActive } from "./DataTableFilters";
 
 interface Props {
-  filters: FilterDef[];
+  filters: Array<FilterDef>;
   activeFilters: ActiveFilters;
   onSetFilter: (id: string, v: ActiveFilterValue) => void;
   onClearFilter: (id: string) => void;
@@ -40,7 +40,9 @@ export function DataTableFilterSheet({
 
   const activeCount = filters.filter((f) => isFilterActive(activeFilters[f.id])).length;
 
-  if (!filters.length) return null;
+  if (!filters.length) {
+    return null;
+  }
 
   return (
     <Sheet open={open} onOpenChange={setOpen}>

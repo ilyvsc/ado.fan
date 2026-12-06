@@ -17,7 +17,7 @@ import { prisma } from "@/prisma/client";
  *
  * @note Songs within each year are sorted by release date (earliest first)
  */
-export async function getTimelineSongs(): Promise<TimelineGroups[]> {
+export async function getTimelineSongs(): Promise<Array<TimelineGroups>> {
   const currentYear = new Date(Date.now()).getFullYear();
   const start = new Date(currentYear, 0, 1);
   const end = new Date(currentYear + 1, 0, 1);
@@ -37,7 +37,7 @@ export async function getTimelineSongs(): Promise<TimelineGroups[]> {
     orderBy: { releaseDate: "asc" },
   });
 
-  const grouped: Record<number, Song[]> = {};
+  const grouped: Record<number, Array<Song>> = {};
 
   for (const rawSong of songs) {
     const song = serializeSong(rawSong);

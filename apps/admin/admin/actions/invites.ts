@@ -37,9 +37,15 @@ function inviteStatus(i: {
   revokedAt: Date | null;
   expiresAt: Date;
 }): InviteStatus {
-  if (i.revokedAt) return "revoked";
-  if (i.usedAt) return "used";
-  if (i.expiresAt < new Date()) return "expired";
+  if (i.revokedAt) {
+    return "revoked";
+  }
+  if (i.usedAt) {
+    return "used";
+  }
+  if (i.expiresAt < new Date()) {
+    return "expired";
+  }
   return "active";
 }
 
@@ -73,7 +79,7 @@ export async function createInvite(
   return `/admin/join/${token}`;
 }
 
-export async function listInvites(): Promise<InviteRecord[]> {
+export async function listInvites(): Promise<Array<InviteRecord>> {
   await requireSuperadmin();
   const invites = await prisma.invite.findMany({
     orderBy: { createdAt: "desc" },
@@ -122,7 +128,7 @@ export async function revokeInvite(id: string) {
   });
 }
 
-export async function bulkRevokeInvites(ids: string[]) {
+export async function bulkRevokeInvites(ids: Array<string>) {
   await requireSuperadmin();
   await prisma.invite.updateMany({
     where: { id: { in: ids } },

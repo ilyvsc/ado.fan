@@ -11,12 +11,14 @@ export function RelatedAlbumSongs({
   albums,
   currentSongId,
 }: {
-  albums: Album[];
+  albums: Array<Album>;
   currentSongId: string;
 }) {
   const mainAlbum = albums[0];
 
-  if (!mainAlbum) return null;
+  if (!mainAlbum) {
+    return null;
+  }
 
   const referenceAlbums = albums.filter((a) => a.id !== mainAlbum.id);
   const songs = mainAlbum.tracks.map((t) => ({
@@ -61,7 +63,9 @@ export function RelatedAlbumSongs({
               aria-current={isCurrentSong ? "page" : undefined}
               className="group mb-1 flex items-center gap-2 rounded p-1 text-xs transition-all hover:bg-(--theme-contrast)/10 sm:text-sm md:px-2 lg:text-base"
               onClick={(e) => {
-                if (isCurrentSong) e.preventDefault();
+                if (isCurrentSong) {
+                  e.preventDefault();
+                }
               }}
             >
               <span

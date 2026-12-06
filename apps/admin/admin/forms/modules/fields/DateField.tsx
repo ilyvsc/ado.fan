@@ -15,8 +15,10 @@ import {
 } from "@/components/ui/select";
 import { cn } from "@/lib/utils";
 
+import type { FieldProps } from "./FieldShared";
+
 import { BASE_INPUT, READONLY } from "./field-utils";
-import { FieldDescription, FieldLabel, FieldMessage, FieldProps } from "./FieldShared";
+import { FieldDescription, FieldLabel, FieldMessage } from "./FieldShared";
 
 interface Segments {
   mm: string;
@@ -31,9 +33,9 @@ interface CalendarDropdownOption {
 }
 
 interface CalendarDropdownProps {
-  value?: string | number | readonly string[];
+  value?: string | number | ReadonlyArray<string>;
   onChange?: React.ChangeEventHandler<HTMLSelectElement>;
-  options?: CalendarDropdownOption[];
+  options?: Array<CalendarDropdownOption>;
   "aria-label"?: string;
 }
 
@@ -78,14 +80,18 @@ function CalendarDropdown({
 }
 
 function parseIsoDate(iso: string): Date | undefined {
-  if (!iso) return undefined;
+  if (!iso) {
+    return undefined;
+  }
   const d = parse(iso, "yyyy-MM-dd", new Date());
   return isValid(d) ? d : undefined;
 }
 
 function clampSegment(val: string, min: number, max: number): string {
-  const n = parseInt(val, 10);
-  if (isNaN(n)) return val;
+  const n = Number.parseInt(val, 10);
+  if (Number.isNaN(n)) {
+    return val;
+  }
   return String(Math.min(Math.max(n, min), max)).padStart(2, "0");
 }
 
@@ -125,34 +131,43 @@ export function DateField({
   const yyyy = editing?.yyyy ?? (parsed ? format(parsed, "yyyy") : "");
 
   function tryCommit(segs: Segments) {
-    if (segs.mm.length !== 2 || segs.dd.length !== 2 || segs.yyyy.length !== 4) return;
+    if (segs.mm.length !== 2 || segs.dd.length !== 2 || segs.yyyy.length !== 4) {
+      return;
+    }
     const d = parse(`${segs.yyyy}-${segs.mm}-${segs.dd}`, "yyyy-MM-dd", new Date());
     rhfField.onChange(isValid(d) ? format(d, "yyyy-MM-dd") : "");
   }
 
   function handleMmChange(e: React.ChangeEvent<HTMLInputElement>) {
-    const raw = e.target.value.replace(/\D/g, "").slice(0, 2);
+    const raw = e.target.value.replaceAll(/\D/g, "").slice(0, 2);
     const value = raw.length === 2 ? clampSegment(raw, 1, 12) : raw;
     const segs: Segments = { mm: value, dd, yyyy };
     setEditing(segs);
     tryCommit(segs);
-    if (value.length === 2) ddRef.current?.focus();
+    if (value.length === 2) {
+      ddRef.current?.focus();
+    }
   }
 
   function handleDdChange(e: React.ChangeEvent<HTMLInputElement>) {
-    const raw = e.target.value.replace(/\D/g, "").slice(0, 2);
+    const raw = e.target.value.replaceAll(/\D/g, "").slice(0, 2);
     const value = raw.length === 2 ? clampSegment(raw, 1, 31) : raw;
     const segs: Segments = { mm, dd: value, yyyy };
     setEditing(segs);
     tryCommit(segs);
-    if (value.length === 2) yyyyRef.current?.focus();
+    if (value.length === 2) {
+      yyyyRef.current?.focus();
+    }
   }
 
   function handleYyyyChange(e: React.ChangeEvent<HTMLInputElement>) {
-    const raw = e.target.value.replace(/\D/g, "").slice(0, 4);
+    const raw = e.target.value.replaceAll(/\D/g, "").slice(0, 4);
     const value =
       raw.length === 4
-        ? String(Math.min(Math.max(parseInt(raw, 10), fromYear), toYear)).padStart(4, "0")
+        ? String(Math.min(Math.max(Number.parseInt(raw, 10), fromYear), toYear)).padStart(
+            4,
+            "0",
+          )
         : raw;
     const segs: Segments = { mm, dd, yyyy: value };
     setEditing(segs);
@@ -161,12 +176,16 @@ export function DateField({
 
   function handleDdKeyDown(e: React.KeyboardEvent<HTMLInputElement>) {
     blockNonNumeric(e);
-    if (e.key === "Backspace" && !dd) mmRef.current?.focus();
+    if (e.key === "Backspace" && !dd) {
+      mmRef.current?.focus();
+    }
   }
 
   function handleYyyyKeyDown(e: React.KeyboardEvent<HTMLInputElement>) {
     blockNonNumeric(e);
-    if (e.key === "Backspace" && !yyyy) ddRef.current?.focus();
+    if (e.key === "Backspace" && !yyyy) {
+      ddRef.current?.focus();
+    }
   }
 
   function handleCalendarSelect(date: Date | undefined) {
@@ -176,7 +195,9 @@ export function DateField({
   }
 
   function handleOpenChange(nextOpen: boolean) {
-    if (!nextOpen) setEditing(null);
+    if (!nextOpen) {
+      setEditing(null);
+    }
     setOpen(nextOpen);
   }
 

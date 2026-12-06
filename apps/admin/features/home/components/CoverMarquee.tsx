@@ -88,7 +88,9 @@ export function CoverMarquee() {
   useGSAP(
     () => {
       const glide = (row: HTMLDivElement | null, direction: 1 | -1) => {
-        if (!row) return;
+        if (!row) {
+          return;
+        }
 
         const distance = () =>
           Math.max(0, row.scrollWidth - (row.parentElement?.clientWidth ?? 0));
@@ -132,7 +134,9 @@ export function CoverMarquee() {
           },
         );
 
-        if (!img) return;
+        if (!img) {
+          return;
+        }
         gsap.fromTo(
           img,
           { scale: 1.2 },

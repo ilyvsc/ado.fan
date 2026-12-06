@@ -27,7 +27,9 @@ export async function generateMetadata({
 }): Promise<Metadata> {
   const { song_id } = await params;
   const song = await getSongById(song_id);
-  if (!song) return {};
+  if (!song) {
+    return {};
+  }
 
   const titleDisplay = song.title.japanese
     ? `${song.title.english} (${song.title.japanese})`
@@ -39,7 +41,7 @@ export async function generateMetadata({
 
   return {
     title: `${titleDisplay} Lyrics`,
-    description: description,
+    description,
     keywords: [
       song.title.english,
       song.title.japanese,
@@ -52,7 +54,7 @@ export async function generateMetadata({
     openGraph: {
       title: `${titleDisplay} - ado.fan`,
       siteName: "ado.fan",
-      description: description,
+      description,
       url: buildUrl(`/lyrics/${song_id}`),
       type: "music.song",
       images: [{ url: song.coverArt, alt: `${song.title.english} cover art` }],
@@ -60,7 +62,7 @@ export async function generateMetadata({
     twitter: {
       card: "summary_large_image",
       title: `${titleDisplay} Lyrics - ado.fan`,
-      description: description,
+      description,
       images: [song.coverArt],
     },
   };
@@ -79,7 +81,9 @@ export default async function LyricsSongPage({
     getAlbumsBySongId(song_id),
   ]);
 
-  if (!song) notFound();
+  if (!song) {
+    notFound();
+  }
 
   const availableLanguages = serializeLyricsToLanguages(rawLyrics);
 

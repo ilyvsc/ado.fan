@@ -16,7 +16,9 @@ async function InvitesSection() {
 
 export default async function InvitesPage() {
   const user = await getSessionIdentity();
-  if (user?.role !== Role.superadmin) redirect("/admin");
+  if (user?.role !== Role.superadmin) {
+    redirect("/admin");
+  }
 
   return (
     <div className="flex flex-col gap-8">

@@ -1,36 +1,39 @@
-import { existsSync, globSync, readFileSync, readdirSync } from "fs";
 import matter from "gray-matter";
-import { basename, dirname, join } from "path";
+import { existsSync, globSync, readFileSync, readdirSync } from "node:fs";
+import { basename, dirname, join } from "node:path";
 import { z } from "zod";
 
 import type { LanguageCode } from "@/i18n/types";
+import type { Credits } from "@/schemas/credits";
 import type { AlbumDefinition } from "@/types/album";
 import type { Lyrics } from "@/types/lyrics";
 import type { Song, SongSeedInput } from "@/types/song";
 
 import { serializeSongSeed } from "@/db/serialize";
-import { Credits, assertCredits } from "@/schemas/credits";
+import { assertCredits } from "@/schemas/credits";
+
+import type { AlbumType } from "./generated/client";
+import type { Prisma } from "./generated/client";
 
 import { prisma } from "./client";
-import { AlbumType, type Prisma } from "./generated/client";
 
 function loadJsonFile(path: string): Song | AlbumDefinition {
-  return JSON.parse(readFileSync(path, "utf-8"));
+  return JSON.parse(readFileSync(path, "utf8"));
 }
 
-function loadJsonFilesFromDir(path: string): unknown[] {
+function loadJsonFilesFromDir(path: string): Array<unknown> {
   return readdirSync(path)
     .filter((f) => f.endsWith(".json"))
     .map((file) => loadJsonFile(join(path, file)));
 }
 
-function loadSongs(path: string): Song[] {
+function loadSongs(path: string): Array<Song> {
   const files = globSync(join(path, "songs/**/meta.json"));
   const songs = files.map((file) => {
     const song = loadJsonFile(file) as Song;
     const descPath = join(dirname(file), "description.md");
     if (existsSync(descPath)) {
-      song.description = readFileSync(descPath, "utf-8").trim();
+      song.description = readFileSync(descPath, "utf8").trim();
     }
     return song;
   });
@@ -39,8 +42,8 @@ function loadSongs(path: string): Song[] {
   return songs;
 }
 
-function loadAlbums(path: string): AlbumDefinition[] {
-  const albums = loadJsonFilesFromDir(join(path, "albums")) as AlbumDefinition[];
+function loadAlbums(path: string): Array<AlbumDefinition> {
+  const albums = loadJsonFilesFromDir(join(path, "albums")) as Array<AlbumDefinition>;
   console.log(`Loaded ${albums.length} albums`);
   return albums;
 }
@@ -52,7 +55,7 @@ function parseLyricsFromMarkdown(path: string): Lyrics {
     translator: z.string().optional(),
   });
 
-  const raw = readFileSync(path, "utf-8");
+  const raw = readFileSync(path, "utf8");
   const { data, content } = matter(raw);
   const schema = lyricsSchema.parse(data);
 
@@ -72,7 +75,7 @@ function parseLyricsFromMarkdown(path: string): Lyrics {
   };
 }
 
-function loadLyrics(path: string): Lyrics[] {
+function loadLyrics(path: string): Array<Lyrics> {
   const files = globSync(join(path, "songs/**/lyrics/**/*.md"));
 
   const lyrics = files.map((file) => {
@@ -95,17 +98,23 @@ function loadLyrics(path: string): Lyrics[] {
 const CDN_URL = (process.env.NEXT_PUBLIC_CDN_URL ?? "").replace(/\/$/, "");
 
 function resolveCoverArt(path: string | null | undefined): string {
-  if (!path) return "";
+  if (!path) {
+    return "";
+  }
 
   const normalizedPath = path.startsWith("/") ? path : `/${path}`;
-  if (!CDN_URL) return normalizedPath;
+  if (!CDN_URL) {
+    return normalizedPath;
+  }
   return `${CDN_URL}${normalizedPath}.webp`;
 }
 
 function normalizeDescription(
-  description: string | (string | string[])[] | null | undefined,
+  description: string | Array<string | Array<string>> | null | undefined,
 ): string {
-  if (!description) return "";
+  if (!description) {
+    return "";
+  }
 
   if (Array.isArray(description)) {
     return description
@@ -117,12 +126,14 @@ function normalizeDescription(
 }
 
 function normalizeCredits(credits: SongSeedInput["credits"]): Credits | "" {
-  if (!credits) return "";
+  if (!credits) {
+    return "";
+  }
   const normalized = Array.isArray(credits) ? { credits } : credits;
   return assertCredits(normalized as Prisma.JsonValue);
 }
 
-export function normalizeSongs(songs: Song[]): SongSeedInput[] {
+export function normalizeSongs(songs: Array<Song>): Array<SongSeedInput> {
   return serializeSongSeed(songs).map((song) => ({
     ...song,
     coverArt: resolveCoverArt(song.coverArt),
@@ -142,12 +153,12 @@ async function clearDatabase() {
   ]);
 }
 
-async function seedSongs(songs: SongSeedInput[]) {
+async function seedSongs(songs: Array<SongSeedInput>) {
   await prisma.song.createMany({ data: songs });
   console.log(`✅ Seeded ${songs.length} songs.`);
 }
 
-async function seedAlbums(albums: AlbumDefinition[], seededSongIds: Set<string>) {
+async function seedAlbums(albums: Array<AlbumDefinition>, seededSongIds: Set<string>) {
   for (const album of albums) {
     const { tracks, ...data } = album;
 
@@ -180,7 +191,7 @@ async function seedAlbums(albums: AlbumDefinition[], seededSongIds: Set<string>)
   }
 }
 
-async function seedLyrics(lyrics: Lyrics[], seededSongIds: Set<string>) {
+async function seedLyrics(lyrics: Array<Lyrics>, seededSongIds: Set<string>) {
   const validLyrics = lyrics.filter((l) => seededSongIds.has(l.songId));
 
   if (validLyrics.length > 0) {

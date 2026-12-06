@@ -23,7 +23,9 @@ export function LastEditMarker({
     void getEntityLastChange(entity, id).then(setChange);
   }, [entity, id]);
 
-  if (!change) return null;
+  if (!change) {
+    return null;
+  }
 
   return (
     <Marker

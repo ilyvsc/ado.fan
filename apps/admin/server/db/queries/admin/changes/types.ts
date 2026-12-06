@@ -4,7 +4,7 @@ export type ContentEntityType = "song" | "album";
 export interface PendingEntity {
   entity: ContentEntityType;
   entityId: string;
-  changeIds: string[];
+  changeIds: Array<string>;
 }
 
 export interface ChangeUser {
@@ -54,5 +54,5 @@ export interface ChangeAttribution {
   entity: ContentEntityType;
   entityId: string;
   count: number;
-  editors: ChangeEditor[];
+  editors: Array<ChangeEditor>;
 }

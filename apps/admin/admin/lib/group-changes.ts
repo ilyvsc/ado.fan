@@ -1,13 +1,13 @@
 import type { VerifiedChange } from "@/db/sync";
 
 export interface ChangeRow extends VerifiedChange {
-  children?: ChangeRow[];
+  children?: Array<ChangeRow>;
 }
 
 // Collapses repeat edits to the same entity under one row: the most recent
 // change stays at the top level, earlier edits become expandable children.
-export function groupChanges(changes: VerifiedChange[]): ChangeRow[] {
-  const grouped: ChangeRow[] = [];
+export function groupChanges(changes: Array<VerifiedChange>): Array<ChangeRow> {
+  const grouped: Array<ChangeRow> = [];
   const byKey = new Map<string, ChangeRow>();
 
   for (const change of changes) {

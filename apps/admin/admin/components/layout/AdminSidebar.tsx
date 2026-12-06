@@ -1,5 +1,7 @@
 "use client";
 
+import type { LucideIcon } from "lucide-react";
+
 import {
   ChevronDown,
   ChevronLeft,
@@ -10,7 +12,6 @@ import {
   KeyRound,
   LayoutGrid,
   LogOut,
-  type LucideIcon,
   LucideListChevronsUpDown,
   Mail,
   Music,
@@ -26,15 +27,12 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 
+import type { Level, Resource } from "@/admin/lib/permissions";
+
 import { deleteMyAccount, getMyResourceLevels } from "@/admin/actions/roles";
 import { authClient } from "@/admin/auth/client";
 import { getVerifiedSessionUser } from "@/admin/auth/guard";
-import {
-  PermissionLevel,
-  Role,
-  type Level,
-  type Resource,
-} from "@/admin/lib/permissions";
+import { PermissionLevel, Role } from "@/admin/lib/permissions";
 import { confirmToast } from "@/admin/lib/toast";
 import { ThemeSelectorDialog } from "@/components/themes/ThemeSelector";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
@@ -69,12 +67,16 @@ function isRole(value: string): value is Role {
 }
 
 function roleLabel(role?: string | null) {
-  if (!role) return "Member";
+  if (!role) {
+    return "Member";
+  }
   return isRole(role) ? ROLE_LABEL[role] : role;
 }
 
 function initials(name?: string | null) {
-  if (!name) return "?";
+  if (!name) {
+    return "?";
+  }
   return name
     .trim()
     .split(/\s+/)
@@ -92,7 +94,7 @@ interface NavItem {
   superadminOnly?: boolean;
 }
 
-const navGroups: { label: string; icon: LucideIcon; items: NavItem[] }[] = [
+const navGroups: Array<{ label: string; icon: LucideIcon; items: Array<NavItem> }> = [
   {
     label: "",
     icon: LucideListChevronsUpDown,
@@ -235,7 +237,9 @@ export function AdminSidebar({
   }, []);
 
   function isActive(href: string, exact?: boolean) {
-    if (exact) return pathname === href;
+    if (exact) {
+      return pathname === href;
+    }
     return pathname.startsWith(href);
   }
 
@@ -310,9 +314,15 @@ export function AdminSidebar({
             .map((group) => ({
               ...group,
               items: group.items.filter((item) => {
-                if (!item.resource) return true;
-                if (levels === null) return false;
-                if (item.superadminOnly && user?.role !== Role.superadmin) return false;
+                if (!item.resource) {
+                  return true;
+                }
+                if (levels === null) {
+                  return false;
+                }
+                if (item.superadminOnly && user?.role !== Role.superadmin) {
+                  return false;
+                }
                 return levels[item.resource] !== PermissionLevel.none;
               }),
             }))

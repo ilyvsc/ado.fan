@@ -3,10 +3,14 @@
 import { useCallback, useMemo, useState, useSyncExternalStore } from "react";
 
 function readStorage<T>(key: string, fallback: T): T {
-  if (typeof window === "undefined") return fallback;
+  if (typeof window === "undefined") {
+    return fallback;
+  }
   try {
     const raw = localStorage.getItem(key);
-    if (!raw) return fallback;
+    if (!raw) {
+      return fallback;
+    }
     return JSON.parse(raw) as T;
   } catch {
     return fallback;
@@ -30,7 +34,9 @@ export function useLocalStorage<T>(
   const raw = useSyncExternalStore(subscribe, getSnapshot, () => null);
 
   const value = useMemo(() => {
-    if (raw === null) return stableFallback;
+    if (raw === null) {
+      return stableFallback;
+    }
     try {
       return JSON.parse(raw) as T;
     } catch {

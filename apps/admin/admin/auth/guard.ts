@@ -19,28 +19,40 @@ const BYPASS_SUPERUSER = {
 } as const;
 
 async function getSessionUser() {
-  if (devBypass) return BYPASS_SUPERUSER;
+  if (devBypass) {
+    return BYPASS_SUPERUSER;
+  }
   const session = await auth.api.getSession({ headers: await headers() });
   return session?.user ?? null;
 }
 
 async function getSessionIdentity() {
-  if (devBypass) return { id: BYPASS_SUPERUSER.id, role: BYPASS_SUPERUSER.role };
+  if (devBypass) {
+    return { id: BYPASS_SUPERUSER.id, role: BYPASS_SUPERUSER.role };
+  }
   const session = await auth.api.getSession({ headers: await headers() });
   const user = session?.user;
-  if (!user) return null;
+  if (!user) {
+    return null;
+  }
   return { id: user.id, role: user.role as Role | null };
 }
 
 async function getVerifiedSessionUser() {
-  if (devBypass) return BYPASS_SUPERUSER;
+  if (devBypass) {
+    return BYPASS_SUPERUSER;
+  }
   const session = await auth.api.getSession({ headers: await headers() });
-  if (!session?.user.role) return null;
+  if (!session?.user.role) {
+    return null;
+  }
   return session.user;
 }
 
 async function requireSuperadmin() {
-  if (devBypass) return BYPASS_SUPERUSER;
+  if (devBypass) {
+    return BYPASS_SUPERUSER;
+  }
   const user = await getSessionUser();
   if (user?.role !== Role.superadmin) {
     throw new Error("Forbidden: superadmin only.");
@@ -49,10 +61,13 @@ async function requireSuperadmin() {
 }
 
 async function requireResource(resource: Resource, action: Action) {
-  if (devBypass && action === "write")
+  if (devBypass && action === "write") {
     throw new Error(`Forbidden: read-only in dev bypass.`);
+  }
   const user = await getSessionUser();
-  if (!user) throw new Error(`Forbidden: ${action} ${resource}.`);
+  if (!user) {
+    throw new Error(`Forbidden: ${action} ${resource}.`);
+  }
 
   const overrides = await loadOverrides(user.id);
   if (!can(user.role as Role, overrides, resource, action)) {

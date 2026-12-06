@@ -1,6 +1,6 @@
 import { z } from "zod";
 
-import { Prisma } from "@/prisma/client";
+import type { Prisma } from "@/prisma/client";
 
 const nonEmptyString = z.string().trim().min(1);
 
@@ -28,7 +28,9 @@ export function assertCredits(json: Prisma.JsonValue): Credits {
 }
 
 export function parseCredits(json: Prisma.JsonValue): Credits | null {
-  if (json == null) return null;
+  if (json === null || json === undefined) {
+    return null;
+  }
 
   const stringJson = z.string().safeParse(json);
   if (stringJson.success) {

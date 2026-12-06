@@ -9,13 +9,10 @@ import { Textarea } from "@/components/ui/textarea";
 import { formatLyricsMarkdown } from "@/lib/lyrics";
 import { cn } from "@/lib/utils";
 
+import type { FieldProps } from "./FieldShared";
+
 import { READONLY } from "./field-utils";
-import {
-  FieldDescription,
-  FieldLabel,
-  FieldMessage,
-  type FieldProps,
-} from "./FieldShared";
+import { FieldDescription, FieldLabel, FieldMessage } from "./FieldShared";
 
 export function MarkdownPreview({
   text,

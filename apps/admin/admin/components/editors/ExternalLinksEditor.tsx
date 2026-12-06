@@ -1,9 +1,11 @@
 "use client";
 
+import type { Control } from "react-hook-form";
+
 import { SiNiconico, SiYoutube } from "@icons-pack/react-simple-icons";
 import { Code, Plus, Trash2 } from "lucide-react";
 import { useState } from "react";
-import { Control, useFieldArray, useWatch } from "react-hook-form";
+import { useFieldArray, useWatch } from "react-hook-form";
 
 import { JsonEditor, serialize } from "@/admin/components/editors/JsonEditor";
 import {
@@ -37,8 +39,12 @@ const LINK_TYPES = [
 ] as const;
 
 function valuePlaceholder(type: string | undefined) {
-  if (type === "youtubeVideo") return "YouTube video ID";
-  if (type === "nicoVideo") return "Nico video ID";
+  if (type === "youtubeVideo") {
+    return "YouTube video ID";
+  }
+  if (type === "nicoVideo") {
+    return "Nico video ID";
+  }
   return "URL";
 }
 
@@ -222,13 +228,15 @@ export function ExternalLinksEditor({
 
   const exitJsonMode = () => {
     try {
-      const parsed = JSON.parse(jsonText) as unknown[];
-      if (!Array.isArray(parsed)) throw new Error("Must be an array");
+      const parsed = JSON.parse(jsonText) as Array<unknown>;
+      if (!Array.isArray(parsed)) {
+        throw new Error("Must be an array");
+      }
       replace(parsed);
       setJsonError(null);
       setJsonMode(false);
-    } catch (e) {
-      setJsonError(e instanceof Error ? e.message : "Invalid JSON");
+    } catch (error) {
+      setJsonError(error instanceof Error ? error.message : "Invalid JSON");
     }
   };
 

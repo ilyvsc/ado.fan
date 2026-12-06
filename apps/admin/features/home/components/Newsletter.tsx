@@ -35,7 +35,9 @@ export function NewsletterSection() {
     () => {
       const trigger = rootRef.current;
       const track = marqueeTrackRef.current;
-      if (!trigger || !track) return;
+      if (!trigger || !track) {
+        return;
+      }
 
       const tl = gsap.timeline({
         scrollTrigger: {
@@ -85,7 +87,7 @@ export function NewsletterSection() {
         repeat: -1,
         paused: true,
         modifiers: {
-          x: gsap.utils.unitize((x: string) => parseFloat(x) % singleWidth),
+          x: gsap.utils.unitize((x: string) => Number.parseFloat(x) % singleWidth),
         },
       });
 

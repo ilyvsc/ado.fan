@@ -16,7 +16,7 @@ import { DataTableClient } from "@/admin/data-table/DataTableClient";
 import { matchesSearch, matchesSelect, userSelectFilter } from "@/admin/lib/filters";
 import { undoToast } from "@/admin/lib/toast";
 
-const columns: ColumnDef<AdminSession>[] = [
+const columns: Array<ColumnDef<AdminSession>> = [
   {
     accessorKey: "id",
     header: "ID",
@@ -103,11 +103,11 @@ export const sessionsTableConfig: ClientTableConfig<AdminSession> = {
     matchesSelect(activeFilters.user, s.userId),
 };
 
-export function SessionsTable({ sessions }: { sessions: AdminSession[] }) {
+export function SessionsTable({ sessions }: { sessions: Array<AdminSession> }) {
   const router = useRouter();
   const [, startTransition] = useTransition();
 
-  function bulkDelete(rows: AdminSession[], reset: () => void) {
+  function bulkDelete(rows: Array<AdminSession>, reset: () => void) {
     reset();
     undoToast({
       title: `Delete ${rows.length} session${rows.length === 1 ? "" : "s"}`,

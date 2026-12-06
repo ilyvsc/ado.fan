@@ -7,6 +7,6 @@ export const Locale = {
 export type LanguageCode = (typeof Locale)[keyof typeof Locale]["code"];
 export const locales = Object.values(Locale)
   .filter((language) => language.locale)
-  .map((language) => language.code) as readonly LanguageCode[];
+  .map((language) => language.code) as ReadonlyArray<LanguageCode>;
 
 export const defaultLocale = Locale.ENGLISH;

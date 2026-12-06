@@ -4,7 +4,9 @@ export function formatDate(
   value: string | null | undefined,
   locale: Intl.LocalesArgument = defaultLocale.code,
 ) {
-  if (!value) return "—";
+  if (!value) {
+    return "—";
+  }
 
   return new Intl.DateTimeFormat(locale, {
     month: "short",

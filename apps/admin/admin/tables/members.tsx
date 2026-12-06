@@ -39,7 +39,7 @@ export function memberColumns({
   currentUserId,
   pending,
   changeRole,
-}: MemberColumnsDeps): ColumnDef<Member>[] {
+}: MemberColumnsDeps): Array<ColumnDef<Member>> {
   return [
     {
       accessorKey: "id",
@@ -152,7 +152,7 @@ export function MembersTable({
   members,
   currentUserId,
 }: {
-  members: Member[];
+  members: Array<Member>;
   currentUserId: string;
 }) {
   const router = useRouter();

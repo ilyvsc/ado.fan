@@ -20,7 +20,7 @@ export async function recordChange(
 export async function getPendingEntities(filter?: {
   entity: ContentEntityType;
   entityId: string;
-}): Promise<PendingEntity[]> {
+}): Promise<Array<PendingEntity>> {
   const rows = await prisma.contentChange.findMany({
     where: { syncedAt: null, ...filter },
     select: { id: true, entity: true, entityId: true },
@@ -31,20 +31,24 @@ export async function getPendingEntities(filter?: {
   for (const row of rows) {
     const key = `${row.entity}:${row.entityId}`;
     const existing = grouped.get(key);
-    if (existing) existing.changeIds.push(row.id);
-    else
+    if (existing) {
+      existing.changeIds.push(row.id);
+    } else {
       grouped.set(key, {
         entity: row.entity,
         entityId: row.entityId,
         changeIds: [row.id],
       });
+    }
   }
   return [...grouped.values()];
 }
 
 /** Marks change rows as synced under the given commit. */
-export async function markSynced(changeIds: string[], commitSha: string) {
-  if (!changeIds.length) return;
+export async function markSynced(changeIds: Array<string>, commitSha: string) {
+  if (!changeIds.length) {
+    return;
+  }
   await prisma.contentChange.updateMany({
     where: { id: { in: changeIds } },
     data: { syncedAt: new Date(), commitSha },
@@ -52,7 +56,7 @@ export async function markSynced(changeIds: string[], commitSha: string) {
 }
 
 /** Distinct commit shas ever marked as synced, for cross-checking against GitHub. */
-export async function getSyncedCommitShas(): Promise<string[]> {
+export async function getSyncedCommitShas(): Promise<Array<string>> {
   const rows = await prisma.contentChange.findMany({
     where: { syncedAt: { not: null }, commitSha: { not: null } },
     select: { commitSha: true },
@@ -62,8 +66,10 @@ export async function getSyncedCommitShas(): Promise<string[]> {
 }
 
 /** Requeues changes committed under the given shas so the next sync recommits them. */
-export async function resetSyncedByCommitShas(shas: string[]): Promise<number> {
-  if (!shas.length) return 0;
+export async function resetSyncedByCommitShas(shas: Array<string>): Promise<number> {
+  if (!shas.length) {
+    return 0;
+  }
   const result = await prisma.contentChange.updateMany({
     where: { commitSha: { in: shas } },
     data: { syncedAt: null, commitSha: null },
@@ -72,8 +78,10 @@ export async function resetSyncedByCommitShas(shas: string[]): Promise<number> {
 }
 
 /** Deletes change rows outright, e.g. for an entity that no longer exists. */
-export async function deleteChanges(changeIds: string[]) {
-  if (!changeIds.length) return;
+export async function deleteChanges(changeIds: Array<string>) {
+  if (!changeIds.length) {
+    return;
+  }
   await prisma.contentChange.deleteMany({ where: { id: { in: changeIds } } });
 }
 
@@ -88,9 +96,11 @@ export async function resetSyncedWithoutCommit(): Promise<number> {
 
 /** Editors per entity for the given change ids, for the PR description. */
 export async function getChangeAttributions(
-  changeIds: string[],
-): Promise<ChangeAttribution[]> {
-  if (!changeIds.length) return [];
+  changeIds: Array<string>,
+): Promise<Array<ChangeAttribution>> {
+  if (!changeIds.length) {
+    return [];
+  }
   const rows = await prisma.contentChange.findMany({
     where: { id: { in: changeIds } },
     select: { entity: true, entityId: true, userId: true },
@@ -132,8 +142,12 @@ export async function getChangeAttributions(
 }
 
 /** "Name <email>" per contributor, for `Co-Authored-By` trailers. */
-export async function getDistinctCoAuthors(changeIds: string[]): Promise<string[]> {
-  if (!changeIds.length) return [];
+export async function getDistinctCoAuthors(
+  changeIds: Array<string>,
+): Promise<Array<string>> {
+  if (!changeIds.length) {
+    return [];
+  }
   const rows = await prisma.contentChange.findMany({
     where: { id: { in: changeIds } },
     select: { userId: true },

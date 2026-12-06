@@ -20,7 +20,9 @@ export default async function AccountsPage({
   searchParams: Promise<{ userId?: string }>;
 }) {
   const user = await getSessionIdentity();
-  if (user?.role !== Role.superadmin) redirect("/admin");
+  if (user?.role !== Role.superadmin) {
+    redirect("/admin");
+  }
 
   const { userId } = await searchParams;
 

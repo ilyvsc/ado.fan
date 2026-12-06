@@ -1,6 +1,6 @@
 "use client";
 
-import { type Table } from "@tanstack/react-table";
+import type { Table } from "@tanstack/react-table";
 
 import type { BulkAction, ContextMenuConfig } from "@/admin/types/data-table";
 
@@ -23,8 +23,8 @@ interface DataTableProps<TData extends { id: string }> {
   isLoading?: boolean;
   contextMenu?: ContextMenuConfig<TData>;
   emptyMessage?: string;
-  onBulkDelete?: (rows: TData[]) => void;
-  bulkActions?: BulkAction<TData>[];
+  onBulkDelete?: (rows: Array<TData>) => void;
+  bulkActions?: Array<BulkAction<TData>>;
   onRowClick?: (row: TData) => void;
   current: number;
   pageCount: number;

@@ -10,8 +10,12 @@ import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { cn } from "@/lib/utils";
 
 export function isFilterActive(value: ActiveFilterValue) {
-  if (value === null || value === undefined) return false;
-  if (Array.isArray(value) && value.length === 0) return false;
+  if (value === null || value === undefined) {
+    return false;
+  }
+  if (Array.isArray(value) && value.length === 0) {
+    return false;
+  }
   return true;
 }
 
@@ -56,9 +60,13 @@ export function SwitchFilter({
   onChange: (v: boolean | null) => void;
 }) {
   function handleCycle() {
-    if (value === null) onChange(true);
-    else if (value) onChange(false);
-    else onChange(null);
+    if (value === null) {
+      onChange(true);
+    } else if (value) {
+      onChange(false);
+    } else {
+      onChange(null);
+    }
   }
 
   const stateLabel = value === true ? "Yes" : value === false ? "No" : null;
@@ -113,8 +121,11 @@ export function SelectFilter({
             <button
               key={opt.value}
               onClick={() => {
-                if (active) onClear();
-                else onChange(opt.value);
+                if (active) {
+                  onClear();
+                } else {
+                  onChange(opt.value);
+                }
               }}
               className={cn(
                 "flex items-center gap-2 rounded-md px-2 py-1.5 text-left text-xs transition-colors",
@@ -168,8 +179,11 @@ export function FilterControl({
           icon={def.icon}
           value={(value as boolean | null) ?? null}
           onChange={(v) => {
-            if (v === null) onClear();
-            else onChange(v);
+            if (v === null) {
+              onClear();
+            } else {
+              onChange(v);
+            }
           }}
         />
       );

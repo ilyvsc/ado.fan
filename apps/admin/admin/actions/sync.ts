@@ -1,16 +1,20 @@
 "use server";
 
+import type {
+  ContentEntityType,
+  LastChange,
+  PendingPreview,
+  RecentChange,
+} from "@/db/queries/admin/changes";
+import type { RequeueRun, SyncRun } from "@/db/sync";
+
 import { requireResource, requireSuperadmin } from "@/admin/auth/guard";
 import {
   getLastChange,
   getPendingPreview,
   getRecentChanges,
-  type ContentEntityType,
-  type LastChange,
-  type PendingPreview,
-  type RecentChange,
 } from "@/db/queries/admin/changes";
-import { requeueMissingCommits, runSync, type RequeueRun, type SyncRun } from "@/db/sync";
+import { requeueMissingCommits, runSync } from "@/db/sync";
 
 export async function getEntityLastChange(
   entity: ContentEntityType,
@@ -20,12 +24,12 @@ export async function getEntityLastChange(
   return getLastChange(entity, id);
 }
 
-export async function listRecentChanges(): Promise<RecentChange[]> {
+export async function listRecentChanges(): Promise<Array<RecentChange>> {
   await requireResource("songs", "read");
   return getRecentChanges();
 }
 
-export async function listPendingSync(): Promise<PendingPreview[]> {
+export async function listPendingSync(): Promise<Array<PendingPreview>> {
   await requireSuperadmin();
   return getPendingPreview();
 }

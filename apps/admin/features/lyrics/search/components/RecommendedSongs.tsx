@@ -7,8 +7,8 @@ import type { SongListItem } from "@/types/song";
 import { HorizontalSongScroller } from "./HorizontalSongScroller";
 
 interface RecommendedSongsProps {
-  latest: SongListItem[];
-  random: SongListItem[];
+  latest: Array<SongListItem>;
+  random: Array<SongListItem>;
 }
 
 export function RecommendedSongs({ latest, random }: RecommendedSongsProps) {

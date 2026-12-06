@@ -15,7 +15,9 @@ export function TimelineHeader() {
   useGSAP(
     () => {
       const section = sectionRef.current;
-      if (!section) return;
+      if (!section) {
+        return;
+      }
 
       const q = gsap.utils.selector(section);
 

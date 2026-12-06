@@ -1,6 +1,7 @@
 "use client";
 
-import { type ColumnDef } from "@tanstack/react-table";
+import type { ColumnDef } from "@tanstack/react-table";
+
 import { Disc3, Languages, Link2 } from "lucide-react";
 
 import type { FilterDef, TableConfig } from "@/admin/types/data-table";
@@ -31,7 +32,7 @@ interface SongRow {
   _count: { albumTracks: number; lyrics: number };
 }
 
-const columns: ColumnDef<SongRow>[] = [
+const columns: Array<ColumnDef<SongRow>> = [
   {
     accessorKey: "id",
     enableResizing: false,
@@ -84,7 +85,10 @@ const columns: ColumnDef<SongRow>[] = [
     enableSorting: false,
     header: "Ext. Links",
     cell: ({ getValue }) => (
-      <CountCell count={((getValue() as unknown[] | null) ?? []).length} icon={Link2} />
+      <CountCell
+        count={((getValue() as Array<unknown> | null) ?? []).length}
+        icon={Link2}
+      />
     ),
   },
   {
@@ -112,7 +116,7 @@ const columns: ColumnDef<SongRow>[] = [
   },
 ];
 
-const filters: FilterDef[] = [
+const filters: Array<FilterDef> = [
   {
     id: "releaseYear",
     type: "year-range",

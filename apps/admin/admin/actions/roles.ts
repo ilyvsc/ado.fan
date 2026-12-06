@@ -19,7 +19,7 @@ export interface Member {
   updatedAt: Date;
 }
 
-export async function listMembers(): Promise<Member[]> {
+export async function listMembers(): Promise<Array<Member>> {
   await requireSuperadmin();
   const users = await prisma.user.findMany({
     orderBy: { createdAt: "asc" },
@@ -39,7 +39,7 @@ export async function listMembers(): Promise<Member[]> {
     where: { userId: { in: users.map((u) => u.id) } },
     select: { userId: true, resource: true, level: true },
   });
-  const overridesByUser = new Map<string, Override[]>();
+  const overridesByUser = new Map<string, Array<Override>>();
   for (const p of perms) {
     const list = overridesByUser.get(p.userId) ?? [];
     list.push({ resource: p.resource as Resource, level: p.level });
@@ -66,7 +66,9 @@ export async function listMembers(): Promise<Member[]> {
 
 export async function setMemberRole(userId: string, role: Role) {
   const me = await requireSuperadmin();
-  if (userId === me.id) throw new Error("You can't change your own role.");
+  if (userId === me.id) {
+    throw new Error("You can't change your own role.");
+  }
   if (role !== Role.admin && role !== Role.contributor) {
     throw new Error("Only admin or contributor can be assigned.");
   }
@@ -96,7 +98,7 @@ export async function revokeAllSessions() {
   return count;
 }
 
-export async function getMemberOverrides(userId: string): Promise<Override[]> {
+export async function getMemberOverrides(userId: string): Promise<Array<Override>> {
   await requireSuperadmin();
   return loadOverrides(userId);
 }
@@ -115,7 +117,9 @@ export async function setMemberOverride(
     where: { id: userId },
     select: { role: true },
   });
-  if (!target) throw new Error("Unknown user.");
+  if (!target) {
+    throw new Error("Unknown user.");
+  }
   if (target.role === Role.superadmin) {
     throw new Error("Superadmin permissions can't be overridden.");
   }
@@ -133,7 +137,9 @@ export async function setMemberOverride(
 
 export async function getMyResourceLevels(): Promise<Record<Resource, Level>> {
   const user = await getSessionIdentity();
-  if (!user) throw new Error("Not signed in.");
+  if (!user) {
+    throw new Error("Not signed in.");
+  }
   const overrides = await loadOverrides(user.id);
   const role = user.role ?? Role.contributor;
   return Object.fromEntries(
@@ -143,8 +149,11 @@ export async function getMyResourceLevels(): Promise<Record<Resource, Level>> {
 
 export async function deleteMyAccount() {
   const user = await getSessionIdentity();
-  if (!user) throw new Error("Not signed in.");
-  if (user.role === Role.superadmin)
+  if (!user) {
+    throw new Error("Not signed in.");
+  }
+  if (user.role === Role.superadmin) {
     throw new Error("Superadmin account cannot be deleted.");
+  }
   await prisma.user.delete({ where: { id: user.id } });
 }

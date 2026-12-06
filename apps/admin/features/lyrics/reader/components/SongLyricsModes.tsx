@@ -1,5 +1,7 @@
 "use client";
 
+import type { Components } from "react-markdown";
+
 import {
   AlignLeft,
   ArrowRightLeft,
@@ -12,7 +14,7 @@ import {
   Type,
 } from "lucide-react";
 import { Suspense, useMemo, useState } from "react";
-import Markdown, { type Components } from "react-markdown";
+import Markdown from "react-markdown";
 
 import type { LyricsViewMode } from "@/features/lyrics/reader/types/states";
 import type { LyricsLanguage } from "@/types/lyrics";
@@ -30,11 +32,11 @@ import { cn } from "@/lib/utils";
 
 import { useLyricsUrlState } from "../hooks/useLyricsUrlState";
 
-const MODE_CONFIG: {
+const MODE_CONFIG: Array<{
   mode: LyricsViewMode;
   label: string;
   icon: typeof LayoutGrid;
-}[] = [
+}> = [
   { mode: "tabs", label: "Tabs", icon: LayoutGrid },
   { mode: "compare", label: "Compare", icon: Columns2 },
   { mode: "lined", label: "Lined", icon: AlignLeft },
@@ -97,7 +99,7 @@ function LanguageSelect({
 }: {
   value: string;
   onChange: (code: string) => void;
-  languages: LyricsLanguage[];
+  languages: Array<LyricsLanguage>;
   label: string;
 }) {
   return (
@@ -212,7 +214,9 @@ function TabsView({
   activeLang?: LyricsLanguage;
   fontSize: number;
 }) {
-  if (!activeLang?.lines.length) return <EmptyState />;
+  if (!activeLang?.lines.length) {
+    return <EmptyState />;
+  }
 
   return (
     <div className="mx-auto max-w-3xl text-center">
@@ -285,7 +289,9 @@ function LinedView({
   fontSize: number;
 }) {
   const pairs = useMemo(() => {
-    if (!leftLang?.lines.length || !rightLang?.lines.length) return [];
+    if (!leftLang?.lines.length || !rightLang?.lines.length) {
+      return [];
+    }
     const max = Math.max(leftLang.lines.length, rightLang.lines.length);
     return Array.from({ length: max }, (_, i) => ({
       left: leftLang.lines[i] ?? "",
@@ -293,7 +299,9 @@ function LinedView({
     }));
   }, [leftLang, rightLang]);
 
-  if (!leftLang || !rightLang || !pairs.length) return <EmptyState />;
+  if (!leftLang || !rightLang || !pairs.length) {
+    return <EmptyState />;
+  }
 
   const leftCode = leftLang.code.slice(0, 2).toUpperCase();
   const rightCode = rightLang.code.slice(0, 2).toUpperCase();
@@ -349,12 +357,18 @@ function LinedView({
   );
 }
 
-function LyricsModes({ availableLanguages }: { availableLanguages: LyricsLanguage[] }) {
+function LyricsModes({
+  availableLanguages,
+}: {
+  availableLanguages: Array<LyricsLanguage>;
+}) {
   const [fontSize, setFontSize] = useState(16);
   const { state, languages, setMode, setLeft, setRight, swapLanguages } =
     useLyricsUrlState({ availableLanguages });
 
-  if (!languages.length) return <EmptyState />;
+  if (!languages.length) {
+    return <EmptyState />;
+  }
 
   const viewMode: LyricsViewMode = languages.length === 1 ? "tabs" : state.mode;
 
@@ -486,7 +500,7 @@ function LyricsModes({ availableLanguages }: { availableLanguages: LyricsLanguag
 export function SongLyricsModes({
   availableLanguages,
 }: {
-  availableLanguages: LyricsLanguage[];
+  availableLanguages: Array<LyricsLanguage>;
 }) {
   return (
     <Suspense

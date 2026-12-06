@@ -1,7 +1,9 @@
 import type { NextConfig } from "next";
 
 const cdn = process.env.NEXT_PUBLIC_CDN_URL;
-if (!cdn) throw new Error("NEXT_PUBLIC_CDN_URL is not defined");
+if (!cdn) {
+  throw new Error("NEXT_PUBLIC_CDN_URL is not defined");
+}
 const r2 = new URL(cdn);
 
 const nextConfig: NextConfig = {

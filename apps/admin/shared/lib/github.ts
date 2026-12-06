@@ -14,7 +14,7 @@ export interface GitHubContributor {
 
 export interface GitHubData {
   stats: GitHubRepoStats | null;
-  contributors: GitHubContributor[];
+  contributors: Array<GitHubContributor>;
 }
 
 const GITHUB_REPO_URL = "https://github.com/ilyvsc/ado.fan";
@@ -37,7 +37,9 @@ async function fetchGitHubJson<T>(url: string): Promise<T | null> {
       headers: { Accept: "application/vnd.github+json" },
     });
 
-    if (!response.ok) return null;
+    if (!response.ok) {
+      return null;
+    }
 
     return (await response.json()) as T;
   } catch {
@@ -53,7 +55,9 @@ async function getRepositoryStats(): Promise<GitHubRepoStats | null> {
     updated_at?: string | null;
   }>(GITHUB_REPO_API_URL);
 
-  if (!repository) return null;
+  if (!repository) {
+    return null;
+  }
 
   return {
     stars: repository.stargazers_count ?? 0,
@@ -63,21 +67,25 @@ async function getRepositoryStats(): Promise<GitHubRepoStats | null> {
   };
 }
 
-async function getRepositoryContributors(): Promise<GitHubContributor[]> {
+async function getRepositoryContributors(): Promise<Array<GitHubContributor>> {
   const contributors = await fetchGitHubJson<
-    {
+    Array<{
       login?: string;
       avatar_url?: string;
       html_url?: string;
       contributions?: number;
-    }[]
+    }>
   >(`${GITHUB_REPO_API_URL}/contributors?per_page=6`);
 
-  if (!Array.isArray(contributors)) return [];
+  if (!Array.isArray(contributors)) {
+    return [];
+  }
 
   return contributors.flatMap((contributor) => {
     const { login, avatar_url: avatarUrl, html_url: profileUrl } = contributor;
-    if (!login || !avatarUrl || !profileUrl) return [];
+    if (!login || !avatarUrl || !profileUrl) {
+      return [];
+    }
 
     return [
       {

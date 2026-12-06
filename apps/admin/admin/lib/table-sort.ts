@@ -6,13 +6,15 @@ function isNumber(value: SortableValue): value is number {
   return Number.isFinite(value);
 }
 
-export function sortData<T>(data: T[], sorting: SortingState): T[] {
-  if (!sorting.length) return data;
+export function sortData<T>(data: Array<T>, sorting: SortingState): Array<T> {
+  if (!sorting.length) {
+    return data;
+  }
   return [...data].sort((a, b) => {
     for (const { id, desc } of sorting) {
       const av = (a as Record<string, SortableValue>)[id];
       const bv = (b as Record<string, SortableValue>)[id];
-      let cmp = 0;
+      let cmp: number;
       if (av instanceof Date && bv instanceof Date) {
         cmp = av.getTime() - bv.getTime();
       } else if (isNumber(av) && isNumber(bv)) {
@@ -20,7 +22,9 @@ export function sortData<T>(data: T[], sorting: SortingState): T[] {
       } else {
         cmp = ((av ?? "") as string).localeCompare((bv ?? "") as string);
       }
-      if (cmp !== 0) return desc ? -cmp : cmp;
+      if (cmp !== 0) {
+        return desc ? -cmp : cmp;
+      }
     }
     return 0;
   });

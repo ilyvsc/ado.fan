@@ -15,10 +15,14 @@ export function TracedRosesCrown({ className }: { className?: string }) {
   useGSAP(
     () => {
       const container = ref.current;
-      if (!container) return;
+      if (!container) {
+        return;
+      }
 
       const paths = Array.from(container.querySelectorAll("path"));
-      if (!paths.length) return;
+      if (!paths.length) {
+        return;
+      }
 
       gsap.set(paths, {
         fillOpacity: 0,

@@ -11,7 +11,7 @@ export interface Album {
   };
   releaseDate: string;
   type: "single" | "ep" | "album";
-  tracks: AlbumTrack[];
+  tracks: Array<AlbumTrack>;
   coverArt: string;
   externalLinks?: ExternalLinks;
 }
@@ -29,10 +29,10 @@ export interface AlbumDefinition {
   releaseDate: string;
   type: string;
   coverArt: string;
-  tracks: {
+  tracks: Array<{
     songId: string;
     trackNumber: number;
-  }[];
+  }>;
   externalLinks?: ExternalLinks;
   credits?: Credits;
 }

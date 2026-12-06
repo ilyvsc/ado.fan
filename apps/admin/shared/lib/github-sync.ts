@@ -24,7 +24,9 @@ export function getSyncConfig(): SyncConfig {
   }
 
   const [owner, name] = repo.split("/");
-  if (!owner || !name) throw new Error(`Invalid GITHUB_SYNC_REPO: ${repo}`);
+  if (!owner || !name) {
+    throw new Error(`Invalid GITHUB_SYNC_REPO: ${repo}`);
+  }
 
   return {
     token,
@@ -71,7 +73,7 @@ type GraphqlVariableValue =
   | number
   | boolean
   | null
-  | readonly GraphqlVariableValue[]
+  | ReadonlyArray<GraphqlVariableValue>
   | { readonly [key: string]: GraphqlVariableValue };
 
 async function githubGraphql<T>(
@@ -92,7 +94,7 @@ async function githubGraphql<T>(
 
   const payload = (await response.json()) as {
     data?: T;
-    errors?: { message: string }[];
+    errors?: Array<{ message: string }>;
   };
   if (!response.ok || payload.errors?.length || !payload.data) {
     const reason = payload.errors?.[0]?.message ?? `status ${response.status}`;
@@ -137,11 +139,13 @@ export interface CommitResult {
 }
 
 export async function commitFixtureFiles(
-  files: FixtureFile[],
+  files: Array<FixtureFile>,
   message: string,
-  coAuthors: string[] = [],
+  coAuthors: Array<string> = [],
 ): Promise<CommitResult> {
-  if (!files.length) throw new Error("No files to commit.");
+  if (!files.length) {
+    throw new Error("No files to commit.");
+  }
   const config = getSyncConfig();
   const headSha = await ensureContentBranch(config);
 
@@ -179,7 +183,7 @@ export async function commitFixtureFiles(
         fileChanges: {
           additions: files.map((file) => ({
             path: file.path,
-            contents: Buffer.from(file.content, "utf-8").toString("base64"),
+            contents: Buffer.from(file.content, "utf8").toString("base64"),
           })),
         },
       },
@@ -187,7 +191,9 @@ export async function commitFixtureFiles(
   );
 
   const commit = result.createCommitOnBranch?.commit;
-  if (!commit) throw new Error("GitHub did not return the created commit.");
+  if (!commit) {
+    throw new Error("GitHub did not return the created commit.");
+  }
   return { sha: commit.oid, url: commit.url };
 }
 
@@ -195,9 +201,11 @@ const COMMIT_SHA = /^[0-9a-f]{40}$/;
 
 // Cross-check stored commit shas against the remote repo (admin -> GitHub
 // direction). One aliased GraphQL query covers every sha in a single call.
-export async function verifyCommits(shas: string[]): Promise<Map<string, boolean>> {
+export async function verifyCommits(shas: Array<string>): Promise<Map<string, boolean>> {
   const validShas = shas.filter((sha) => COMMIT_SHA.test(sha));
-  if (!validShas.length) return new Map();
+  if (!validShas.length) {
+    return new Map();
+  }
   const config = getSyncConfig();
 
   const aliasedLookups = validShas
@@ -232,7 +240,9 @@ export async function ensureContentPr(
 ): Promise<string | null> {
   const config = getSyncConfig();
 
-  const openPullRequests = await githubRequest<{ html_url: string; number: number }[]>(
+  const openPullRequests = await githubRequest<
+    Array<{ html_url: string; number: number }>
+  >(
     config,
     `/pulls?state=open&head=${config.owner}:${config.branch}&base=${config.base}`,
   );
@@ -277,20 +287,22 @@ export interface ContentPrInfo {
 export async function getLatestContentPr(): Promise<ContentPrInfo | null> {
   const config = getSyncConfig();
   const pulls = await githubRequest<
-    {
+    Array<{
       html_url: string;
       number: number;
       title: string;
       state: "open" | "closed";
       merged_at: string | null;
       updated_at: string;
-    }[]
+    }>
   >(
     config,
     `/pulls?state=all&head=${config.owner}:${config.branch}&base=${config.base}&sort=updated&direction=desc&per_page=1`,
   );
   const pr = pulls.data[0];
-  if (pulls.status !== 200 || !pr) return null;
+  if (pulls.status !== 200 || !pr) {
+    return null;
+  }
 
   return {
     url: pr.html_url,

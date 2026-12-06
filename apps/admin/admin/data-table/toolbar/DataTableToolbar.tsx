@@ -1,14 +1,16 @@
 "use client";
 
-import { type Table } from "@tanstack/react-table";
+import type { Table } from "@tanstack/react-table";
+
 import { ArrowUpDown, Search, X } from "lucide-react";
 
-import { countActiveFilters, getFilterSummary } from "@/admin/lib/filters";
-import {
-  type ActiveFilterValue,
-  type ActiveFilters,
-  type FilterDef,
+import type {
+  ActiveFilterValue,
+  ActiveFilters,
+  FilterDef,
 } from "@/admin/types/data-table";
+
+import { countActiveFilters, getFilterSummary } from "@/admin/lib/filters";
 import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
 
@@ -21,13 +23,13 @@ interface DataTableToolbarProps<TData> {
   table: Table<TData>;
   search?: string;
   onSearchChange?: (value: string) => void;
-  filters?: FilterDef[];
+  filters?: Array<FilterDef>;
   activeFilters: ActiveFilters;
   onFilterChange: (id: string, value: ActiveFilterValue) => void;
   onFiltersClear: () => void;
   onResetPreferences: () => void;
-  onReorderColumns?: (order: string[]) => void;
-  lockedColumnIds?: string[];
+  onReorderColumns?: (order: Array<string>) => void;
+  lockedColumnIds?: Array<string>;
 }
 
 export function DataTableToolbar<TData>({

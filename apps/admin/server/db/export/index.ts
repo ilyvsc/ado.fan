@@ -2,25 +2,27 @@ import { prisma } from "@/prisma/client";
 import { parseCredits } from "@/schemas/credits";
 import { parseExternalLinks } from "@/schemas/externalLinks";
 
-import {
-  albumFixtureFiles,
-  songFixtureFiles,
-  type FixtureFile,
-} from "./serialize-fixtures";
+import type { FixtureFile } from "./serialize-fixtures";
+
+import { albumFixtureFiles, songFixtureFiles } from "./serialize-fixtures";
 
 const SLUG = /^[a-z0-9-]+$/;
 
 // Path-traversal guard: ids become file paths, so reject anything but a slug.
 function assertSlug(id: string) {
-  if (!SLUG.test(id)) throw new Error(`Invalid id: ${id}`);
+  if (!SLUG.test(id)) {
+    throw new Error(`Invalid id: ${id}`);
+  }
 }
 
 const toDate = (d: Date) => d.toISOString().slice(0, 10);
 
-export async function exportSong(id: string): Promise<FixtureFile[] | null> {
+export async function exportSong(id: string): Promise<Array<FixtureFile> | null> {
   assertSlug(id);
   const song = await prisma.song.findUnique({ where: { id } });
-  if (!song) return null;
+  if (!song) {
+    return null;
+  }
 
   const lyrics = await prisma.lyrics.findMany({
     where: { songId: id },
@@ -47,10 +49,12 @@ export async function exportSong(id: string): Promise<FixtureFile[] | null> {
   );
 }
 
-export async function exportAlbum(id: string): Promise<FixtureFile[] | null> {
+export async function exportAlbum(id: string): Promise<Array<FixtureFile> | null> {
   assertSlug(id);
   const album = await prisma.album.findUnique({ where: { id } });
-  if (!album) return null;
+  if (!album) {
+    return null;
+  }
 
   const tracks = await prisma.albumTrack.findMany({
     where: { albumId: id },
@@ -74,6 +78,6 @@ export async function exportAlbum(id: string): Promise<FixtureFile[] | null> {
 export async function exportEntity(
   entity: "song" | "album",
   id: string,
-): Promise<FixtureFile[] | null> {
+): Promise<Array<FixtureFile> | null> {
   return entity === "song" ? exportSong(id) : exportAlbum(id);
 }

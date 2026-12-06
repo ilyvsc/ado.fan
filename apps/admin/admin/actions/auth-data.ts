@@ -10,7 +10,7 @@ import { prisma } from "@/prisma/client";
 
 import type { AdminAccount, AdminSession } from "../types/admin";
 
-export async function listAllSessions(userId?: string): Promise<AdminSession[]> {
+export async function listAllSessions(userId?: string): Promise<Array<AdminSession>> {
   await requireSuperadmin();
   const rows = await dbListAllSessions(userId);
   const users = await dbGetUserDisplayData([...new Set(rows.map((r) => r.userId))]);
@@ -31,7 +31,7 @@ export async function listAllSessions(userId?: string): Promise<AdminSession[]> 
   });
 }
 
-export async function listAllAccounts(userId?: string): Promise<AdminAccount[]> {
+export async function listAllAccounts(userId?: string): Promise<Array<AdminAccount>> {
   await requireSuperadmin();
   const rows = await dbListAllAccounts(userId);
   const users = await dbGetUserDisplayData([...new Set(rows.map((r) => r.userId))]);
@@ -59,12 +59,12 @@ export async function deleteSession(id: string) {
   await prisma.session.delete({ where: { id } });
 }
 
-export async function bulkDeleteSessions(ids: string[]) {
+export async function bulkDeleteSessions(ids: Array<string>) {
   await requireSuperadmin();
   await prisma.session.deleteMany({ where: { id: { in: ids } } });
 }
 
-export async function bulkDeleteAccounts(ids: string[]) {
+export async function bulkDeleteAccounts(ids: Array<string>) {
   await requireSuperadmin();
   await prisma.account.deleteMany({ where: { id: { in: ids } } });
 }

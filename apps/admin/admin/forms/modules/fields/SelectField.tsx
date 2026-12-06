@@ -8,8 +8,10 @@ import {
 } from "@/components/ui/select";
 import { cn } from "@/lib/utils";
 
+import type { FieldProps } from "./FieldShared";
+
 import { BASE_INPUT } from "./field-utils";
-import { FieldDescription, FieldLabel, FieldMessage, FieldProps } from "./FieldShared";
+import { FieldDescription, FieldLabel, FieldMessage } from "./FieldShared";
 
 export function SelectField({
   field,

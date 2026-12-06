@@ -1,9 +1,10 @@
 import { unstable_cache } from "next/cache";
 
+import type { Album } from "@/types/album";
+
 import { albumListPrismaSelect } from "@/db/select";
 import { serializeAlbumWithoutLyrics } from "@/db/serialize";
 import { prisma } from "@/prisma/client";
-import { Album } from "@/types/album";
 
 /**
  * Fetch all albums that contain a specific song (without lyrics).
@@ -28,7 +29,7 @@ import { Album } from "@/types/album";
  *
  * @note This query excludes lyrics to reduce payload size. Songs in tracks will have empty lyrics fields.
  */
-export async function getAlbumsBySongId(songId: string): Promise<Album[]> {
+export async function getAlbumsBySongId(songId: string): Promise<Array<Album>> {
   return unstable_cache(
     async () => {
       const albums = await prisma.album.findMany({

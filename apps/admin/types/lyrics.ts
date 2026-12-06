@@ -1,22 +1,24 @@
-import { Locale, type LanguageCode } from "@/i18n/types";
+import type { LanguageCode } from "@/i18n/types";
+
+import { Locale } from "@/i18n/types";
 
 export interface Lyrics {
   songId: string;
   language: LanguageCode;
   translator: string | null;
-  lines: string[];
+  lines: Array<string>;
 }
 
 export interface LyricsEntry {
   language: string;
   translator: string | null;
-  lines: string[];
+  lines: Array<string>;
 }
 
 export interface LyricsLanguage {
   code: LanguageCode;
   label: string;
-  lines: string[];
+  lines: Array<string>;
 }
 
 export function getLanguageLabel(code: string): string {

@@ -1,18 +1,20 @@
 "use client";
 
-import { type Table } from "@tanstack/react-table";
+import type { Table } from "@tanstack/react-table";
+
 import { Trash2, X } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
 
+import type { BulkAction } from "@/admin/types/data-table";
+
 import { DeleteConfirmDialog } from "@/admin/components/ui/DeleteConfirmDialog";
-import { type BulkAction } from "@/admin/types/data-table";
 import { cn } from "@/lib/utils";
 
 interface DataTableBulkBarProps<TData> {
   table: Table<TData>;
-  onBulkDelete?: (rows: TData[]) => void;
-  bulkActions?: BulkAction<TData>[];
+  onBulkDelete?: (rows: Array<TData>) => void;
+  bulkActions?: Array<BulkAction<TData>>;
 }
 
 export function DataTableBulkBar<TData>({
@@ -25,7 +27,9 @@ export function DataTableBulkBar<TData>({
   const [confirmOpen, setConfirmOpen] = useState(false);
 
   function handleConfirmDelete() {
-    if (!onBulkDelete) return;
+    if (!onBulkDelete) {
+      return;
+    }
     const rows = selectedRows.map((r) => r.original);
     onBulkDelete(rows);
     table.resetRowSelection();

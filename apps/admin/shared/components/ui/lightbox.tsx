@@ -20,7 +20,9 @@ export function Lightbox({ src, alt, onClose }: LightboxProps & { onClose: () =>
 
   useGSAP(
     () => {
-      if (!overlayRef.current || !imageRef.current || !closeRef.current) return;
+      if (!overlayRef.current || !imageRef.current || !closeRef.current) {
+        return;
+      }
 
       const tl = gsap.timeline();
       tl.from(overlayRef.current, {
@@ -49,7 +51,9 @@ export function Lightbox({ src, alt, onClose }: LightboxProps & { onClose: () =>
   );
 
   const handleClose = useCallback(() => {
-    if (!overlayRef.current || !imageRef.current) return;
+    if (!overlayRef.current || !imageRef.current) {
+      return;
+    }
 
     gsap
       .timeline({ onComplete: onClose })

@@ -5,7 +5,9 @@ export async function syncGithubProfile(
   userId: string,
   accessToken: string | null | undefined,
 ) {
-  if (!accessToken) return;
+  if (!accessToken) {
+    return;
+  }
 
   try {
     const response = await fetch("https://api.github.com/user", {
@@ -13,9 +15,11 @@ export async function syncGithubProfile(
         Authorization: `Bearer ${accessToken}`,
         Accept: "application/vnd.github+json",
       },
-      signal: AbortSignal.timeout(5_000),
+      signal: AbortSignal.timeout(5000),
     });
-    if (!response.ok) return;
+    if (!response.ok) {
+      return;
+    }
 
     const profile = (await response.json()) as {
       name?: string;

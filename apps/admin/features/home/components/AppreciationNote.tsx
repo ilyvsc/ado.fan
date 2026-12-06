@@ -19,7 +19,9 @@ export function FanAppreciation() {
   useGSAP(
     () => {
       const section = sectionRef.current;
-      if (!section) return;
+      if (!section) {
+        return;
+      }
 
       gsap.fromTo(
         section.querySelectorAll("[data-word]"),

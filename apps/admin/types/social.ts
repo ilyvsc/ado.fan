@@ -9,5 +9,5 @@ export interface Category {
   id: string;
   label: string;
   description: string;
-  data: SocialLink[];
+  data: Array<SocialLink>;
 }

@@ -24,8 +24,8 @@ function DataList<T>({
   rowKey,
   empty,
 }: {
-  columns: Column<T>[];
-  rows: T[];
+  columns: Array<Column<T>>;
+  rows: Array<T>;
   rowKey: (row: T) => string;
   empty?: ReactNode;
 }) {

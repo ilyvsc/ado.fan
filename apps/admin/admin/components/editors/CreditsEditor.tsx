@@ -1,8 +1,12 @@
 "use client";
 
+import type { Control } from "react-hook-form";
+
 import { Code, Plus, Trash2 } from "lucide-react";
 import { useState } from "react";
-import { Control, useFieldArray } from "react-hook-form";
+import { useFieldArray } from "react-hook-form";
+
+import type { SongFormValues } from "@/admin/schemas/songs";
 
 import { JsonEditor, serialize } from "@/admin/components/editors/JsonEditor";
 import {
@@ -14,7 +18,6 @@ import {
   REQUIRED,
   TRASH_BUTTON,
 } from "@/admin/forms/modules/fields/field-utils";
-import { type SongFormValues } from "@/admin/schemas/songs";
 import { Button } from "@/components/ui/button";
 import { FormControl, FormField, FormItem, FormMessage } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
@@ -117,12 +120,14 @@ export function CreditsEditor({ control: rawControl }: { control: unknown }) {
   const exitJsonMode = () => {
     try {
       const parsed = JSON.parse(jsonText) as Parameters<typeof replace>[0];
-      if (!Array.isArray(parsed)) throw new Error("Must be an array");
+      if (!Array.isArray(parsed)) {
+        throw new Error("Must be an array");
+      }
       replace(parsed);
       setJsonError(null);
       setJsonMode(false);
-    } catch (e) {
-      setJsonError(e instanceof Error ? e.message : "Invalid JSON");
+    } catch (error) {
+      setJsonError(error instanceof Error ? error.message : "Invalid JSON");
     }
   };
 

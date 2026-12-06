@@ -6,13 +6,15 @@ import React from "react";
 
 import type { SocialLink } from "@/types/social";
 
-export function SocialIcons({ links }: { links: SocialLink[] }) {
+export function SocialIcons({ links }: { links: Array<SocialLink> }) {
   const containerRef = React.useRef<HTMLDivElement>(null);
 
   useGSAP(
     () => {
       const root = containerRef.current;
-      if (!root) return;
+      if (!root) {
+        return;
+      }
 
       const cards = root.querySelectorAll("[data-social-card]");
 

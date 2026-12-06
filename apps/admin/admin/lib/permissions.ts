@@ -48,7 +48,7 @@ export type Resource = (typeof RESOURCES)[number];
 // allowed. members/roles are admin-domain only - granting write access to
 // those via an invite would let contributors promote/demote members, which
 // bypasses the role hierarchy entirely.
-export const OVERRIDABLE: Resource[] = RESOURCES.filter(
+export const OVERRIDABLE: Array<Resource> = RESOURCES.filter(
   (r) => r !== "members" && r !== "roles",
 );
 
@@ -69,13 +69,19 @@ export type Action = "read" | "write";
 // contributor  read   read    read           none     none
 
 export function roleBaseline(role: Role, resource: Resource): Level {
-  if (role === Role.superadmin) return PermissionLevel.write;
+  if (role === Role.superadmin) {
+    return PermissionLevel.write;
+  }
   if (role === Role.admin) {
-    if (resource === "members" || resource === "roles") return PermissionLevel.read;
+    if (resource === "members" || resource === "roles") {
+      return PermissionLevel.read;
+    }
     return PermissionLevel.write;
   }
   // contributor
-  if (resource === "members" || resource === "roles") return PermissionLevel.none;
+  if (resource === "members" || resource === "roles") {
+    return PermissionLevel.none;
+  }
   return PermissionLevel.read;
 }
 
@@ -84,7 +90,7 @@ export function roleBaseline(role: Role, resource: Resource): Level {
 
 export function effectiveLevel(
   role: Role,
-  overrides: Override[],
+  overrides: Array<Override>,
   resource: Resource,
 ): Level {
   const override = overrides.find((o) => o.resource === resource);
@@ -95,12 +101,16 @@ export function effectiveLevel(
 
 export function can(
   role: Role,
-  overrides: Override[],
+  overrides: Array<Override>,
   resource: Resource,
   action: Action,
 ): boolean {
   const level = effectiveLevel(role, overrides, resource);
-  if (level === PermissionLevel.none) return false;
-  if (action === "read") return true;
+  if (level === PermissionLevel.none) {
+    return false;
+  }
+  if (action === "read") {
+    return true;
+  }
   return level === PermissionLevel.write;
 }

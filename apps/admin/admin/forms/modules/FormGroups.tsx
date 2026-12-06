@@ -2,7 +2,8 @@ import type { FieldGroup } from "@/admin/types/forms";
 
 import { cn } from "@/lib/utils";
 
-import { type ParseableSchema } from "../validation";
+import type { ParseableSchema } from "../validation";
+
 import { RenderField } from "./FormFields";
 
 export function FormGroup({
@@ -55,7 +56,7 @@ interface Placed {
   row: number;
 }
 
-function placeGroups(groups: FieldGroup[]): Placed[] {
+function placeGroups(groups: Array<FieldGroup>): Array<Placed> {
   const free = groups.filter((g) => !g.col);
   const pinned1 = groups.filter((g) => g.col === 1);
   const pinned2 = groups.filter((g) => g.col === 2);
@@ -64,7 +65,7 @@ function placeGroups(groups: FieldGroup[]): Placed[] {
   const col1 = [...pinned1, ...free.slice(0, half)];
   const col2 = [...pinned2, ...free.slice(half)];
 
-  const placed: Placed[] = [];
+  const placed: Array<Placed> = [];
 
   let next1 = 1;
   for (const g of col1) {
@@ -83,19 +84,19 @@ function placeGroups(groups: FieldGroup[]): Placed[] {
   return placed;
 }
 
+const key = (g: FieldGroup) => g.fields.map((f) => f.name).join("-");
+
 export function GroupsLayout({
   groups,
   control,
   schema,
   columns = 1,
 }: {
-  groups: FieldGroup[];
+  groups: Array<FieldGroup>;
   control: unknown;
   schema?: ParseableSchema;
   columns?: 1 | 2;
 }) {
-  const key = (g: FieldGroup) => g.fields.map((f) => f.name).join("-");
-
   if (columns === 1) {
     return (
       <div className="flex flex-col gap-6">

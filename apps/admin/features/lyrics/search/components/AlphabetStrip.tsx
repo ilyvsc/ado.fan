@@ -14,7 +14,9 @@ const ALL_KEYS = [
 
 function doScroll(letter: string) {
   const target = document.getElementById(`letter-${letter}`);
-  if (!target) return;
+  if (!target) {
+    return;
+  }
   const nav = document.getElementById("lyrics-nav");
   const navHeight = nav?.getBoundingClientRect().height ?? 0;
   const y = target.getBoundingClientRect().top + window.scrollY - navHeight - 16;

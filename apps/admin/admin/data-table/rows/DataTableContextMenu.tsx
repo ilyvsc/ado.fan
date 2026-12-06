@@ -14,8 +14,9 @@ import { useRouter } from "next/navigation";
 import { Fragment, useState } from "react";
 import { toast } from "sonner";
 
+import type { ContextMenuAction } from "@/admin/types/data-table";
+
 import { DeleteConfirmDialog } from "@/admin/components/ui/DeleteConfirmDialog";
-import { type ContextMenuAction } from "@/admin/types/data-table";
 import {
   ContextMenu,
   ContextMenuContent,
@@ -37,7 +38,7 @@ interface DataTableContextMenuProps<TData extends { id: string }> {
   basePath: string;
   singular?: string;
   getRowLabel: (row: TData) => string;
-  extraActions?: ContextMenuAction<TData>[];
+  extraActions?: Array<ContextMenuAction<TData>>;
   deleteWarning?: string;
   isSelected?: boolean;
   onSelectToggle?: () => void;
@@ -85,7 +86,9 @@ export function DataTableContextMenu<TData extends { id: string }>({
   }
 
   function handleDuplicate() {
-    if (!onDuplicate) return;
+    if (!onDuplicate) {
+      return;
+    }
     toast.promise(onDuplicate(row.id), {
       loading: `Duplicating ${label}...`,
       success: (data) => {

@@ -1,6 +1,6 @@
 import { z } from "zod";
 
-import { Prisma } from "@/prisma/client";
+import type { Prisma } from "@/prisma/client";
 
 const nonEmptyString = z.string().trim().min(1);
 
@@ -16,7 +16,9 @@ export const ExternalLinksSchema = z.array(ExternalLinkSchema).default([]);
 export type ExternalLinks = z.infer<typeof ExternalLinksSchema>;
 
 export function parseExternalLinks(json: Prisma.JsonValue): ExternalLinks {
-  if (json == null) return [];
+  if (json === null || json === undefined) {
+    return [];
+  }
   const result = ExternalLinksSchema.safeParse(json);
   return result.success ? result.data : [];
 }

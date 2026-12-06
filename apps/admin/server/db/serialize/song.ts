@@ -1,10 +1,10 @@
+import type { Prisma } from "@/prisma/client";
 import type { Song, SongListItem, SongSeedInput } from "@/types/song";
 
-import { Prisma } from "@/prisma/client";
 import { parseCredits } from "@/schemas/credits";
 import { parseExternalLinks } from "@/schemas/externalLinks";
 
-import { songListPrismaSelect, songPrismaSelect } from "../select/song";
+import type { songListPrismaSelect, songPrismaSelect } from "../select/song";
 
 export function serializeSongListItem(
   song: Prisma.SongGetPayload<{ select: typeof songListPrismaSelect }>,
@@ -44,7 +44,7 @@ export function serializeSong(
   };
 }
 
-export function serializeSongSeed(songs: Song[]): SongSeedInput[] {
+export function serializeSongSeed(songs: Array<Song>): Array<SongSeedInput> {
   return songs.map((song) => ({
     id: song.id,
     titleEnglish: song.title.english,

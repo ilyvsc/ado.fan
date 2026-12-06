@@ -10,11 +10,15 @@ import { FormControl, FormItem } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
 import { cn } from "@/lib/utils";
 
+import type { FieldProps } from "./FieldShared";
+
 import { BASE_INPUT, READONLY } from "./field-utils";
-import { FieldDescription, FieldLabel, FieldMessage, FieldProps } from "./FieldShared";
+import { FieldDescription, FieldLabel, FieldMessage } from "./FieldShared";
 
 export function blockWhitespace(e: React.KeyboardEvent<HTMLInputElement>) {
-  if (e.key === " ") e.preventDefault();
+  if (e.key === " ") {
+    e.preventDefault();
+  }
 }
 
 export function UrlField({

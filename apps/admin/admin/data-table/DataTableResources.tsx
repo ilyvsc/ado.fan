@@ -21,7 +21,7 @@ interface ResourceTableProps<TData extends { id: string }> {
   singular?: string;
   description?: string;
   basePath?: string;
-  extraActions?: ContextMenuAction<TData>[];
+  extraActions?: Array<ContextMenuAction<TData>>;
 }
 
 export function ResourceTable<TData extends { id: string }>({
@@ -99,7 +99,7 @@ export function ResourceTable<TData extends { id: string }>({
   );
 
   const handleBulkDelete = useCallback(
-    (rows: TData[]) => {
+    (rows: Array<TData>) => {
       const promises = rows.map(
         (row) =>
           new Promise<void>((resolve, reject) => {

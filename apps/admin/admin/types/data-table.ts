@@ -13,8 +13,8 @@ interface RowFilterContext {
 
 export interface ClientTableConfig<T extends { id: string }> {
   tableId: string;
-  columns: ColumnDef<T>[];
-  buildFilters?: (rows: T[]) => FilterDef[];
+  columns: Array<ColumnDef<T>>;
+  buildFilters?: (rows: Array<T>) => Array<FilterDef>;
   filter?: (row: T, ctx: RowFilterContext) => boolean;
   defaultVisibility?: VisibilityState;
   emptyMessage?: string;
@@ -23,7 +23,7 @@ export interface ClientTableConfig<T extends { id: string }> {
 export interface BulkAction<TData> {
   label: string;
   icon: LucideIcon;
-  onClick: (rows: TData[], reset: () => void) => void;
+  onClick: (rows: Array<TData>, reset: () => void) => void;
   variant?: "destructive";
 }
 
@@ -39,7 +39,7 @@ export interface ContextMenuConfig<TData extends { id: string }> {
   resource: string;
   basePath: string;
   getRowLabel?: (row: TData) => string;
-  extraActions?: ContextMenuAction<TData>[];
+  extraActions?: Array<ContextMenuAction<TData>>;
   deleteWarning?: string;
   onDuplicate?: (id: string) => Promise<{ id: string }>;
 }
@@ -47,8 +47,8 @@ export interface ContextMenuConfig<TData extends { id: string }> {
 export interface TableConfig<TData> {
   resource: string;
   tableId?: string;
-  columns: ColumnDef<TData>[];
-  filters?: FilterDef[];
+  columns: Array<ColumnDef<TData>>;
+  filters?: Array<FilterDef>;
   defaultVisibility?: VisibilityState;
   pageSize?: number;
   getRowLabel?: (row: TData) => string;

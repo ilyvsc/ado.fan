@@ -1,13 +1,8 @@
 "use client";
 
-import {
-  createContext,
-  useCallback,
-  useMemo,
-  useState,
-  use,
-  type ReactNode,
-} from "react";
+import type { ReactNode } from "react";
+
+import { createContext, useCallback, useMemo, useState, use } from "react";
 
 interface ThemeContext {
   currentTheme: string | null;
@@ -30,14 +25,18 @@ function applyTheme(themeId: string | null) {
 }
 
 function readSavedTheme(): string | null {
-  if (typeof window === "undefined") return null;
+  if (typeof window === "undefined") {
+    return null;
+  }
   return localStorage.getItem(SONG_THEME_KEY);
 }
 
 export function SongThemeProvider({ children }: { children: ReactNode }) {
   const [currentTheme, setCurrentTheme] = useState<string | null>(() => {
     const saved = readSavedTheme();
-    if (saved) applyTheme(saved);
+    if (saved) {
+      applyTheme(saved);
+    }
     return saved;
   });
 
@@ -68,6 +67,8 @@ export function SongThemeProvider({ children }: { children: ReactNode }) {
 
 export function useSongTheme() {
   const context = use(SongThemeContext);
-  if (!context) throw new Error();
+  if (!context) {
+    throw new Error();
+  }
   return context;
 }

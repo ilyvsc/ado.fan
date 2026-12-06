@@ -1,8 +1,10 @@
 "use server";
 
+import type { SongFormValues } from "@/admin/schemas/songs";
+import type { Prisma } from "@/prisma/client";
+
 import { requireResource } from "@/admin/auth/guard";
 import { invalidateContentTag } from "@/admin/lib/cache";
-import { type SongFormValues } from "@/admin/schemas/songs";
 import { recordChange } from "@/db/queries/admin/changes";
 import {
   dbCreateSong,
@@ -16,16 +18,17 @@ import {
   dbUpsertLyrics,
 } from "@/db/queries/admin/songs";
 import { getAlbumsBySongId } from "@/db/queries/album";
-import { Prisma } from "@/prisma/client";
 import { assertCredits, parseCredits } from "@/schemas/credits";
 
 import type { ListFilter } from "../types/filters";
 
 import { isNumericFilterValue } from "../forms/validation";
 
-function buildFilterWhere(filters?: ListFilter[]): Prisma.SongWhereInput {
-  if (!filters?.length) return {};
-  const conditions: Prisma.SongWhereInput[] = [];
+function buildFilterWhere(filters?: Array<ListFilter>): Prisma.SongWhereInput {
+  if (!filters?.length) {
+    return {};
+  }
+  const conditions: Array<Prisma.SongWhereInput> = [];
 
   for (const f of filters) {
     switch (f.field) {
@@ -44,20 +47,28 @@ function buildFilterWhere(filters?: ListFilter[]): Prisma.SongWhereInput {
         }
         break;
       case "hasLyrics":
-        if (f.value === true) conditions.push({ lyrics: { some: {} } });
-        if (f.value === false) conditions.push({ lyrics: { none: {} } });
+        if (f.value === true) {
+          conditions.push({ lyrics: { some: {} } });
+        }
+        if (f.value === false) {
+          conditions.push({ lyrics: { none: {} } });
+        }
         break;
       case "hasAlbums":
-        if (f.value === true) conditions.push({ albumTracks: { some: {} } });
-        if (f.value === false) conditions.push({ albumTracks: { none: {} } });
+        if (f.value === true) {
+          conditions.push({ albumTracks: { some: {} } });
+        }
+        if (f.value === false) {
+          conditions.push({ albumTracks: { none: {} } });
+        }
         break;
       case "hasThemeColor":
         if (f.value === true) {
-          conditions.push({ themeColor: { not: null } });
-          conditions.push({ themeColor: { not: "" } });
+          conditions.push({ themeColor: { not: null } }, { themeColor: { not: "" } });
         }
-        if (f.value === false)
+        if (f.value === false) {
           conditions.push({ OR: [{ themeColor: null }, { themeColor: "" }] });
+        }
         break;
     }
   }
@@ -75,8 +86,8 @@ export async function adminListSongs({
   page: number;
   pageSize: number;
   search?: string;
-  filters?: ListFilter[];
-  sorters?: { field: string; order: "asc" | "desc" }[];
+  filters?: Array<ListFilter>;
+  sorters?: Array<{ field: string; order: "asc" | "desc" }>;
 }) {
   await requireResource("songs", "read");
   const searchWhere: Prisma.SongWhereInput = search
@@ -111,7 +122,9 @@ export async function adminListSongs({
 export async function adminGetSong(id: string) {
   await requireResource("songs", "read");
   const song = await dbGetSong(id);
-  if (!song) throw new Error(`Song not found: ${id}`);
+  if (!song) {
+    throw new Error(`Song not found: ${id}`);
+  }
   return {
     ...song,
     releaseDate: song.releaseDate.toISOString().slice(0, 10),
@@ -189,7 +202,7 @@ export async function adminGetSongLyrics(songId: string) {
 export async function adminUpsertLyrics(
   songId: string,
   language: string,
-  lines: string[],
+  lines: Array<string>,
   translator: string | null,
 ) {
   const user = await requireResource("songs", "write");

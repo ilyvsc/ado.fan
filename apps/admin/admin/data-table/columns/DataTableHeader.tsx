@@ -1,8 +1,10 @@
 "use client";
 
-import { flexRender, type Header } from "@tanstack/react-table";
+import type { Header } from "@tanstack/react-table";
+import type { ReactNode } from "react";
+
+import { flexRender } from "@tanstack/react-table";
 import { ArrowUpDown, ChevronDown, ChevronUp } from "lucide-react";
-import { type ReactNode } from "react";
 
 import { TableHead } from "@/components/ui/table";
 import { cn } from "@/lib/utils";
@@ -38,7 +40,9 @@ export function SortableHeader({
 }
 
 function HeaderContent<TData>({ header }: { header: Header<TData, unknown> }) {
-  if (header.isPlaceholder) return null;
+  if (header.isPlaceholder) {
+    return null;
+  }
 
   const { header: headerDef } = header.column.columnDef;
 

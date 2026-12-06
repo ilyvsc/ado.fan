@@ -5,6 +5,7 @@ import { useForm } from "@refinedev/react-hook-form";
 import { useRouter } from "next/navigation";
 import { useMemo } from "react";
 
+import type { SongFormValues } from "@/admin/schemas/songs";
 import type { FormConfig } from "@/admin/types/forms";
 
 import {
@@ -17,7 +18,7 @@ import { FormSkeleton } from "@/admin/components/ui/TableSkeleton";
 import { GenericForm } from "@/admin/forms/form";
 import { FormActions } from "@/admin/forms/FormActions";
 import { toFieldValuesResolver } from "@/admin/forms/validation";
-import { songFormSchema, type SongFormValues } from "@/admin/schemas/songs";
+import { songFormSchema } from "@/admin/schemas/songs";
 import { Form } from "@/components/ui/form";
 
 import { SongAlbums } from "./albums";

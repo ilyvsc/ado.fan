@@ -1,21 +1,19 @@
+import type { LucideIcon } from "lucide-react";
+
 import {
   Disc3,
   Eye,
   EyeOff,
   Link2,
-  type LucideIcon,
   Music,
   Pencil,
   ShieldCheck,
   Users,
 } from "lucide-react";
 
-import {
-  type Level,
-  OVERRIDABLE,
-  PermissionLevel,
-  type Resource,
-} from "@/admin/lib/permissions";
+import type { Level, Resource } from "@/admin/lib/permissions";
+
+import { OVERRIDABLE, PermissionLevel } from "@/admin/lib/permissions";
 
 export const SECTION_META: Record<Resource, { label: string; icon: LucideIcon }> = {
   songs: { label: "Songs", icon: Music },
@@ -44,7 +42,7 @@ export const LEVEL_META: Record<
 
 export interface AccessSummary {
   base: string;
-  exceptions: { label: string; level: Level }[];
+  exceptions: Array<{ label: string; level: Level }>;
 }
 
 export function accessSummary(levels: Record<Resource, Level>): AccessSummary {

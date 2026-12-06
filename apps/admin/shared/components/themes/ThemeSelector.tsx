@@ -3,7 +3,9 @@
 import Image from "next/image";
 import { useEffect, useRef } from "react";
 
-import { SONG_THEMES, type SongTheme } from "@/constants/themes";
+import type { SongTheme } from "@/constants/themes";
+
+import { SONG_THEMES } from "@/constants/themes";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { cn } from "@/lib/utils";
 import { useSongTheme } from "@/providers/SongThemeProvider";
@@ -90,7 +92,9 @@ function ThemeSelectorContent({ onClose }: { onClose: () => void }) {
   const hoverTimer = useRef<number | null>(null);
   useEffect(
     () => () => {
-      if (hoverTimer.current) clearTimeout(hoverTimer.current);
+      if (hoverTimer.current) {
+        clearTimeout(hoverTimer.current);
+      }
     },
     [],
   );
@@ -103,7 +107,9 @@ function ThemeSelectorContent({ onClose }: { onClose: () => void }) {
   }
 
   function handleHoverStart(theme: SongTheme) {
-    if (isMobile || theme.id === currentTheme) return;
+    if (isMobile || theme.id === currentTheme) {
+      return;
+    }
     clearHoverTimer();
     hoverTimer.current = window.setTimeout(() => {
       previewTheme(theme.id);
@@ -111,7 +117,9 @@ function ThemeSelectorContent({ onClose }: { onClose: () => void }) {
   }
 
   function handleHoverEnd() {
-    if (isMobile) return;
+    if (isMobile) {
+      return;
+    }
     clearHoverTimer();
     hoverTimer.current = window.setTimeout(() => {
       previewTheme(currentTheme);
@@ -120,7 +128,9 @@ function ThemeSelectorContent({ onClose }: { onClose: () => void }) {
 
   const activeTheme = SONG_THEMES.find((t) => t.id === currentTheme) ?? SONG_THEMES[0];
 
-  if (!activeTheme) return null;
+  if (!activeTheme) {
+    return null;
+  }
 
   const visibleThemes = isMobile
     ? SONG_THEMES

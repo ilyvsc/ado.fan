@@ -15,18 +15,18 @@ const description =
 
 export const metadata: Metadata = {
   title: "ado.fan - Ado Fan Tribute Site",
-  description: description,
+  description,
   alternates: buildAlternates("/"),
   openGraph: {
     title: "ado.fan - Ado Fan Tribute Site",
-    description: description,
+    description,
     url: "https://ado.fan",
     type: "website",
   },
   twitter: {
     card: "summary_large_image",
     title: "ado.fan - Ado Fan Tribute Site",
-    description: description,
+    description,
   },
 };
 

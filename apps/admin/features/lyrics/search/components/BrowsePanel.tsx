@@ -10,10 +10,10 @@ import { LyricsSongDisplay } from "./LyricsSongDisplay";
 import { RecommendedSongs } from "./RecommendedSongs";
 
 interface BrowsePanelProps {
-  recentSongs: SongListItem[];
-  recommended: { latest: SongListItem[]; random: SongListItem[] };
+  recentSongs: Array<SongListItem>;
+  recommended: { latest: Array<SongListItem>; random: Array<SongListItem> };
   display: {
-    visible: SongListItem[];
+    visible: Array<SongListItem>;
     hasMore: boolean;
     setupObserver: (element: HTMLElement | null) => void;
   };
@@ -46,7 +46,9 @@ export function BrowsePanel({
 
   useEffect(() => {
     const element = loadingRef.current;
-    if (!element || !display.hasMore || !enabled) return;
+    if (!element || !display.hasMore || !enabled) {
+      return;
+    }
     display.setupObserver(element);
   }, [display, display.hasMore, enabled]);
 

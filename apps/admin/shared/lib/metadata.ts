@@ -4,7 +4,7 @@ import { defaultLocale, locales } from "../i18n/types";
 
 export const SEO_BASE_URL = "https://ado.fan";
 
-export const SITE_KEYWORDS: string[] = [
+export const SITE_KEYWORDS: Array<string> = [
   "Ado",
   "Ado singer",
   "Ado fan site",

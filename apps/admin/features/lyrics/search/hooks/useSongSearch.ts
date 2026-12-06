@@ -8,15 +8,17 @@ const MIN_QUERY_LENGTH = 2;
 async function fetchSongSearch(
   query: string,
   signal: AbortSignal,
-): Promise<SongListItem[]> {
+): Promise<Array<SongListItem>> {
   const res = await fetch(`/api/songs/search?q=${encodeURIComponent(query)}`, {
     signal,
   });
 
-  if (!res.ok) throw new Error(String(res.status));
+  if (!res.ok) {
+    throw new Error(String(res.status));
+  }
 
   const data: unknown = await res.json();
-  return Array.isArray(data) ? (data as SongListItem[]) : [];
+  return Array.isArray(data) ? (data as Array<SongListItem>) : [];
 }
 
 export function useSongSearch(query: string) {
@@ -24,13 +26,15 @@ export function useSongSearch(query: string) {
   const tooShort = trimmedQuery.length < MIN_QUERY_LENGTH;
 
   const [state, setState] = useState<{
-    results: SongListItem[];
+    results: Array<SongListItem>;
     loading: boolean;
     error: string | null;
   }>({ results: [], loading: false, error: null });
 
   useEffect(() => {
-    if (tooShort) return;
+    if (tooShort) {
+      return;
+    }
 
     const controller = new AbortController();
     const timer = setTimeout(() => {
@@ -40,12 +44,14 @@ export function useSongSearch(query: string) {
         .then((results) => {
           setState({ results, loading: false, error: null });
         })
-        .catch((err: unknown) => {
-          if (err instanceof Error && err.name === "AbortError") return;
+        .catch((error: unknown) => {
+          if (error instanceof Error && error.name === "AbortError") {
+            return;
+          }
           setState({
             results: [],
             loading: false,
-            error: err instanceof Error ? err.message : "Unknown error",
+            error: error instanceof Error ? error.message : "Unknown error",
           });
         });
     }, SEARCH_DEBOUNCE_MS);

@@ -3,17 +3,19 @@
 import { Columns2 } from "lucide-react";
 import { useCallback, useEffect, useMemo, useState } from "react";
 
+import type { LyricsEntry } from "@/types/lyrics";
+
 import { adminGetSongLyrics } from "@/admin/actions/songs";
 import { Button } from "@/components/ui/button";
 import { TypographyMuted } from "@/components/ui/typography";
 import { cn } from "@/lib/utils";
-import { getLanguageLabel, type LyricsEntry } from "@/types/lyrics";
+import { getLanguageLabel } from "@/types/lyrics";
 
 import { LyricsEntryEditor } from "./lyrics/LyricsEntryEditor";
 import { LanguageDialog } from "./lyrics/LyricsLanguageDialog";
 
 export function SongLyricsEditor({ songId }: { songId: string }) {
-  const [entries, setEntries] = useState<LyricsEntry[] | null>(null);
+  const [entries, setEntries] = useState<Array<LyricsEntry> | null>(null);
   const [activeLanguage, setActiveLanguage] = useState<string | null>(null);
   const [compareMode, setCompareMode] = useState(false);
   const [referenceLang, setReferenceLang] = useState<string | null>(null);
@@ -21,7 +23,9 @@ export function SongLyricsEditor({ songId }: { songId: string }) {
   useEffect(() => {
     void adminGetSongLyrics(songId).then((data) => {
       setEntries(data);
-      if (data.length > 0 && data[0]) setActiveLanguage(data[0].language);
+      if (data.length > 0 && data[0]) {
+        setActiveLanguage(data[0].language);
+      }
     });
   }, [songId]);
 

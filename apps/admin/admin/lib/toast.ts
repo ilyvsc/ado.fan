@@ -35,6 +35,8 @@ export function undoToast({
   });
 
   setTimeout(() => {
-    if (!cancelled) onCommit();
+    if (!cancelled) {
+      onCommit();
+    }
   }, UNDO_DELAY);
 }

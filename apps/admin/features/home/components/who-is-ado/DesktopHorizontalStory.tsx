@@ -18,12 +18,12 @@ const zanmuLetter = getAssetUrl("albums/zanmu");
 interface StoryPanelData {
   title: string;
   pull: string;
-  paragraphs: readonly string[];
+  paragraphs: ReadonlyArray<string>;
   primary: string;
   secondary?: string;
 }
 
-const panels: readonly StoryPanelData[] = [
+const panels: ReadonlyArray<StoryPanelData> = [
   {
     title: "Voice of the Underground",
     pull: "An ecosystem of hundreds of singers  and only one cut through.",
@@ -211,7 +211,9 @@ export function DesktopHorizontalStory() {
 
   useGSAP(
     () => {
-      if (!containerRef.current || !trackRef.current) return;
+      if (!containerRef.current || !trackRef.current) {
+        return;
+      }
 
       const q = gsap.utils.selector(containerRef);
       const panelEls = q(".story-panel");
@@ -220,7 +222,9 @@ export function DesktopHorizontalStory() {
 
       const getScrollWidth = () => track.scrollWidth - container.clientWidth;
 
-      if (getScrollWidth() <= 0) return;
+      if (getScrollWidth() <= 0) {
+        return;
+      }
 
       const scrollTween = gsap.to(track, {
         x: () => -getScrollWidth(),
@@ -236,7 +240,7 @@ export function DesktopHorizontalStory() {
         },
       });
 
-      const cleanups: (() => void)[] = [];
+      const cleanups: Array<() => void> = [];
 
       panelEls.forEach((panel) => {
         const numeral = panel.querySelector(".story-numeral");

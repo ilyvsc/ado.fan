@@ -4,7 +4,7 @@ import { useIsMobile } from "@/hooks/use-mobile";
 
 const PAGE_SIZE = 24;
 
-export function useDisplayPagination<T>(items: T[], pageSize = PAGE_SIZE) {
+export function useDisplayPagination<T>(items: Array<T>, pageSize = PAGE_SIZE) {
   const isMobile = useIsMobile();
   const [visibleCount, setVisibleCount] = useState(pageSize);
   const observerRef = useRef<IntersectionObserver | null>(null);
@@ -20,7 +20,9 @@ export function useDisplayPagination<T>(items: T[], pageSize = PAGE_SIZE) {
   const hasMore = visibleCount < items.length;
 
   useEffect(() => {
-    if (!hasMore) observerRef.current?.disconnect();
+    if (!hasMore) {
+      observerRef.current?.disconnect();
+    }
   }, [hasMore]);
 
   useEffect(() => {
@@ -30,7 +32,9 @@ export function useDisplayPagination<T>(items: T[], pageSize = PAGE_SIZE) {
   const setupObserver = useCallback(
     (element: HTMLElement | null) => {
       observerRef.current?.disconnect();
-      if (!element || !hasMore) return;
+      if (!element || !hasMore) {
+        return;
+      }
 
       observerRef.current = new IntersectionObserver(
         (entries) => {

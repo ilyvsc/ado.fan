@@ -1,9 +1,4 @@
-import {
-  type FieldValues,
-  type Path,
-  type Resolver,
-  type ResolverOptions,
-} from "react-hook-form";
+import type { FieldValues, Path, Resolver, ResolverOptions } from "react-hook-form";
 
 export type ParseableSchema = Record<string, { isOptional?: () => boolean } | undefined>;
 
@@ -11,7 +6,9 @@ export function isFieldRequired<T extends FieldValues>(
   schema: ParseableSchema | undefined,
   name: Path<T>,
 ) {
-  if (!schema) return false;
+  if (!schema) {
+    return false;
+  }
   return !schema[name as string]?.isOptional?.();
 }
 

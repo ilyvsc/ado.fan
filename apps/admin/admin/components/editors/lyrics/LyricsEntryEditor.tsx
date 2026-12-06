@@ -3,6 +3,8 @@
 import { Eye, EyeOff, PenLine, Save, Trash2 } from "lucide-react";
 import { useState } from "react";
 
+import type { LyricsEntry } from "@/types/lyrics";
+
 import { adminDeleteLyrics, adminUpsertLyrics } from "@/admin/actions/songs";
 import { DeleteConfirmDialog } from "@/admin/components/ui/DeleteConfirmDialog";
 import { BASE_INPUT } from "@/admin/forms/modules/fields/field-utils";
@@ -10,7 +12,7 @@ import { MarkdownPreview } from "@/admin/forms/modules/fields/MarkdownField";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { cn } from "@/lib/utils";
-import { getLanguageLabel, type LyricsEntry } from "@/types/lyrics";
+import { getLanguageLabel } from "@/types/lyrics";
 
 import { LyricsReferencePanel } from "./LyricsReferencePanel";
 import { LyricsTextarea } from "./LyricsTextarea";
@@ -59,7 +61,9 @@ export function LyricsEntryEditor({
 
   const handleDelete = async () => {
     const persisted = entry.lines.length > 0 || entry.translator !== null;
-    if (persisted) await adminDeleteLyrics(songId, entry.language);
+    if (persisted) {
+      await adminDeleteLyrics(songId, entry.language);
+    }
     onDeleted(entry.language);
   };
 
@@ -178,8 +182,11 @@ export function LyricsEntryEditor({
             variant="ghost"
             size="sm"
             onClick={() => {
-              if (text.trim() || translator.trim()) setDeleteOpen(true);
-              else void handleDelete();
+              if (text.trim() || translator.trim()) {
+                setDeleteOpen(true);
+              } else {
+                void handleDelete();
+              }
             }}
             className="hover:bg-destructive/10 hover:text-destructive h-8 w-8 rounded-md p-0 text-muted-foreground/40"
           >

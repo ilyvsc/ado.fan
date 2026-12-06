@@ -13,8 +13,10 @@ const releaseDateFormat = new Intl.DateTimeFormat("en", {
   day: "numeric",
 });
 
-function getCreditNames(credits: Song["credits"], roles: string[]) {
-  if (!credits?.credits.length) return null;
+function getCreditNames(credits: Song["credits"], roles: Array<string>) {
+  if (!credits?.credits.length) {
+    return null;
+  }
 
   const normalizedRoles = roles.map((r) => r.toLowerCase());
   const names = credits.credits.flatMap((credit) =>
@@ -25,7 +27,7 @@ function getCreditNames(credits: Song["credits"], roles: string[]) {
   return names.length ? [...new Set(names)].join(", ") : null;
 }
 
-export function SongLyricsHeader({ song, albums }: { song: Song; albums: Album[] }) {
+export function SongLyricsHeader({ song, albums }: { song: Song; albums: Array<Album> }) {
   const mainAlbum = albums[0];
   const trackNumber = mainAlbum?.tracks.find((t) => t.song.id === song.id)?.trackNumber;
 

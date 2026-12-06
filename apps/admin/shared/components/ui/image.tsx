@@ -1,10 +1,12 @@
-import NextImage, { type ImageProps } from "next/image";
+import type { ImageProps } from "next/image";
+
+import NextImage from "next/image";
 import { useState } from "react";
 
 import { cn } from "@/lib/utils";
 
 const IMAGE_FORMAT = "webp";
-const ACCEPTED_FORMATS = ["jpg", "jpeg", "png", "webp", "avif", "mp4"];
+const ACCEPTED_FORMATS = new Set(["jpg", "jpeg", "png", "webp", "avif", "mp4"]);
 type ImageVariant = "minQuality" | "maxQuality";
 
 /**
@@ -23,7 +25,7 @@ type ImageVariant = "minQuality" | "maxQuality";
 function hasPreservedImageFormat(path: string) {
   const filename = path.split("/").at(-1);
   const extension = filename?.split(".").at(-1)?.toLowerCase();
-  return extension ? ACCEPTED_FORMATS.includes(extension) : false;
+  return extension ? ACCEPTED_FORMATS.has(extension) : false;
 }
 
 /**
@@ -67,7 +69,7 @@ export const getAssetUrl = (path: string): string => {
 export function getImageUrls(path: string): Record<ImageVariant, string> {
   const minQuality = getAssetUrl(`${path}.min`); // webp minified (70% compression)
   const maxQuality = getAssetUrl(path); // original format -> webp (no compression)
-  return { minQuality: minQuality, maxQuality: maxQuality };
+  return { minQuality, maxQuality };
 }
 
 type Props = ImageProps & {
@@ -103,7 +105,9 @@ type Props = ImageProps & {
 export function Image({ className, lowQualitySrc, ...props }: Props) {
   const [isImageLoading, setImageLoading] = useState(false);
 
-  if (!lowQualitySrc) return <NextImage {...props} className={className} />;
+  if (!lowQualitySrc) {
+    return <NextImage {...props} className={className} />;
+  }
 
   return (
     <>

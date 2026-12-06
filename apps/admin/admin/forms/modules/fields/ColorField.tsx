@@ -1,6 +1,8 @@
 "use client";
 
-import { useMemo, useState, type ComponentProps, type ReactNode, type Ref } from "react";
+import type { ComponentProps, ReactNode, Ref } from "react";
+
+import { useMemo, useState } from "react";
 import { HexColorPicker } from "react-colorful";
 
 import { FormControl, FormItem } from "@/components/ui/form";
@@ -121,8 +123,11 @@ function ColorPickerContent({
           )}
           onChange={(e) => {
             const raw = e.currentTarget.value;
-            if (onInputChange) onInputChange(raw);
-            else onChange(raw.toUpperCase());
+            if (onInputChange) {
+              onInputChange(raw);
+            } else {
+              onChange(raw.toUpperCase());
+            }
           }}
         />
       </div>
@@ -133,13 +138,10 @@ ColorPickerContent.displayName = "ColorPickerContent";
 
 export { ColorPicker, ColorPickerTrigger, ColorPickerContent };
 
+import type { FieldProps } from "./FieldShared";
+
 import { BASE_INPUT } from "./field-utils";
-import {
-  FieldDescription,
-  FieldLabel,
-  FieldMessage,
-  type FieldProps,
-} from "./FieldShared";
+import { FieldDescription, FieldLabel, FieldMessage } from "./FieldShared";
 
 export function ColorField({
   field,

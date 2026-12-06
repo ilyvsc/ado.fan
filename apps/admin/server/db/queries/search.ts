@@ -18,9 +18,11 @@ import { prisma } from "@/prisma/client";
  *
  * @note This search only matches against song titles, not lyrics content
  */
-export async function searchSongsByTitle(query: string): Promise<SearchResult[]> {
+export async function searchSongsByTitle(query: string): Promise<Array<SearchResult>> {
   const q = query.trim();
-  if (!q) return [];
+  if (!q) {
+    return [];
+  }
 
   const songs = await prisma.song.findMany({
     where: {

@@ -1,9 +1,8 @@
 import type { LanguageCode } from "@/i18n/types";
+import type { Prisma } from "@/prisma/client";
 import type { Lyrics } from "@/types/lyrics";
 
-import { Prisma } from "@/prisma/client";
-
-import { lyricsPrismaSelect } from "../select/lyrics";
+import type { lyricsPrismaSelect } from "../select/lyrics";
 
 export function serializeLyrics(
   lyrics: Prisma.LyricsGetPayload<{

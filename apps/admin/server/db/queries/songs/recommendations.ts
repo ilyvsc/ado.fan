@@ -13,7 +13,7 @@ import { prisma } from "@/prisma/client";
  * @param count - Number of latest songs to fetch (default: 3)
  * @returns Promise resolving to an array of the most recent songs
  */
-export async function getLatestSongs(count = 3): Promise<SongListItem[]> {
+export async function getLatestSongs(count = 3): Promise<Array<SongListItem>> {
   return unstable_cache(
     async () => {
       const songs = await prisma.song.findMany({
@@ -37,13 +37,13 @@ export async function getLatestSongs(count = 3): Promise<SongListItem[]> {
  * @param count - Number of random songs to fetch (default: 3, max: 10)
  * @returns Promise resolving to an array of random songs
  */
-export async function getRandomSongs(count = 3): Promise<SongListItem[]> {
+export async function getRandomSongs(count = 3): Promise<Array<SongListItem>> {
   const safeCount = Math.min(Math.max(1, Math.floor(count)), 10);
 
   return unstable_cache(
     async () => {
       const songs = await prisma.$queryRaw<
-        {
+        Array<{
           id: string;
           titleEnglish: string;
           titleJapanese: string;
@@ -51,7 +51,7 @@ export async function getRandomSongs(count = 3): Promise<SongListItem[]> {
           releaseDate: Date;
           coverArt: string;
           themeColor: string | null;
-        }[]
+        }>
       >`
         SELECT
           id,
@@ -91,8 +91,8 @@ export async function getRandomSongs(count = 3): Promise<SongListItem[]> {
  * @returns Promise resolving to object with latest and random song arrays
  */
 export const getRecommendedSongs = cache(async function getRecommendedSongs(): Promise<{
-  latest: SongListItem[];
-  random: SongListItem[];
+  latest: Array<SongListItem>;
+  random: Array<SongListItem>;
 }> {
   const [latest, random] = await Promise.all([getLatestSongs(1), getRandomSongs(5)]);
 

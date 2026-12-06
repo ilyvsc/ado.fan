@@ -35,7 +35,9 @@ export const getSongById = cache(async function getSongById(
         select: songPrismaSelect,
       });
 
-      if (!song) return null;
+      if (!song) {
+        return null;
+      }
 
       return serializeSong(song);
     },
@@ -54,7 +56,7 @@ export const getSongById = cache(async function getSongById(
  */
 export const getSongLyricsById = cache(async function getSongLyricsById(
   songId: string,
-): Promise<Lyrics[]> {
+): Promise<Array<Lyrics>> {
   return unstable_cache(
     async () => {
       const lyrics = await prisma.lyrics.findMany({
@@ -75,7 +77,7 @@ export const getSongLyricsById = cache(async function getSongLyricsById(
  * @returns Promise resolving to a tiny array of SongListItem
  */
 export const getAllSongsForListing = cache(
-  async function getAllSongsForListing(): Promise<SongListItem[]> {
+  async function getAllSongsForListing(): Promise<Array<SongListItem>> {
     return unstable_cache(
       async () => {
         const songs = await prisma.song.findMany({

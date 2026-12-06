@@ -9,7 +9,7 @@ export interface SongTheme {
   coverArt: string;
 }
 
-export const SONG_THEMES: readonly SongTheme[] = [
+export const SONG_THEMES: ReadonlyArray<SongTheme> = [
   {
     id: "default",
     songTitle: { english: "Ado" },

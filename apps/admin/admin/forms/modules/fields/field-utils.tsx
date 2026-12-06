@@ -47,7 +47,9 @@ const DEFAULT_PLACEHOLDERS: Partial<Record<FieldType, string>> = {
 };
 
 export function getPlaceholder(field: FieldConfig): string {
-  if (field.placeholder) return field.placeholder;
+  if (field.placeholder) {
+    return field.placeholder;
+  }
   const type = field.type ?? "text";
   return DEFAULT_PLACEHOLDERS[type] ?? `Enter ${field.label.toLowerCase()}`;
 }

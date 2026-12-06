@@ -11,7 +11,7 @@ import type { SongListItem } from "@/types/song";
 
 interface HorizontalSongScrollerProps {
   title: string;
-  songs: SongListItem[];
+  songs: Array<SongListItem>;
 }
 
 export function HorizontalSongScroller({ title, songs }: HorizontalSongScrollerProps) {
@@ -19,10 +19,16 @@ export function HorizontalSongScroller({ title, songs }: HorizontalSongScrollerP
 
   useGSAP(
     () => {
-      if (!containerRef.current || songs.length === 0) return;
+      if (!containerRef.current || songs.length === 0) {
+        return;
+      }
       const items = containerRef.current.querySelectorAll("[data-animate]");
-      if (!items.length) return;
-      if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+      if (!items.length) {
+        return;
+      }
+      if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+        return;
+      }
       gsap.fromTo(
         items,
         { opacity: 0, x: -16 },
@@ -39,7 +45,9 @@ export function HorizontalSongScroller({ title, songs }: HorizontalSongScrollerP
     { scope: containerRef, dependencies: [] },
   );
 
-  if (songs.length === 0) return null;
+  if (songs.length === 0) {
+    return null;
+  }
 
   return (
     <div ref={containerRef} className="mb-8">
