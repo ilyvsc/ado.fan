@@ -9,7 +9,7 @@ import { Role } from "@/admin/lib/permissions";
 import { AccountsTable } from "@/admin/tables/accounts";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 
-async function AccountsSection({ userId }: { userId?: string }) {
+async function AccountsSection({ userId }: { userId?: string | undefined }) {
   const accounts = await listAllAccounts(userId);
   return <AccountsTable accounts={accounts} />;
 }

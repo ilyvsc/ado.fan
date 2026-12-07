@@ -10,9 +10,9 @@ import { cn } from "@/lib/utils";
 interface SongHeaderActionsProps {
   songId: string;
   songTitle: { english: string; japanese?: string };
-  description?: string;
-  youtubeId?: string | null;
-  nicoId?: string | null;
+  description?: string | undefined;
+  youtubeId?: string | null | undefined;
+  nicoId?: string | null | undefined;
 }
 
 const ACTION_BASE =

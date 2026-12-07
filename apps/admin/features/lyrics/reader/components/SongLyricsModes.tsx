@@ -211,7 +211,7 @@ function TabsView({
   activeLang,
   fontSize,
 }: {
-  activeLang?: LyricsLanguage;
+  activeLang?: LyricsLanguage | undefined;
   fontSize: number;
 }) {
   if (!activeLang?.lines.length) {
@@ -248,8 +248,8 @@ function CompareView({
   rightLang,
   fontSize,
 }: {
-  leftLang?: LyricsLanguage;
-  rightLang?: LyricsLanguage;
+  leftLang?: LyricsLanguage | undefined;
+  rightLang?: LyricsLanguage | undefined;
   fontSize: number;
 }) {
   return (
@@ -284,8 +284,8 @@ function LinedView({
   rightLang,
   fontSize,
 }: {
-  leftLang?: LyricsLanguage;
-  rightLang?: LyricsLanguage;
+  leftLang?: LyricsLanguage | undefined;
+  rightLang?: LyricsLanguage | undefined;
   fontSize: number;
 }) {
   const pairs = useMemo(() => {

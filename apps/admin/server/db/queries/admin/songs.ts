@@ -70,23 +70,22 @@ export async function dbDuplicateSong(id: string): Promise<{ id: string }> {
   }
 
   const newId = `${source.id}-copy`;
-  const song = await prisma.song.create({
-    data: {
-      id: newId,
-      titleEnglish: `${source.titleEnglish} (Copy)`,
-      titleJapanese: source.titleJapanese,
-      length: source.length,
-      description: source.description,
-      releaseDate: source.releaseDate,
-      nicoId: null,
-      youtubeId: null,
-      coverArt: source.coverArt,
-      themeColor: source.themeColor ?? null,
-      credits:
-        source.credits !== null ? (source.credits as Prisma.InputJsonValue) : undefined,
-    },
-    select: { id: true },
-  });
+  const data: Prisma.SongCreateInput = {
+    id: newId,
+    titleEnglish: `${source.titleEnglish} (Copy)`,
+    titleJapanese: source.titleJapanese,
+    length: source.length,
+    description: source.description,
+    releaseDate: source.releaseDate,
+    nicoId: null,
+    youtubeId: null,
+    coverArt: source.coverArt,
+    themeColor: source.themeColor ?? null,
+  };
+  if (source.credits !== null) {
+    data.credits = source.credits;
+  }
+  const song = await prisma.song.create({ data, select: { id: true } });
   return { id: song.id };
 }
 

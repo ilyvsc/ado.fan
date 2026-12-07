@@ -13,8 +13,8 @@ import { DataTableContextMenu } from "./DataTableContextMenu";
 
 interface DataTableRowProps<TData extends { id: string }> {
   row: Row<TData>;
-  contextMenu?: ContextMenuConfig<TData>;
-  onRowClick?: (row: TData) => void;
+  contextMenu?: ContextMenuConfig<TData> | undefined;
+  onRowClick?: ((row: TData) => void) | undefined;
 }
 
 export function DataTableRow<TData extends { id: string }>({

@@ -35,7 +35,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { cn } from "@/lib/utils";
 
 type Session = Awaited<ReturnType<typeof listMemberSessions>>[number];
-type Icon = React.ComponentType<{ className?: string }>;
+type Icon = React.ComponentType<{ className?: string | undefined }>;
 type OsName =
   | "ChromeOS"
   | "Windows"
@@ -100,7 +100,13 @@ const BROWSER_ICON: Partial<Record<BrowserName, Icon>> = {
   Opera: SiOpera,
 };
 
-function PlatformIcon({ ua, className }: { ua: string | null; className?: string }) {
+function PlatformIcon({
+  ua,
+  className,
+}: {
+  ua: string | null;
+  className?: string | undefined;
+}) {
   const { browser, os } = parseUA(ua);
   const Icon = OS_ICON[os] ?? BROWSER_ICON[browser] ?? Monitor;
   return <Icon className={className} />;

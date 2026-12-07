@@ -11,7 +11,7 @@ import { cn } from "@/lib/utils";
 
 interface CellProps {
   value: unknown;
-  className?: string;
+  className?: string | undefined;
 }
 
 export function TextCell({ value, className }: CellProps) {
@@ -58,7 +58,7 @@ export function BadgeCell({ value, className }: CellProps) {
   );
 }
 
-export function NullCell({ className }: { className?: string }) {
+export function NullCell({ className }: { className?: string | undefined }) {
   return <span className={cn("text-xs text-muted-foreground/40", className)}>-</span>;
 }
 
@@ -74,7 +74,7 @@ export function ColorCell({
   className,
 }: {
   value: string | null;
-  className?: string;
+  className?: string | undefined;
 }) {
   if (!value) {
     return <NullCell />;
@@ -157,8 +157,8 @@ export function UserCell({
 }: {
   name: string;
   image?: string | null;
-  href?: string;
-  className?: string;
+  href?: string | undefined;
+  className?: string | undefined;
   suffix?: React.ReactNode;
 }) {
   const inner = (

@@ -24,9 +24,9 @@ export type ListFilter = Pick<LogicalFilter, "field" | "operator" | "value">;
 interface ListParams {
   page: number;
   pageSize: number;
-  search?: string;
-  filters?: Array<ListFilter>;
-  sorters?: Array<CrudSort>;
+  search?: string | undefined;
+  filters?: Array<ListFilter> | undefined;
+  sorters?: Array<CrudSort> | undefined;
 }
 
 interface ResourceHandlers {

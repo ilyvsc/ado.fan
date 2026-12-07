@@ -193,9 +193,9 @@ export const changesTableConfig: ClientTableConfig<ChangeRow> = {
       ],
     },
   ],
-  filter: (c, { search, activeFilters }) =>
+  filter: (c, { search, activeFilters: { user, entity, status } }) =>
     matchesSearch(search, c.entityId, c.entityInfo.title ?? "", c.user.name) &&
-    matchesSelect(activeFilters.user, c.user.id) &&
-    matchesSelect(activeFilters.entity, c.entity) &&
-    matchesSelect(activeFilters.status, c.synced ? "synced" : "pending"),
+    matchesSelect(user, c.user.id) &&
+    matchesSelect(entity, c.entity) &&
+    matchesSelect(status, c.synced ? "synced" : "pending"),
 };

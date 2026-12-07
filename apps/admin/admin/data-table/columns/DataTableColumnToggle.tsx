@@ -13,7 +13,7 @@ import { cn } from "@/lib/utils";
 
 interface Props<T> {
   table: Table<T>;
-  lockedColumnIds?: Array<string>;
+  lockedColumnIds?: Array<string> | undefined;
   onResetAction: () => void;
   onReorderAction: (newOrder: Array<string>) => void;
 }

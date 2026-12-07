@@ -231,12 +231,14 @@ const action =
     const url = location.href;
     if ("share" in navigator) {
       try {
-        await navigator.share({
-          title: document.title,
-          text: document.querySelector<HTMLMetaElement>('meta[name="description"]')
-            ?.content,
-          url,
-        });
+        const data: ShareData = { title: document.title, url };
+        const text = document.querySelector<HTMLMetaElement>(
+          'meta[name="description"]',
+        )?.content;
+        if (text !== undefined) {
+          data.text = text;
+        }
+        await navigator.share(data);
         return false;
       } catch (error) {
         if (error instanceof DOMException && error.name === "AbortError") {

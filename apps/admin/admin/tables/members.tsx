@@ -139,11 +139,11 @@ export const membersTableConfig: Omit<ClientTableConfig<Member>, "columns"> = {
       ],
     },
   ],
-  filter: (m, { search, activeFilters }) =>
+  filter: (m, { search, activeFilters: { user, role, access } }) =>
     matchesSearch(search, m.name, m.email, m.role) &&
-    matchesSelect(activeFilters.user, m.id) &&
-    matchesSelect(activeFilters.role, m.role) &&
-    matchesSelectIn(activeFilters.access, Object.values(m.levels)),
+    matchesSelect(user, m.id) &&
+    matchesSelect(role, m.role) &&
+    matchesSelectIn(access, Object.values(m.levels)),
 };
 
 export function MembersTable({

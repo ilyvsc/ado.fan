@@ -38,7 +38,7 @@ export function checkUrls({
 }: {
   baseline: string;
   files: ReadonlySet<string>;
-  vercel?: string;
+  vercel?: string | undefined;
 }) {
   const built = new Set(
     [...files].flatMap((file) => (file.endsWith(".html") ? [pageUrl(file)] : [])),

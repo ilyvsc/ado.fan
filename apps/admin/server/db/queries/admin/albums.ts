@@ -83,18 +83,17 @@ export async function dbDuplicateAlbum(id: string): Promise<{ id: string }> {
   }
 
   const newId = `${source.id}-copy`;
-  const album = await prisma.album.create({
-    data: {
-      id: newId,
-      titleEnglish: `${source.titleEnglish} (Copy)`,
-      titleJapanese: source.titleJapanese,
-      releaseDate: source.releaseDate,
-      type: source.type,
-      coverArt: source.coverArt,
-      credits:
-        source.credits !== null ? (source.credits as Prisma.InputJsonValue) : undefined,
-    },
-    select: { id: true },
-  });
+  const data: Prisma.AlbumCreateInput = {
+    id: newId,
+    titleEnglish: `${source.titleEnglish} (Copy)`,
+    titleJapanese: source.titleJapanese,
+    releaseDate: source.releaseDate,
+    type: source.type,
+    coverArt: source.coverArt,
+  };
+  if (source.credits !== null) {
+    data.credits = source.credits;
+  }
+  const album = await prisma.album.create({ data, select: { id: true } });
   return { id: album.id };
 }

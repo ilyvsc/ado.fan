@@ -177,7 +177,7 @@ export function LyricsNavigation({
   viewMode: ViewMode;
   onViewModeChange: (mode: ViewMode) => void;
   onRandomClick: () => void;
-  resultCount?: number;
+  resultCount?: number | undefined;
   sort: SongSortOption;
   onSortChange: (sort: SongSortOption) => void;
   totalCount: number;

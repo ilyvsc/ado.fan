@@ -21,11 +21,11 @@ import { DataTablePagination } from "./toolbar/DataTablePagination";
 interface DataTableProps<TData extends { id: string }> {
   table: Table<TData>;
   isLoading?: boolean;
-  contextMenu?: ContextMenuConfig<TData>;
-  emptyMessage?: string;
-  onBulkDelete?: (rows: Array<TData>) => void;
-  bulkActions?: Array<BulkAction<TData>>;
-  onRowClick?: (row: TData) => void;
+  contextMenu?: ContextMenuConfig<TData> | undefined;
+  emptyMessage?: string | undefined;
+  onBulkDelete?: ((rows: Array<TData>) => void) | undefined;
+  bulkActions?: Array<BulkAction<TData>> | undefined;
+  onRowClick?: ((row: TData) => void) | undefined;
   current: number;
   pageCount: number;
   total: number;

@@ -204,12 +204,12 @@ export const invitesTableConfig: ClientTableConfig<InviteRecord> = {
       { id: "usedBy", label: "For" },
     ),
   ],
-  filter: (i, { search, activeFilters }) =>
+  filter: (i, { search, activeFilters: { status, role, createdBy, usedBy } }) =>
     matchesSearch(search, i.createdByName, i.usedByName, i.email, i.status, i.role) &&
-    matchesSelect(activeFilters.status, i.status) &&
-    matchesSelect(activeFilters.role, i.role) &&
-    matchesSelect(activeFilters.createdBy, i.createdById) &&
-    matchesSelect(activeFilters.usedBy, i.usedById ?? ""),
+    matchesSelect(status, i.status) &&
+    matchesSelect(role, i.role) &&
+    matchesSelect(createdBy, i.createdById) &&
+    matchesSelect(usedBy, i.usedById ?? ""),
 };
 
 export function InvitesTable({ invites }: { invites: Array<InviteRecord> }) {

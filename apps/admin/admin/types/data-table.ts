@@ -18,7 +18,7 @@ export interface ClientTableConfig<T extends { id: string }> {
   filter?: (row: T, ctx: RowFilterContext) => boolean;
   defaultVisibility?: VisibilityState;
   emptyMessage?: string;
-  getSubRows?: (row: T) => Array<T> | undefined;
+  getSubRows?: ((row: T) => Array<T> | undefined) | undefined;
 }
 
 export interface BulkAction<TData> {
@@ -39,10 +39,10 @@ export interface ContextMenuAction<TData> {
 export interface ContextMenuConfig<TData extends { id: string }> {
   resource: string;
   basePath: string;
-  getRowLabel?: (row: TData) => string;
-  extraActions?: Array<ContextMenuAction<TData>>;
-  deleteWarning?: string;
-  onDuplicate?: (id: string) => Promise<{ id: string }>;
+  getRowLabel?: ((row: TData) => string) | undefined;
+  extraActions?: Array<ContextMenuAction<TData>> | undefined;
+  deleteWarning?: string | undefined;
+  onDuplicate?: ((id: string) => Promise<{ id: string }>) | undefined;
 }
 
 export interface TableConfig<TData> {

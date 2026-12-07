@@ -30,7 +30,7 @@ export function RenderField({
 }: {
   field: FieldConfig;
   control: Control;
-  schema?: ParseableSchema;
+  schema?: ParseableSchema | undefined;
 }) {
   const name: Path<FieldValues> = field.name;
   const required = field.optional ? false : isFieldRequired(schema, name);

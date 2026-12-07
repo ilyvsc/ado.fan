@@ -165,9 +165,10 @@ function NavLink({
   item: NavItem;
   active: boolean;
   collapsed: boolean;
-  onNavigate?: () => void;
+  onNavigate?: (() => void) | undefined;
 }) {
   const Icon = item.icon;
+  const linkProps = onNavigate && { onClick: onNavigate };
   const linkContent = (
     <span
       className={cn(
@@ -187,7 +188,7 @@ function NavLink({
     return (
       <Tooltip>
         <TooltipTrigger asChild>
-          <Link href={item.href} onClick={onNavigate}>
+          <Link href={item.href} {...linkProps}>
             {linkContent}
           </Link>
         </TooltipTrigger>
@@ -199,7 +200,7 @@ function NavLink({
   }
 
   return (
-    <Link href={item.href} onClick={onNavigate}>
+    <Link href={item.href} {...linkProps}>
       {linkContent}
     </Link>
   );

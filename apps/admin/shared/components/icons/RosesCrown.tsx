@@ -4,7 +4,7 @@ export function RosesCrown({
   className,
   ref,
 }: {
-  className?: string;
+  className?: string | undefined;
   ref?: Ref<SVGSVGElement>;
 }) {
   return (

@@ -10,23 +10,25 @@ export interface Song {
   };
   length: string;
   releaseDate: string;
-  description?: string;
+  description?: string | undefined;
   nicoId?: string | null;
   youtubeId?: string | null;
   coverArt: string;
-  themeColor?: string;
+  themeColor?: string | undefined;
   credits?: Credits | null;
   externalLinks?: ExternalLinks;
-  albumTrack?: {
-    trackNumber: number;
-    album: {
-      id: string;
-      title: {
-        english: string;
-        japanese: string;
-      };
-    };
-  };
+  albumTrack?:
+    | {
+        trackNumber: number;
+        album: {
+          id: string;
+          title: {
+            english: string;
+            japanese: string;
+          };
+        };
+      }
+    | undefined;
 }
 
 export interface SongListItem {
@@ -38,7 +40,7 @@ export interface SongListItem {
   length: string;
   releaseDate: string;
   coverArt: string;
-  themeColor?: string;
+  themeColor?: string | undefined;
 }
 
 export type SongSeedInput = SongCreateInput;

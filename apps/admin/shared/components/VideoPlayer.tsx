@@ -35,7 +35,7 @@ function VideoPlayer({ src, title, allow, className, ref }: VideoPlayerProps) {
 interface YouTubePlayerProps {
   song?: Song;
   youtubeId?: string;
-  title?: string;
+  title?: string | undefined;
   extraParams?: string;
   isFullscreenBackground?: boolean;
   isPaused?: boolean;
@@ -123,7 +123,7 @@ export function NicoNicoPlayer({
 }: Readonly<{
   song?: Song;
   nicoId?: string;
-  title?: string;
+  title?: string | undefined;
 }>) {
   const id = song?.nicoId ?? nicoId;
   if (!id) {

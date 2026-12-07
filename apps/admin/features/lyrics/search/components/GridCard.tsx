@@ -15,7 +15,7 @@ export function GridCard({
 }: {
   song: SongListItem | SearchResult;
   isFavorite: boolean;
-  onToggleFavorite?: (id: string) => void;
+  onToggleFavorite?: ((id: string) => void) | undefined;
   priority?: boolean;
 }) {
   const year = new Date(song.releaseDate).getFullYear();

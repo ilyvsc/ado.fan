@@ -39,7 +39,7 @@ export function FieldLabel({
   );
 }
 
-export function FieldDescription({ description }: { description?: string }) {
+export function FieldDescription({ description }: { description?: string | undefined }) {
   if (!description) {
     return null;
   }

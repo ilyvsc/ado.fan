@@ -131,7 +131,7 @@ export function AlbumForm({ action, id }: { action: "create" | "edit"; id?: stri
     refineCoreProps: {
       resource: "albums",
       action,
-      id,
+      ...(id !== undefined && { id }),
       redirect: "list",
       onMutationSuccess: () => {
         router.refresh();

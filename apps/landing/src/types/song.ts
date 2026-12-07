@@ -9,14 +9,14 @@ export interface Song {
   };
   length: string;
   releaseDate: string;
-  description?: string;
-  descriptionHtml?: string;
-  nicoId?: string | null;
-  youtubeId?: string | null;
+  description?: string | undefined;
+  descriptionHtml?: string | undefined;
+  nicoId?: string | null | undefined;
+  youtubeId?: string | null | undefined;
   coverArt: string;
-  themeColor?: string;
-  credits?: Credits | null;
-  externalLinks?: ExternalLinks;
+  themeColor?: string | undefined;
+  credits?: Credits | null | undefined;
+  externalLinks?: ExternalLinks | undefined;
   albumTrack?: {
     trackNumber: number;
     album: {
@@ -38,7 +38,7 @@ export interface SongListItem {
   length: string;
   releaseDate: string;
   coverArt: string;
-  themeColor?: string;
+  themeColor?: string | undefined;
 }
 
 export type SongSortOption = "az" | "za" | "newest" | "oldest";

@@ -9,7 +9,7 @@ import { Role } from "@/admin/lib/permissions";
 import { SessionsTable } from "@/admin/tables/sessions";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 
-async function SessionsSection({ userId }: { userId?: string }) {
+async function SessionsSection({ userId }: { userId?: string | undefined }) {
   const sessions = await listAllSessions(userId);
   return <SessionsTable sessions={sessions} />;
 }

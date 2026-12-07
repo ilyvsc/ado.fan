@@ -15,7 +15,7 @@ export function FormGroup({
 }: {
   group: FieldGroup;
   control: Control;
-  schema?: ParseableSchema;
+  schema?: ParseableSchema | undefined;
 }) {
   const explicitCols = group.cols;
   const autoCols = Math.min(group.fields.length, 3);
@@ -96,7 +96,7 @@ export function GroupsLayout({
 }: {
   groups: Array<FieldGroup>;
   control: Control;
-  schema?: ParseableSchema;
+  schema?: ParseableSchema | undefined;
   columns?: 1 | 2;
 }) {
   if (columns === 1) {

@@ -16,7 +16,7 @@ interface Props {
   songId: string;
   entries: Array<LyricsEntry>;
   languages: Array<string>;
-  current?: string;
+  current?: string | undefined;
 }
 
 const { songId, entries, languages, current } = Astro.props;

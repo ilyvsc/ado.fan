@@ -1,6 +1,7 @@
 "use server";
 
 import type { AlbumFormValues } from "@/admin/schemas/albums";
+import type { AlbumMutationData } from "@/db/queries/admin/albums";
 import type { Prisma } from "@/prisma/client";
 
 import { requireResource } from "@/admin/auth/guard";
@@ -66,9 +67,9 @@ export async function adminListAlbums({
 }: {
   page: number;
   pageSize: number;
-  search?: string;
-  filters?: Array<ListFilter>;
-  sorters?: Array<{ field: string; order: "asc" | "desc" }>;
+  search?: string | undefined;
+  filters?: Array<ListFilter> | undefined;
+  sorters?: Array<{ field: string; order: "asc" | "desc" }> | undefined;
 }) {
   await requireResource("albums", "read");
   const searchWhere: Prisma.AlbumWhereInput = search
@@ -113,17 +114,27 @@ export async function adminGetAlbum(id: string) {
   };
 }
 
-export async function adminCreateAlbum(data: AlbumFormValues) {
-  const user = await requireResource("albums", "write");
-  const album = await dbCreateAlbum(data.id, {
+function toMutationData(data: AlbumFormValues): AlbumMutationData {
+  const mutation: AlbumMutationData = {
     titleEnglish: data.titleEnglish,
     titleJapanese: data.titleJapanese ?? null,
     releaseDate: new Date(data.releaseDate),
     type: data.type,
     coverArt: data.coverArt ?? null,
-    credits: data.credits ? assertCredits(data.credits) : undefined,
-    externalLinks: toExternalLinksColumn(data.externalLinks),
-  });
+  };
+  if (data.credits) {
+    mutation.credits = assertCredits(data.credits);
+  }
+  const externalLinks = toExternalLinksColumn(data.externalLinks);
+  if (externalLinks !== undefined) {
+    mutation.externalLinks = externalLinks;
+  }
+  return mutation;
+}
+
+export async function adminCreateAlbum(data: AlbumFormValues) {
+  const user = await requireResource("albums", "write");
+  const album = await dbCreateAlbum(data.id, toMutationData(data));
   await recordChange("album", album.id, user.id);
   invalidateContentTag("albums:list");
   return {
@@ -134,15 +145,7 @@ export async function adminCreateAlbum(data: AlbumFormValues) {
 
 export async function adminUpdateAlbum(id: string, data: AlbumFormValues) {
   const user = await requireResource("albums", "write");
-  const album = await dbUpdateAlbum(id, {
-    titleEnglish: data.titleEnglish,
-    titleJapanese: data.titleJapanese ?? null,
-    releaseDate: new Date(data.releaseDate),
-    type: data.type,
-    coverArt: data.coverArt ?? null,
-    credits: data.credits ? assertCredits(data.credits) : undefined,
-    externalLinks: toExternalLinksColumn(data.externalLinks),
-  });
+  const album = await dbUpdateAlbum(id, toMutationData(data));
   await recordChange("album", id, user.id);
   invalidateContentTag("albums:list");
   return {

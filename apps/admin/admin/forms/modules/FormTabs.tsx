@@ -26,7 +26,7 @@ export function AdminFormTabs({
 }: {
   tabs: Array<TabConfig>;
   control: Control;
-  schema?: ParseableSchema;
+  schema?: ParseableSchema | undefined;
 }) {
   const { errors } = useFormState({ control });
 

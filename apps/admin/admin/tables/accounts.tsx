@@ -110,10 +110,10 @@ export const accountsTableConfig: ClientTableConfig<AdminAccount> = {
       })),
     },
   ],
-  filter: (a, { search, activeFilters }) =>
+  filter: (a, { search, activeFilters: { user, provider } }) =>
     matchesSearch(search, a.userName, a.userEmail, a.providerId, a.accountId) &&
-    matchesSelect(activeFilters.user, a.userId) &&
-    matchesSelect(activeFilters.provider, a.providerId),
+    matchesSelect(user, a.userId) &&
+    matchesSelect(provider, a.providerId),
 };
 
 export function AccountsTable({ accounts }: { accounts: Array<AdminAccount> }) {

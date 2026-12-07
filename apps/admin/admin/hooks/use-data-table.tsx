@@ -57,10 +57,10 @@ function SelectColumn<TData>(): ColumnDef<TData> {
 interface UseAdminTableOptions<TData> {
   tableId: string;
   columns: Array<ColumnDef<TData>>;
-  filters?: Array<FilterDef>;
-  defaultVisibility?: VisibilityState;
-  pageSize?: number;
-  getSubRows?: (row: TData) => Array<TData> | undefined;
+  filters?: Array<FilterDef> | undefined;
+  defaultVisibility?: VisibilityState | undefined;
+  pageSize?: number | undefined;
+  getSubRows?: ((row: TData) => Array<TData> | undefined) | undefined;
 }
 
 export function useAdminTable<TData>({
@@ -150,7 +150,7 @@ export function useAdminTable<TData>({
     onColumnSizingChange: setColumnSizing,
     onColumnOrderChange: setColumnOrder,
     onExpandedChange: setExpanded,
-    getSubRows,
+    ...(getSubRows && { getSubRows }),
     columnResizeMode: "onChange",
     getCoreRowModel: getCoreRowModel(),
     getExpandedRowModel: getExpandedRowModel(),

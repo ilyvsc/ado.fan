@@ -281,7 +281,11 @@ function initTimeline(section: HTMLElement): void | (() => void) {
   skip.addEventListener(
     "click",
     () => {
-      window.scrollTo({ top: travel.scrollTrigger?.end, behavior: "smooth" });
+      const end = travel.scrollTrigger?.end;
+      if (end === undefined) {
+        return;
+      }
+      window.scrollTo({ top: end, behavior: "smooth" });
     },
     { signal },
   );

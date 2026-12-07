@@ -36,13 +36,13 @@ interface DataTableContextMenuProps<TData extends { id: string }> {
   row: TData;
   resource: string;
   basePath: string;
-  singular?: string;
+  singular?: string | undefined;
   getRowLabel: (row: TData) => string;
-  extraActions?: Array<ContextMenuAction<TData>>;
-  deleteWarning?: string;
-  isSelected?: boolean;
-  onSelectToggle?: () => void;
-  onDuplicate?: (id: string) => Promise<{ id: string }>;
+  extraActions?: Array<ContextMenuAction<TData>> | undefined;
+  deleteWarning?: string | undefined;
+  isSelected?: boolean | undefined;
+  onSelectToggle?: (() => void) | undefined;
+  onDuplicate?: ((id: string) => Promise<{ id: string }>) | undefined;
   children: React.ReactNode;
 }
 

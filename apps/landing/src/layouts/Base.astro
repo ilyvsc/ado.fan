@@ -25,7 +25,7 @@ const { head, bodyClass, footer = true, preloadSerif = false } = Astro.props;
         let theme = "system";
         let songTheme = null;
         try {
-          theme = localStorage.getItem("theme");
+          theme = localStorage.getItem("theme") ?? "system";
           songTheme = localStorage.getItem("song-theme");
         } catch {
           theme = "system";

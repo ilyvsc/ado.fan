@@ -135,7 +135,7 @@ bun run check
 ```
 
 It pulls the content, syncs Astro, checks formatting with oxfmt and linting with
-oxlint, typechecks both apps, runs the tests, builds the landing, and then runs
+oxlint, typechecks both apps, `scripts/`, `tools/` and the root configs, runs the tests, builds the landing, and then runs
 `scripts/check-site.ts` and `scripts/check-urls.ts` against the build. It needs
 Git access to the content repo, see the [README](README.md#get-the-content). To
 fix formatting, run `bun run format`.

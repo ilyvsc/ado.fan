@@ -15,7 +15,7 @@ export function ListRow({
 }: {
   song: SongListItem | SearchResult;
   isFavorite: boolean;
-  onToggleFavorite?: (id: string) => void;
+  onToggleFavorite?: ((id: string) => void) | undefined;
   priority?: boolean;
 }) {
   return (

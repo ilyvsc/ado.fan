@@ -99,7 +99,7 @@ interface LyricsNavigationProps {
   viewMode: "grid" | "list";
   onViewModeChange: (mode: "grid" | "list") => void;
   onRandomClick: () => void;
-  resultCount?: number;
+  resultCount?: number | undefined;
   sort: SongSortOption;
   onSortChange: (sort: SongSortOption) => void;
   totalCount: number;

@@ -13,8 +13,8 @@ import { cn } from "@/lib/utils";
 
 interface DataTableBulkBarProps<TData> {
   table: Table<TData>;
-  onBulkDelete?: (rows: Array<TData>) => void;
-  bulkActions?: Array<BulkAction<TData>>;
+  onBulkDelete?: ((rows: Array<TData>) => void) | undefined;
+  bulkActions?: Array<BulkAction<TData>> | undefined;
 }
 
 export function DataTableBulkBar<TData>({

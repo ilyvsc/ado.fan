@@ -38,7 +38,7 @@ Commit by explicit path.
 
 ## Gates
 
-`bun run check` is the gate. It pulls the content, syncs Astro, runs `oxfmt --check .` and `oxlint --deny-warnings .`, typechecks both apps, runs the tests, builds the landing and runs `scripts/check-site.ts`. A task is not done until it passes.
+`bun run check` is the gate. It pulls the content, syncs Astro, runs `oxfmt --check .` and `oxlint --deny-warnings .`, typechecks both apps, `scripts/`, `tools/` and the root configs, runs the tests, builds the landing and runs `scripts/check-site.ts`. A task is not done until it passes.
 
 ## Icon Libraries
 

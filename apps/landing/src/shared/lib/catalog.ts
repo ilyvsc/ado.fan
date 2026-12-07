@@ -8,7 +8,7 @@ import { assetUrl } from "./assets";
 
 const TIMELINE_EXTRA_SONGS = 8;
 
-type RenderedSongMeta = SongMeta & { descriptionHtml?: string };
+type RenderedSongMeta = SongMeta & { descriptionHtml?: string | undefined };
 
 interface Sourced {
   source: string;
@@ -91,8 +91,8 @@ export function assembleSong({
   descriptionHtml,
 }: {
   meta: RenderedSongMeta;
-  description?: string;
-  descriptionHtml?: string;
+  description?: string | undefined;
+  descriptionHtml?: string | undefined;
   lyrics: Array<LyricsEntry>;
 }): Song {
   const fromFile = description !== undefined;
@@ -117,7 +117,7 @@ export function assembleCatalog(files: {
   descriptions: Array<{
     id: string;
     body?: string;
-    data?: { descriptionHtml?: string };
+    data?: { descriptionHtml?: string | undefined };
   }>;
   lyrics: Array<ContentFile<LyricsFrontmatter>>;
 }): Catalog {

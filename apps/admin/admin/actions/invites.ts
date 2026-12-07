@@ -4,6 +4,7 @@ import { cookies } from "next/headers";
 import { randomBytes } from "node:crypto";
 
 import type { InvitePermissions, InviteRole, Level } from "@/admin/lib/permissions";
+import type { Prisma } from "@/prisma/client";
 
 import { requireSuperadmin } from "@/admin/auth/guard";
 import { INVITE_COOKIE } from "@/admin/auth/server";
@@ -69,15 +70,16 @@ export async function createInvite(
   const token = randomBytes(32).toString("base64url");
   const expiresAt = new Date(Date.now() + 4 * 60 * 60 * 1000);
 
-  await prisma.invite.create({
-    data: {
-      token,
-      role,
-      invitedBy: user.id,
-      expiresAt,
-      permissions: Object.keys(clean).length ? clean : undefined,
-    },
-  });
+  const data: Prisma.InviteCreateInput = {
+    token,
+    role,
+    invitedBy: user.id,
+    expiresAt,
+  };
+  if (Object.keys(clean).length) {
+    data.permissions = clean;
+  }
+  await prisma.invite.create({ data });
 
   return `/admin/join/${token}`;
 }

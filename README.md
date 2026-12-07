@@ -170,7 +170,7 @@ Run these from the repository root:
 | `bun run content:pull` | Clone or fast-forward the content repo into `content/`.                                                                                                                             |
 | `bun run lint`         | Run oxlint across the repository, failing on warnings.                                                                                                                              |
 | `bun run format`       | Format the repository with oxfmt. Review resulting changes before committing.                                                                                                       |
-| `bun run typecheck`    | Typecheck both apps.                                                                                                                                                                |
+| `bun run typecheck`    | Typecheck both apps, `scripts/`, `tools/` and the root configs.                                                                                                                     |
 | `bun run test`         | Run the landing and script tests and the lint rule tests.                                                                                                                           |
 | `bun run check`        | The full gate: content pull, Astro sync, oxfmt and oxlint checks, typechecks, tests, the landing build, then `scripts/check-site.ts` and `scripts/check-urls.ts` against the build. |
 

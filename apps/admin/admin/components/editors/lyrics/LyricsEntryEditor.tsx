@@ -26,7 +26,7 @@ export function LyricsEntryEditor({
 }: {
   entry: LyricsEntry;
   songId: string;
-  compareEntry?: LyricsEntry;
+  compareEntry?: LyricsEntry | undefined;
   onSaved: (updated: LyricsEntry) => void;
   onDeleted: (language: string) => void;
 }) {

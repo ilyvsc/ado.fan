@@ -94,9 +94,9 @@ export const sessionsTableConfig: ClientTableConfig<AdminSession> = {
       rows.map((s) => ({ id: s.userId, name: s.userName, image: s.userImage })),
     ),
   ],
-  filter: (s, { search, activeFilters }) =>
+  filter: (s, { search, activeFilters: { user } }) =>
     matchesSearch(search, s.userName, s.userEmail, s.ipAddress, s.userAgent) &&
-    matchesSelect(activeFilters.user, s.userId),
+    matchesSelect(user, s.userId),
 };
 
 export function SessionsTable({ sessions }: { sessions: Array<AdminSession> }) {

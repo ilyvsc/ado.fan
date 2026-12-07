@@ -21,7 +21,7 @@ interface SongNames {
 
 interface SongSummary extends SongNames {
   releaseDate: string;
-  description?: string;
+  description?: string | undefined;
 }
 
 type JsonValue =
@@ -41,12 +41,12 @@ export interface HeadMeta {
   title: string;
   description: string;
   path: string;
-  image?: string;
-  imageAlt?: string;
+  image?: string | undefined;
+  imageAlt?: string | undefined;
   ogTitle?: string;
   type?: "website" | "article" | "music.song";
   jsonLd?: JsonLd;
-  alternates?: Array<{ hreflang: string; href: string }>;
+  alternates?: Array<{ hreflang: string; href: string }> | undefined;
   noindex?: boolean;
 }
 

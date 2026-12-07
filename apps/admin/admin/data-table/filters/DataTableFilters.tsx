@@ -28,7 +28,7 @@ function FilterLabel({
   onClear,
 }: {
   label: string;
-  icon?: LucideIcon;
+  icon?: LucideIcon | undefined;
   hasValue: boolean;
   onClear: () => void;
 }) {
@@ -58,7 +58,7 @@ export function SwitchFilter({
   onChange,
 }: {
   label: string;
-  icon?: LucideIcon;
+  icon?: LucideIcon | undefined;
   value: boolean | null;
   onChange: (v: boolean | null) => void;
 }) {

@@ -1,7 +1,7 @@
 import { existsSync } from "node:fs";
 import { join } from "node:path";
 
-type Env = Record<string, string | undefined>;
+type Env = NodeJS.ProcessEnv;
 
 export const contentDir = join(import.meta.dir, "..", "content");
 

@@ -48,8 +48,7 @@ async function githubRequest<Schema extends z.ZodType>(
   const response = await fetch(
     `https://api.github.com/repos/${config.owner}/${config.repo}${path}`,
     {
-      method: init?.method,
-      body: init?.body,
+      ...init,
       headers: {
         Authorization: `Bearer ${config.token}`,
         Accept: "application/vnd.github+json",

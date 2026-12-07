@@ -7,6 +7,7 @@
     "allowImportingTsExtensions": true,
     "jsx": "react-jsx",
     "allowJs": true,
+    "checkJs": true,
     "esModuleInterop": true,
     "incremental": true,
     "paths": {

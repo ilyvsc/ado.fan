@@ -95,9 +95,10 @@ async function seedUsers() {
       name: `${firstName} ${lastName}`,
       email: uniqueEmail(firstName, lastName),
       emailVerified: faker.datatype.boolean({ probability: 0.7 }),
-      image: faker.helpers.maybe(() => faker.image.avatar(), {
-        probability: 0.6,
-      }),
+      image:
+        faker.helpers.maybe(() => faker.image.avatar(), {
+          probability: 0.6,
+        }) ?? null,
       role: randomRole(i),
       createdAt: faker.date.past({ years: 2 }),
       updatedAt: faker.date.recent({ days: 30 }),
@@ -118,12 +119,14 @@ async function seedSessions(users: Awaited<ReturnType<typeof seedUsers>>["users"
       token: faker.string.alphanumeric(64),
       createdAt: user.createdAt,
       updatedAt: faker.date.recent({ days: 7 }),
-      ipAddress: faker.helpers.maybe(() => faker.internet.ip(), {
-        probability: 0.8,
-      }),
-      userAgent: faker.helpers.maybe(() => faker.internet.userAgent(), {
-        probability: 0.8,
-      }),
+      ipAddress:
+        faker.helpers.maybe(() => faker.internet.ip(), {
+          probability: 0.8,
+        }) ?? null,
+      userAgent:
+        faker.helpers.maybe(() => faker.internet.userAgent(), {
+          probability: 0.8,
+        }) ?? null,
       userId: user.id,
     })),
   );

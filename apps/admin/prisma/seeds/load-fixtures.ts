@@ -150,10 +150,9 @@ function toSongSeed(
   descriptionText: DescriptionForms,
   cdnUrl: string | undefined,
 ): SongSeedInput {
-  return {
+  const seed: SongSeedInput = {
     id: song.id,
     titleEnglish: song.title.english,
-    titleJapanese: song.title.japanese,
     length: song.length,
     releaseDate: new Date(song.releaseDate),
     description: normalizeDescription(descriptionText),
@@ -164,22 +163,26 @@ function toSongSeed(
     credits: normalizeCredits(song.credits),
     externalLinks: song.externalLinks,
   };
+  if (song.title.japanese !== undefined) {
+    seed.titleJapanese = song.title.japanese;
+  }
+  return seed;
 }
 
 function toAlbumSeed(album: AlbumFile, cdnUrl: string | undefined): AlbumSeed {
-  return {
-    data: {
-      id: album.id,
-      titleEnglish: album.titleEnglish,
-      titleJapanese: album.titleJapanese,
-      releaseDate: new Date(album.releaseDate),
-      type: album.type,
-      coverArt: resolveCoverArt(album.coverArt, cdnUrl),
-      credits: normalizeCredits(album.credits),
-      externalLinks: album.externalLinks,
-    },
-    tracks: album.tracks,
+  const data: Prisma.AlbumCreateInput = {
+    id: album.id,
+    titleEnglish: album.titleEnglish,
+    releaseDate: new Date(album.releaseDate),
+    type: album.type,
+    coverArt: resolveCoverArt(album.coverArt, cdnUrl),
+    credits: normalizeCredits(album.credits),
+    externalLinks: album.externalLinks,
   };
+  if (album.titleJapanese !== undefined) {
+    data.titleJapanese = album.titleJapanese;
+  }
+  return { data, tracks: album.tracks };
 }
 
 function loadSongs(
@@ -261,7 +264,10 @@ function loadLyrics(dir: string, errors: Array<string>): Array<Lyrics> {
   });
 }
 
-export function loadFixtures(dir: string, options: { cdnUrl?: string } = {}): LoadResult {
+export function loadFixtures(
+  dir: string,
+  options: { cdnUrl?: string | undefined } = {},
+): LoadResult {
   const errors: Array<string> = [];
   const songs = loadSongs(dir, options.cdnUrl, errors);
   const albums = loadAlbums(dir, options.cdnUrl, errors);
@@ -275,7 +281,7 @@ export function loadFixtures(dir: string, options: { cdnUrl?: string } = {}): Lo
 
 export async function seedWhenValid(
   dir: string,
-  options: { cdnUrl?: string },
+  options: { cdnUrl?: string | undefined },
   steps: SeedSteps,
 ): Promise<Array<string>> {
   const loaded = loadFixtures(dir, options);

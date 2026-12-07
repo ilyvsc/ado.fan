@@ -23,7 +23,7 @@ const never = new Set([
 const neverScopes = ["@radix-ui/", "@prisma/", "@refinedev/"];
 
 interface Manifest {
-  scripts?: Record<string, string>;
+  scripts?: { build?: string };
   dependencies?: Record<string, string>;
   devDependencies?: Record<string, string>;
 }

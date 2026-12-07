@@ -4,6 +4,6 @@
     "incremental": false,
     "types": ["bun"]
   },
-  "include": ["./**/*.ts"],
+  "include": ["./**/*.ts", "../env.d.ts"],
   "exclude": []
 }

@@ -24,13 +24,13 @@ interface DataTableToolbarProps<TData> {
   table: Table<TData>;
   search?: string;
   onSearchChange?: (value: string) => void;
-  filters?: Array<FilterDef>;
+  filters?: Array<FilterDef> | undefined;
   activeFilters: ActiveFilters;
   onFilterChange: (id: string, value: ActiveFilterValue) => void;
   onFiltersClear: () => void;
   onResetPreferences: () => void;
   onReorderColumns?: (order: Array<string>) => void;
-  lockedColumnIds?: Array<string>;
+  lockedColumnIds?: Array<string> | undefined;
 }
 
 export function DataTableToolbar<TData>({

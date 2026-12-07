@@ -34,11 +34,15 @@ interface CalendarDropdownOption {
   disabled: boolean;
 }
 
+type CalendarDropdownChange = {
+  change(event: { target: { value: string } }): void;
+}["change"];
+
 interface CalendarDropdownProps {
-  value?: string | number | ReadonlyArray<string>;
-  onChange?(event: { target: { value: string } }): void;
-  options?: Array<CalendarDropdownOption>;
-  "aria-label"?: string;
+  value?: string | number | ReadonlyArray<string> | undefined;
+  onChange?: CalendarDropdownChange | undefined;
+  options?: Array<CalendarDropdownOption> | undefined;
+  "aria-label"?: string | undefined;
 }
 
 const SEGMENT_CLS =

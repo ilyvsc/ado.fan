@@ -139,7 +139,7 @@ test("markdown never reaches the meta description or the json-ld", () => {
   const first =
     "A loud song about pressure that made Ado famous all across Japan in 2020.";
   expect(head.description).toBe(first);
-  expect(head.jsonLd?.description).toBe(`${first}\n\nand more`);
+  expect(head.jsonLd).toMatchObject({ description: `${first}\n\nand more` });
 });
 
 test("each language page has its own title, description and canonical", () => {

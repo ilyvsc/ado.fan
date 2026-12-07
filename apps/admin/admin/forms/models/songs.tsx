@@ -28,7 +28,7 @@ export function SongForm({ action, id }: { action: "create" | "edit"; id?: strin
     refineCoreProps: {
       resource: "songs",
       action,
-      id,
+      ...(id !== undefined && { id }),
       redirect: "list",
       onMutationSuccess: () => {
         router.refresh();

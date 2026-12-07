@@ -2,7 +2,7 @@ import type { ESTree, Options, SourceCode } from "@oxlint/plugins";
 
 import { defineRule } from "@oxlint/plugins";
 
-import { isOptionObject, isString } from "../shared/guards.ts";
+import { isOptionObject, isString, optionValue } from "../shared/guards.ts";
 
 type TypeAssertion = ESTree.TSAsExpression | ESTree.TSTypeAssertion;
 
@@ -30,7 +30,7 @@ function configuredSafetyMarkers(
   if (!isOptionObject(option)) {
     return DEFAULT_SAFETY_MARKERS;
   }
-  const configured = option.markers;
+  const configured = optionValue(option, "markers");
   if (!Array.isArray(configured)) {
     return DEFAULT_SAFETY_MARKERS;
   }

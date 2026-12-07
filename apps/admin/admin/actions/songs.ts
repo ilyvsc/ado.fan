@@ -1,6 +1,7 @@
 "use server";
 
 import type { SongFormValues } from "@/admin/schemas/songs";
+import type { SongMutationData } from "@/db/queries/admin/songs";
 import type { Prisma } from "@/prisma/client";
 
 import { requireResource } from "@/admin/auth/guard";
@@ -86,9 +87,9 @@ export async function adminListSongs({
 }: {
   page: number;
   pageSize: number;
-  search?: string;
-  filters?: Array<ListFilter>;
-  sorters?: Array<{ field: string; order: "asc" | "desc" }>;
+  search?: string | undefined;
+  filters?: Array<ListFilter> | undefined;
+  sorters?: Array<{ field: string; order: "asc" | "desc" }> | undefined;
 }) {
   await requireResource("songs", "read");
   const searchWhere: Prisma.SongWhereInput = search
@@ -133,9 +134,8 @@ export async function adminGetSong(id: string) {
   };
 }
 
-export async function adminCreateSong(data: SongFormValues) {
-  const user = await requireResource("songs", "write");
-  const song = await dbCreateSong(data.id, {
+function toMutationData(data: SongFormValues): SongMutationData {
+  const mutation: SongMutationData = {
     titleEnglish: data.titleEnglish,
     titleJapanese: data.titleJapanese ?? null,
     length: data.length,
@@ -145,9 +145,20 @@ export async function adminCreateSong(data: SongFormValues) {
     youtubeId: data.youtubeId ?? null,
     coverArt: data.coverArt ?? null,
     themeColor: data.themeColor ?? null,
-    credits: data.credits ? assertCredits(data.credits) : undefined,
-    externalLinks: toExternalLinksColumn(data.externalLinks),
-  });
+  };
+  if (data.credits) {
+    mutation.credits = assertCredits(data.credits);
+  }
+  const externalLinks = toExternalLinksColumn(data.externalLinks);
+  if (externalLinks !== undefined) {
+    mutation.externalLinks = externalLinks;
+  }
+  return mutation;
+}
+
+export async function adminCreateSong(data: SongFormValues) {
+  const user = await requireResource("songs", "write");
+  const song = await dbCreateSong(data.id, toMutationData(data));
   await recordChange("song", song.id, user.id);
   invalidateContentTag("songs:list");
   return { ...song, releaseDate: song.releaseDate.toISOString().slice(0, 10) };
@@ -155,19 +166,7 @@ export async function adminCreateSong(data: SongFormValues) {
 
 export async function adminUpdateSong(id: string, data: SongFormValues) {
   const user = await requireResource("songs", "write");
-  const song = await dbUpdateSong(id, {
-    titleEnglish: data.titleEnglish,
-    titleJapanese: data.titleJapanese ?? null,
-    length: data.length,
-    description: data.description ?? null,
-    releaseDate: new Date(data.releaseDate),
-    nicoId: data.nicoId ?? null,
-    youtubeId: data.youtubeId ?? null,
-    coverArt: data.coverArt ?? null,
-    themeColor: data.themeColor ?? null,
-    credits: data.credits ? assertCredits(data.credits) : undefined,
-    externalLinks: toExternalLinksColumn(data.externalLinks),
-  });
+  const song = await dbUpdateSong(id, toMutationData(data));
   await recordChange("song", id, user.id);
   invalidateContentTag(`song:${id}`);
   invalidateContentTag("songs:list");
