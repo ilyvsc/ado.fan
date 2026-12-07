@@ -1,10 +1,8 @@
-import type { LanguageCode } from "@/i18n/types";
-
 import { Locale } from "@/i18n/types";
 
 export interface Lyrics {
   songId: string;
-  language: LanguageCode;
+  language: string;
   translator: string | null;
   lines: Array<string>;
 }
@@ -16,7 +14,7 @@ export interface LyricsEntry {
 }
 
 export interface LyricsLanguage {
-  code: LanguageCode;
+  code: string;
   label: string;
   lines: Array<string>;
 }

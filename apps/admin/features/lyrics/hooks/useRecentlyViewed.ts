@@ -2,14 +2,15 @@
 
 import { useCallback } from "react";
 
-import { useLocalStorage } from "./useLocalStorage";
+import { storedIdsSchema, useLocalStorage } from "./useLocalStorage";
 
 const MAX_ITEMS = 8;
 
 export function useRecentlyViewed() {
-  const [recentIds, setRecentIds] = useLocalStorage<Array<string>>(
+  const [recentIds, setRecentIds] = useLocalStorage(
     "ado-recently-viewed",
     [],
+    storedIdsSchema,
   );
 
   const addRecentSong = useCallback(

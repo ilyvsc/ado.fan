@@ -1,4 +1,6 @@
 // Server-only: reads GITHUB_SYNC_TOKEN. Only imported by server actions and the cron route.
+import { z } from "zod";
+
 import type { FixtureFile } from "@/db/export/serialize-fixtures";
 
 const GITHUB_API_VERSION = "2026-03-10";
@@ -37,12 +39,12 @@ export function getSyncConfig(): SyncConfig {
   };
 }
 
-// T is a response-shape assertion, not inferred from input — that's intentional here.
-async function githubRequest<T>(
+async function githubRequest<Schema extends z.ZodType>(
   config: SyncConfig,
   path: string,
+  schema: Schema,
   init?: { method?: string; body?: string },
-): Promise<{ status: number; data: T }> {
+): Promise<{ status: number; data: z.infer<Schema> | null }> {
   const response = await fetch(
     `https://api.github.com/repos/${config.owner}/${config.repo}${path}`,
     {
@@ -58,8 +60,11 @@ async function githubRequest<T>(
       signal: AbortSignal.timeout(GITHUB_TIMEOUT_MS),
     },
   );
-  const data = (response.status === 204 ? null : await response.json()) as T;
-  return { status: response.status, data };
+  if (response.status === 204) {
+    return { status: response.status, data: null };
+  }
+  const parsed = schema.safeParse(await response.json());
+  return { status: response.status, data: parsed.success ? parsed.data : null };
 }
 
 function assertSuccess(status: number, step: string) {
@@ -76,11 +81,17 @@ type GraphqlVariableValue =
   | ReadonlyArray<GraphqlVariableValue>
   | { readonly [key: string]: GraphqlVariableValue };
 
-async function githubGraphql<T>(
+const GraphqlEnvelopeSchema = z.object({
+  data: z.unknown().optional(),
+  errors: z.array(z.object({ message: z.string() })).optional(),
+});
+
+async function githubGraphql<Schema extends z.ZodType>(
   config: SyncConfig,
   query: string,
   variables: Record<string, GraphqlVariableValue>,
-): Promise<T> {
+  schema: Schema,
+): Promise<z.infer<Schema>> {
   const response = await fetch("https://api.github.com/graphql", {
     method: "POST",
     body: JSON.stringify({ query, variables }),
@@ -92,45 +103,50 @@ async function githubGraphql<T>(
     signal: AbortSignal.timeout(GITHUB_TIMEOUT_MS),
   });
 
-  const payload = (await response.json()) as {
-    data?: T;
-    errors?: Array<{ message: string }>;
-  };
-  if (!response.ok || payload.errors?.length || !payload.data) {
-    const reason = payload.errors?.[0]?.message ?? `status ${response.status}`;
+  const envelope = GraphqlEnvelopeSchema.safeParse(await response.json());
+  const errors = envelope.success ? envelope.data.errors : undefined;
+  const payload = schema.safeParse(envelope.success ? envelope.data.data : undefined);
+  if (!response.ok || errors?.length || !payload.success) {
+    const reason = errors?.[0]?.message ?? `status ${response.status}`;
     throw new Error(`GitHub GraphQL request failed: ${reason}`);
   }
   return payload.data;
 }
 
+const ShaObjectSchema = z.object({ object: z.object({ sha: z.string() }) });
+
 // Returns the head sha of the content branch, creating the branch from base if missing.
 async function ensureContentBranch(config: SyncConfig): Promise<string> {
-  const contentRef = await githubRequest<{ object?: { sha: string } }>(
+  const contentRef = await githubRequest(
     config,
     `/git/ref/heads/${config.branch}`,
+    ShaObjectSchema.partial(),
   );
-  if (contentRef.status === 200 && contentRef.data.object?.sha) {
-    return contentRef.data.object.sha;
+  const contentSha = contentRef.data?.object?.sha;
+  if (contentRef.status === 200 && contentSha) {
+    return contentSha;
   }
 
-  const baseRef = await githubRequest<{ object: { sha: string } }>(
+  const baseRef = await githubRequest(
     config,
     `/git/ref/heads/${config.base}`,
+    ShaObjectSchema,
   );
-  if (baseRef.status !== 200) {
+  const baseSha = baseRef.data?.object.sha;
+  if (baseRef.status !== 200 || !baseSha) {
     throw new Error(`Base branch ${config.base} not found.`);
   }
 
-  const createdRef = await githubRequest(config, "/git/refs", {
+  const createdRef = await githubRequest(config, "/git/refs", z.unknown(), {
     method: "POST",
     body: JSON.stringify({
       ref: `refs/heads/${config.branch}`,
-      sha: baseRef.data.object.sha,
+      sha: baseSha,
     }),
   });
 
   assertSuccess(createdRef.status, `branch ${config.branch} creation`);
-  return baseRef.data.object.sha;
+  return baseSha;
 }
 
 export interface CommitResult {
@@ -153,11 +169,7 @@ export async function commitFixtureFiles(
     .map((coAuthor) => `Co-Authored-By: ${coAuthor}`)
     .join("\n");
 
-  const result = await githubGraphql<{
-    createCommitOnBranch: {
-      commit: { oid: string; url: string } | null;
-    } | null;
-  }>(
+  const result = await githubGraphql(
     config,
     `
     mutation CreateContentCommit($input: CreateCommitOnBranchInput!) {
@@ -188,6 +200,14 @@ export async function commitFixtureFiles(
         },
       },
     },
+    z.object({
+      createCommitOnBranch: z
+        .object({
+          commit: z.object({ oid: z.string(), url: z.string() }).nullable().catch(null),
+        })
+        .nullable()
+        .catch(null),
+    }),
   );
 
   const commit = result.createCommitOnBranch?.commit;
@@ -211,9 +231,7 @@ export async function verifyCommits(shas: Array<string>): Promise<Map<string, bo
   const aliasedLookups = validShas
     .map((sha, index) => `commit${index}: object(oid: "${sha}") { oid }`)
     .join("\n");
-  const data = await githubGraphql<{
-    repository: Record<string, { oid: string } | null> | null;
-  }>(
+  const data = await githubGraphql(
     config,
     `query VerifyCommits($owner: String!, $name: String!) {
       repository(owner: $owner, name: $name) {
@@ -221,6 +239,12 @@ export async function verifyCommits(shas: Array<string>): Promise<Map<string, bo
       }
     }`,
     { owner: config.owner, name: config.repo },
+    z.object({
+      repository: z
+        .record(z.string(), z.object({ oid: z.string() }).nullable().catch(null))
+        .nullable()
+        .catch(null),
+    }),
   );
 
   return new Map(
@@ -240,18 +264,18 @@ export async function ensureContentPr(
 ): Promise<string | null> {
   const config = getSyncConfig();
 
-  const openPullRequests = await githubRequest<
-    Array<{ html_url: string; number: number }>
-  >(
+  const openPullRequests = await githubRequest(
     config,
     `/pulls?state=open&head=${config.owner}:${config.branch}&base=${config.base}`,
+    z.array(z.object({ html_url: z.string(), number: z.number() })),
   );
-  const existingPullRequest = openPullRequests.data[0];
+  const existingPullRequest = openPullRequests.data?.[0];
   if (openPullRequests.status === 200 && existingPullRequest) {
     if (commentOnExisting) {
       const comment = await githubRequest(
         config,
         `/issues/${existingPullRequest.number}/comments`,
+        z.unknown(),
         { method: "POST", body: JSON.stringify({ body }) },
       );
       assertSuccess(comment.status, "PR comment creation");
@@ -259,19 +283,21 @@ export async function ensureContentPr(
     return existingPullRequest.html_url;
   }
 
-  const createdPr = await githubRequest<{
-    html_url?: string;
-    message?: string;
-  }>(config, "/pulls", {
-    method: "POST",
-    body: JSON.stringify({
-      title: "content: sync admin edits to fixtures",
-      head: config.branch,
-      base: config.base,
-      body,
-    }),
-  });
-  return createdPr.data.html_url ?? null;
+  const createdPr = await githubRequest(
+    config,
+    "/pulls",
+    z.object({ html_url: z.string().optional() }),
+    {
+      method: "POST",
+      body: JSON.stringify({
+        title: "content: sync admin edits to fixtures",
+        head: config.branch,
+        base: config.base,
+        body,
+      }),
+    },
+  );
+  return createdPr.data?.html_url ?? null;
 }
 
 export interface ContentPrInfo {
@@ -286,20 +312,21 @@ export interface ContentPrInfo {
 // display purposes. Independent of ensureContentPr's open-only lookup.
 export async function getLatestContentPr(): Promise<ContentPrInfo | null> {
   const config = getSyncConfig();
-  const pulls = await githubRequest<
-    Array<{
-      html_url: string;
-      number: number;
-      title: string;
-      state: "open" | "closed";
-      merged_at: string | null;
-      updated_at: string;
-    }>
-  >(
+  const pulls = await githubRequest(
     config,
     `/pulls?state=all&head=${config.owner}:${config.branch}&base=${config.base}&sort=updated&direction=desc&per_page=1`,
+    z.array(
+      z.object({
+        html_url: z.string(),
+        number: z.number(),
+        title: z.string(),
+        state: z.enum(["open", "closed"]),
+        merged_at: z.string().nullable(),
+        updated_at: z.string(),
+      }),
+    ),
   );
-  const pr = pulls.data[0];
+  const pr = pulls.data?.[0];
   if (pulls.status !== 200 || !pr) {
     return null;
   }

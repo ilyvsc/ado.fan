@@ -34,5 +34,5 @@
     "eslint.config.mjs",
     ".next/dev/types/**/*.ts"
   ],
-  "exclude": ["node_modules", ".next", "prisma/generated"]
+  "exclude": ["node_modules", ".next", "prisma/generated", "tests"]
 }

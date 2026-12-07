@@ -1,3 +1,7 @@
+import { z } from "zod";
+
+import type { Prisma } from "@/prisma/client";
+
 // ─── Roles ────────────────────────────────────────────────────────────────────
 // Hierarchy: superadmin > admin > contributor.
 // Only one superadmin can exist; role changes are capped at admin/contributor.
@@ -57,6 +61,43 @@ export interface Override {
   level: Level;
 }
 
+export type InvitePermissions = Partial<Record<Resource, Level>>;
+
+export function isRole(value: string | null | undefined): value is Role {
+  return ROLES.some((role) => role === value);
+}
+
+export function resolveRole(value: string | null | undefined): Role {
+  return isRole(value) ? value : Role.contributor;
+}
+
+export function isInviteRole(value: string): value is InviteRole {
+  return INVITE_ROLES.some((role) => role === value);
+}
+
+export function isLevel(value: string): value is Level {
+  return LEVEL_OPTIONS.some((level) => level === value);
+}
+
+export function isResource(value: string): value is Resource {
+  return RESOURCES.some((resource) => resource === value);
+}
+
+export function parseInvitePermissions(json: Prisma.JsonValue): InvitePermissions {
+  const permissions: InvitePermissions = {};
+  const record = z.record(z.string(), z.unknown()).safeParse(json);
+  if (!record.success) {
+    return permissions;
+  }
+  for (const resource of RESOURCES) {
+    const level = z.string().safeParse(record.data[resource]);
+    if (level.success && isLevel(level.data)) {
+      permissions[resource] = level.data;
+    }
+  }
+  return permissions;
+}
+
 export type Action = "read" | "write";
 
 // ─── Baseline matrix ──────────────────────────────────────────────────────────
@@ -95,6 +136,19 @@ export function effectiveLevel(
 ): Level {
   const override = overrides.find((o) => o.resource === resource);
   return override?.level ?? roleBaseline(role, resource);
+}
+
+export function effectiveLevels(
+  role: Role,
+  overrides: Array<Override>,
+): Record<Resource, Level> {
+  return {
+    songs: effectiveLevel(role, overrides, "songs"),
+    albums: effectiveLevel(role, overrides, "albums"),
+    externalLinks: effectiveLevel(role, overrides, "externalLinks"),
+    members: effectiveLevel(role, overrides, "members"),
+    roles: effectiveLevel(role, overrides, "roles"),
+  };
 }
 
 // ─── Authorization check ─────────────────────────────────────────────────────

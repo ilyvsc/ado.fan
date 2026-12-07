@@ -1,4 +1,3 @@
-import type { LanguageCode } from "@/i18n/types";
 import type { Prisma } from "@/prisma/client";
 import type { Lyrics } from "@/types/lyrics";
 
@@ -11,7 +10,7 @@ export function serializeLyrics(
 ): Lyrics {
   return {
     songId: lyrics.songId,
-    language: lyrics.language as LanguageCode,
+    language: lyrics.language,
     translator: lyrics.translator,
     lines: lyrics.lines,
   };

@@ -8,6 +8,7 @@ import { cva } from "class-variance-authority";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
+import { isElement } from "@/lib/guards";
 import { cn } from "@/lib/utils";
 
 function InputGroup({ className, ...props }: ComponentProps<"div">) {
@@ -55,7 +56,7 @@ function InputGroupAddon({
       data-align={align}
       className={cn(inputGroupAddonVariants({ align }), className)}
       onClick={(e) => {
-        if ((e.target as HTMLElement).closest("button")) {
+        if (isElement(e.target) && e.target.closest("button")) {
           return;
         }
         e.currentTarget.parentElement?.querySelector("input")?.focus();

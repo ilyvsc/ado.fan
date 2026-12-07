@@ -4,11 +4,22 @@ import { Copy, SlidersHorizontal, UserPlus } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
 
-import type { InvitePermissions } from "@/admin/actions/invites";
-import type { InviteRole, Level, Resource } from "@/admin/lib/permissions";
+import type {
+  InvitePermissions,
+  InviteRole,
+  Level,
+  Resource,
+} from "@/admin/lib/permissions";
 
 import { createInvite } from "@/admin/actions/invites";
-import { INVITE_ROLES, OVERRIDABLE, LEVEL_OPTIONS, Role } from "@/admin/lib/permissions";
+import {
+  INVITE_ROLES,
+  isInviteRole,
+  isLevel,
+  OVERRIDABLE,
+  LEVEL_OPTIONS,
+  Role,
+} from "@/admin/lib/permissions";
 import { LEVEL_META, SECTION_META } from "@/admin/lib/sections";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -57,7 +68,9 @@ export function InvitePermissionsDialog() {
         <Select
           value={role}
           onValueChange={(value) => {
-            setRole(value as InviteRole);
+            if (isInviteRole(value)) {
+              setRole(value);
+            }
           }}
         >
           <SelectTrigger className="w-40">
@@ -100,7 +113,9 @@ export function InvitePermissionsDialog() {
                     <Select
                       value={perms[resource] ?? "inherit"}
                       onValueChange={(v) => {
-                        setPerm(resource, v as Level | "inherit");
+                        if (v === "inherit" || isLevel(v)) {
+                          setPerm(resource, v);
+                        }
                       }}
                     >
                       <SelectTrigger className="w-32">

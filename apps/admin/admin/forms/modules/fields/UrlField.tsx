@@ -94,7 +94,7 @@ export function UrlField({
                 sizes="100vw"
                 className="h-auto w-full object-contain"
                 onError={(e) => {
-                  (e.target as HTMLImageElement).alt = "Failed to load image";
+                  e.currentTarget.alt = "Failed to load image";
                 }}
               />
             </div>

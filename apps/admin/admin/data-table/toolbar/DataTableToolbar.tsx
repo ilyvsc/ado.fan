@@ -126,7 +126,7 @@ export function DataTableToolbar<TData>({
         )}
 
         <DataTableColumnToggle
-          table={table as Table<unknown>}
+          table={table}
           lockedColumnIds={lockedColumnIds}
           onResetAction={onResetPreferences}
           onReorderAction={onReorderColumns ?? (() => undefined)}

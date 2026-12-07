@@ -1,6 +1,5 @@
 "use client";
 
-import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "@refinedev/react-hook-form";
 import { Disc3 } from "lucide-react";
 import Image from "next/image";
@@ -138,7 +137,7 @@ export function AlbumForm({ action, id }: { action: "create" | "edit"; id?: stri
         router.refresh();
       },
     },
-    resolver: toFieldValuesResolver(zodResolver(albumFormSchema)),
+    resolver: toFieldValuesResolver(albumFormSchema),
     defaultValues: {
       credits: { credits: [] },
       externalLinks: [],

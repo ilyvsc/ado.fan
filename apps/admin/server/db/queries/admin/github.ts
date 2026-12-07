@@ -1,4 +1,12 @@
+import { z } from "zod";
+
 import { prisma } from "@/prisma/client";
+
+const GithubProfileSchema = z.object({
+  name: z.string().nullish(),
+  login: z.string().nullish(),
+  avatar_url: z.string().nullish(),
+});
 
 /** Refreshes name/username/avatar from GitHub onto the linked user. */
 export async function syncGithubProfile(
@@ -21,11 +29,11 @@ export async function syncGithubProfile(
       return;
     }
 
-    const profile = (await response.json()) as {
-      name?: string;
-      login?: string;
-      avatar_url?: string;
-    };
+    const parsed = GithubProfileSchema.safeParse(await response.json());
+    if (!parsed.success) {
+      return;
+    }
+    const profile = parsed.data;
 
     await prisma.user.update({
       where: { id: userId },

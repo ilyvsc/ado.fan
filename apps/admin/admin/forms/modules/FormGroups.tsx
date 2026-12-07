@@ -1,3 +1,5 @@
+import type { Control } from "react-hook-form";
+
 import type { FieldGroup } from "@/admin/types/forms";
 
 import { cn } from "@/lib/utils";
@@ -12,7 +14,7 @@ export function FormGroup({
   schema,
 }: {
   group: FieldGroup;
-  control: unknown;
+  control: Control;
   schema?: ParseableSchema;
 }) {
   const explicitCols = group.cols;
@@ -93,7 +95,7 @@ export function GroupsLayout({
   columns = 1,
 }: {
   groups: Array<FieldGroup>;
-  control: unknown;
+  control: Control;
   schema?: ParseableSchema;
   columns?: 1 | 2;
 }) {

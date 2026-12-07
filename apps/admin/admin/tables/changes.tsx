@@ -160,6 +160,7 @@ const columns: Array<ColumnDef<ChangeRow>> = [
 export const changesTableConfig: ClientTableConfig<ChangeRow> = {
   tableId: "changes",
   columns,
+  getSubRows: (row) => row.children,
   emptyMessage: "No changes found.",
   buildFilters: (rows) => [
     userSelectFilter(

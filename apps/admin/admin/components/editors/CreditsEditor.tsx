@@ -6,8 +6,6 @@ import { Code, Plus, Trash2 } from "lucide-react";
 import { useState } from "react";
 import { useFieldArray } from "react-hook-form";
 
-import type { SongFormValues } from "@/admin/schemas/songs";
-
 import { JsonEditor, serialize } from "@/admin/components/editors/JsonEditor";
 import {
   ADD_BUTTON,
@@ -24,13 +22,7 @@ import { Input } from "@/components/ui/input";
 import { TypographyMuted } from "@/components/ui/typography";
 import { cn } from "@/lib/utils";
 
-function EntityFields({
-  roleIndex,
-  control,
-}: {
-  roleIndex: number;
-  control: Control<SongFormValues>;
-}) {
+function EntityFields({ roleIndex, control }: { roleIndex: number; control: Control }) {
   const { fields, append, remove } = useFieldArray({
     control,
     name: `credits.credits.${roleIndex}.entities`,
@@ -99,8 +91,7 @@ function EntityFields({
   );
 }
 
-export function CreditsEditor({ control: rawControl }: { control: unknown }) {
-  const control = rawControl as Control<SongFormValues>;
+export function CreditsEditor({ control }: { control: Control }) {
   const { fields, append, remove, replace } = useFieldArray({
     control,
     name: "credits.credits",
@@ -119,7 +110,7 @@ export function CreditsEditor({ control: rawControl }: { control: unknown }) {
 
   const exitJsonMode = () => {
     try {
-      const parsed = JSON.parse(jsonText) as Parameters<typeof replace>[0];
+      const parsed: unknown = JSON.parse(jsonText);
       if (!Array.isArray(parsed)) {
         throw new Error("Must be an array");
       }

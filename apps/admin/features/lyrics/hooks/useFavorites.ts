@@ -2,10 +2,10 @@
 
 import { useCallback, useMemo } from "react";
 
-import { useLocalStorage } from "./useLocalStorage";
+import { storedIdsSchema, useLocalStorage } from "./useLocalStorage";
 
 export function useFavorites() {
-  const [ids, setIds] = useLocalStorage<Array<string>>("ado-favorites", []);
+  const [ids, setIds] = useLocalStorage("ado-favorites", [], storedIdsSchema);
 
   const favoriteIds = useMemo(() => new Set(ids), [ids]);
 

@@ -40,6 +40,7 @@ export function DataTableClient<T extends { id: string }>({
     columns: config.columns,
     filters,
     defaultVisibility: config.defaultVisibility,
+    getSubRows: config.getSubRows,
   });
 
   const q = search.toLowerCase();

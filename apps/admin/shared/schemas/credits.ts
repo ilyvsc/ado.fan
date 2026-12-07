@@ -35,7 +35,7 @@ export function parseCredits(json: Prisma.JsonValue): Credits | null {
   const stringJson = z.string().safeParse(json);
   if (stringJson.success) {
     try {
-      return parseCredits(JSON.parse(stringJson.data) as Prisma.JsonValue);
+      return parseCredits(z.json().parse(JSON.parse(stringJson.data)));
     } catch {
       return null;
     }

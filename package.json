@@ -10,7 +10,7 @@
     "dev:landing": "bun run --cwd apps/landing dev",
     "dev:admin": "bun run --cwd apps/admin dev",
     "typecheck": "bun run --cwd apps/landing typecheck && bun run --cwd apps/admin typecheck",
-    "test": "bun test apps/landing/tests scripts && node --test tools/anti-slop/rules/*.test.ts",
+    "test": "bun test apps/landing/tests apps/admin/tests scripts && node --test tools/anti-slop/rules/*.test.ts",
     "lint": "oxlint --deny-warnings .",
     "format": "oxfmt .",
     "check": "bun run content:pull && bun run --cwd apps/landing sync && oxfmt --check . && oxlint --deny-warnings . && bun run typecheck && bun run test && bun run --cwd apps/landing build && bun scripts/check-site.ts && bun scripts/check-urls.ts"

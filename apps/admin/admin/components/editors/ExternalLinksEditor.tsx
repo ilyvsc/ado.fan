@@ -29,6 +29,7 @@ import {
 } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
 import { TypographyMuted } from "@/components/ui/typography";
+import { isString } from "@/lib/guards";
 import { cn } from "@/lib/utils";
 
 const LINK_TYPES = [
@@ -59,12 +60,16 @@ function LinkRow({
   index: number;
   onRemove: () => void;
 }) {
-  const type = useWatch({ control, name: `${fieldName}.${index}.type` }) as
-    | string
-    | undefined;
-  const value = useWatch({ control, name: `${fieldName}.${index}.value` }) as
-    | string
-    | undefined;
+  const watchedType: unknown = useWatch({
+    control,
+    name: `${fieldName}.${index}.type`,
+  });
+  const watchedValue: unknown = useWatch({
+    control,
+    name: `${fieldName}.${index}.value`,
+  });
+  const type = isString(watchedType) ? watchedType : undefined;
+  const value = isString(watchedValue) ? watchedValue : undefined;
 
   const watchHref =
     (type === "youtubeVideo" || type === "nicoVideo") && value
@@ -90,10 +95,7 @@ function LinkRow({
           name={`${fieldName}.${index}.type`}
           render={({ field }) => (
             <FormItem className="w-36 shrink-0 space-y-0">
-              <Select
-                onValueChange={field.onChange}
-                value={(field.value as string | null) ?? ""}
-              >
+              <Select onValueChange={field.onChange} value={String(field.value ?? "")}>
                 <FormControl>
                   <SelectTrigger
                     className={cn(BASE_INPUT, "flex items-center justify-between")}
@@ -126,7 +128,7 @@ function LinkRow({
                 <Input
                   placeholder={valuePlaceholder(type)}
                   {...field}
-                  value={(field.value as string | null) ?? ""}
+                  value={String(field.value ?? "")}
                   className={BASE_INPUT}
                 />
               </FormControl>
@@ -168,7 +170,7 @@ function LinkRow({
                 <Input
                   placeholder="Display name shown to visitors"
                   {...field}
-                  value={(field.value as string | null) ?? ""}
+                  value={String(field.value ?? "")}
                   className={BASE_INPUT}
                 />
               </FormControl>
@@ -186,7 +188,7 @@ function LinkRow({
                 <Textarea
                   placeholder="Short note or context about this link"
                   {...field}
-                  value={(field.value as string | null) ?? ""}
+                  value={String(field.value ?? "")}
                   className={cn(BASE_INPUT, "h-auto resize-none py-1.5")}
                   rows={2}
                 />
@@ -201,15 +203,11 @@ function LinkRow({
 }
 
 interface ExternalLinksEditorProps {
-  control: unknown;
+  control: Control;
   fieldName: string;
 }
 
-export function ExternalLinksEditor({
-  control: rawControl,
-  fieldName,
-}: ExternalLinksEditorProps) {
-  const control = rawControl as Control;
+export function ExternalLinksEditor({ control, fieldName }: ExternalLinksEditorProps) {
   const { fields, append, remove, replace } = useFieldArray({
     control,
     name: fieldName,
@@ -228,7 +226,7 @@ export function ExternalLinksEditor({
 
   const exitJsonMode = () => {
     try {
-      const parsed = JSON.parse(jsonText) as Array<unknown>;
+      const parsed: unknown = JSON.parse(jsonText);
       if (!Array.isArray(parsed)) {
         throw new Error("Must be an array");
       }

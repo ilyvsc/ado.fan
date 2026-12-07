@@ -5,6 +5,10 @@ if (!cdn) {
   throw new Error("NEXT_PUBLIC_CDN_URL is not defined");
 }
 const r2 = new URL(cdn);
+if (r2.protocol !== "http:" && r2.protocol !== "https:") {
+  throw new Error("NEXT_PUBLIC_CDN_URL must use http or https");
+}
+const r2Protocol = r2.protocol === "http:" ? "http" : "https";
 
 const nextConfig: NextConfig = {
   allowedDevOrigins: ["10.0.0.*", "localhost"],
@@ -14,7 +18,7 @@ const nextConfig: NextConfig = {
   images: {
     remotePatterns: [
       {
-        protocol: r2.protocol.replace(":", "") as "http" | "https",
+        protocol: r2Protocol,
         hostname: r2.hostname,
       },
     ],

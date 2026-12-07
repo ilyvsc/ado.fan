@@ -29,17 +29,16 @@ export function RenderField({
   schema,
 }: {
   field: FieldConfig;
-  control: unknown;
+  control: Control;
   schema?: ParseableSchema;
 }) {
   const name: Path<FieldValues> = field.name;
   const required = field.optional ? false : isFieldRequired(schema, name);
-  const typedControl = control as Control;
   const placeholder = getPlaceholder(field);
 
   return (
     <FormField
-      control={typedControl}
+      control={control}
       name={name}
       render={({ field: rhfField, fieldState }) => {
         const invalid = !!fieldState.error;

@@ -25,10 +25,10 @@ export function AdminFormTabs({
   schema,
 }: {
   tabs: Array<TabConfig>;
-  control: unknown;
+  control: Control;
   schema?: ParseableSchema;
 }) {
-  const { errors } = useFormState({ control: control as Control });
+  const { errors } = useFormState({ control });
 
   return (
     <Tabs

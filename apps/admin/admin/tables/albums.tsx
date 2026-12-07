@@ -67,16 +67,20 @@ const columns: Array<ColumnDef<AlbumRow>> = [
     header: "Tracks",
     size: 20,
     accessorFn: (row) => row._count.tracks,
-    cell: ({ getValue }) => <CountCell count={getValue() as number} icon={Music} />,
+    cell: ({ row }) => <CountCell count={row.original._count.tracks} icon={Music} />,
   },
   {
     accessorKey: "externalLinks",
     enableResizing: false,
     enableSorting: false,
     header: "Ext. Links",
-    cell: ({ getValue }) => (
+    cell: ({ row }) => (
       <CountCell
-        count={((getValue() as Array<unknown> | null) ?? []).length}
+        count={
+          Array.isArray(row.original.externalLinks)
+            ? row.original.externalLinks.length
+            : 0
+        }
         icon={Link2}
       />
     ),
@@ -86,7 +90,7 @@ const columns: Array<ColumnDef<AlbumRow>> = [
     enableResizing: false,
     enableSorting: false,
     header: "Cover",
-    cell: ({ getValue }) => <CoverCell url={getValue() as string} />,
+    cell: ({ row }) => <CoverCell url={row.original.coverArt} />,
   },
 ];
 

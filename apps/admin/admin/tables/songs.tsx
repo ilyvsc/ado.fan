@@ -69,7 +69,7 @@ const columns: Array<ColumnDef<SongRow>> = [
     enableResizing: false,
     enableSorting: false,
     header: "Albums",
-    cell: ({ getValue }) => <CountCell count={getValue() as number} icon={Disc3} />,
+    cell: ({ row }) => <CountCell count={row.original._count.albumTracks} icon={Disc3} />,
   },
   {
     id: "lyricsCount",
@@ -77,16 +77,20 @@ const columns: Array<ColumnDef<SongRow>> = [
     enableResizing: false,
     enableSorting: false,
     header: "Lyrics",
-    cell: ({ getValue }) => <CountCell count={getValue() as number} icon={Languages} />,
+    cell: ({ row }) => <CountCell count={row.original._count.lyrics} icon={Languages} />,
   },
   {
     accessorKey: "externalLinks",
     enableResizing: false,
     enableSorting: false,
     header: "Ext. Links",
-    cell: ({ getValue }) => (
+    cell: ({ row }) => (
       <CountCell
-        count={((getValue() as Array<unknown> | null) ?? []).length}
+        count={
+          Array.isArray(row.original.externalLinks)
+            ? row.original.externalLinks.length
+            : 0
+        }
         icon={Link2}
       />
     ),
@@ -105,14 +109,14 @@ const columns: Array<ColumnDef<SongRow>> = [
     enableResizing: false,
     enableSorting: false,
     header: "Theme Color",
-    cell: ({ getValue }) => <ColorCell value={getValue() as string | null} />,
+    cell: ({ row }) => <ColorCell value={row.original.themeColor} />,
   },
   {
     accessorKey: "coverArt",
     enableResizing: false,
     enableSorting: false,
     header: "Cover",
-    cell: ({ getValue }) => <CoverCell url={getValue() as string} />,
+    cell: ({ row }) => <CoverCell url={row.original.coverArt} />,
   },
 ];
 

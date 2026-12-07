@@ -3,7 +3,7 @@
 import type { Level, Override, Resource } from "@/admin/lib/permissions";
 
 import { getSessionIdentity, requireSuperadmin } from "@/admin/auth/guard";
-import { effectiveLevel, OVERRIDABLE, RESOURCES, Role } from "@/admin/lib/permissions";
+import { effectiveLevels, isResource, OVERRIDABLE, Role } from "@/admin/lib/permissions";
 import { dbListAllSessions, loadOverrides } from "@/db/queries/admin";
 import { prisma } from "@/prisma/client";
 
@@ -41,8 +41,11 @@ export async function listMembers(): Promise<Array<Member>> {
   });
   const overridesByUser = new Map<string, Array<Override>>();
   for (const p of perms) {
+    if (!isResource(p.resource)) {
+      continue;
+    }
     const list = overridesByUser.get(p.userId) ?? [];
-    list.push({ resource: p.resource as Resource, level: p.level });
+    list.push({ resource: p.resource, level: p.level });
     overridesByUser.set(p.userId, list);
   }
 
@@ -57,9 +60,7 @@ export async function listMembers(): Promise<Array<Member>> {
       createdAt: u.createdAt,
       updatedAt: u.updatedAt,
       sessionCount: u._count.sessions,
-      levels: Object.fromEntries(
-        RESOURCES.map((r) => [r, effectiveLevel(u.role, overrides, r)]),
-      ) as Record<Resource, Level>,
+      levels: effectiveLevels(u.role, overrides),
     };
   });
 }
@@ -142,9 +143,7 @@ export async function getMyResourceLevels(): Promise<Record<Resource, Level>> {
   }
   const overrides = await loadOverrides(user.id);
   const role = user.role ?? Role.contributor;
-  return Object.fromEntries(
-    RESOURCES.map((resource) => [resource, effectiveLevel(role, overrides, resource)]),
-  ) as Record<Resource, Level>;
+  return effectiveLevels(role, overrides);
 }
 
 export async function deleteMyAccount() {

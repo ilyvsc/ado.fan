@@ -1,6 +1,18 @@
 import { useEffect, useState } from "react";
+import { z } from "zod";
 
 import type { SongListItem } from "@/types/song";
+
+const SongListSchema = z.array(
+  z.object({
+    id: z.string(),
+    title: z.object({ english: z.string(), japanese: z.string() }),
+    length: z.string(),
+    releaseDate: z.string(),
+    coverArt: z.string(),
+    themeColor: z.string().optional(),
+  }),
+);
 
 const SEARCH_DEBOUNCE_MS = 300;
 const MIN_QUERY_LENGTH = 2;
@@ -17,8 +29,8 @@ async function fetchSongSearch(
     throw new Error(String(res.status));
   }
 
-  const data: unknown = await res.json();
-  return Array.isArray(data) ? (data as Array<SongListItem>) : [];
+  const parsed = SongListSchema.safeParse(await res.json());
+  return parsed.success ? parsed.data : [];
 }
 
 export function useSongSearch(query: string) {

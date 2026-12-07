@@ -45,7 +45,7 @@ export function memberColumns({
       accessorKey: "id",
       header: "ID",
       enableSorting: false,
-      cell: ({ getValue }) => <ObfuscatedCell value={getValue() as string} />,
+      cell: ({ row }) => <ObfuscatedCell value={row.original.id} />,
     },
     {
       id: "name",
@@ -67,9 +67,7 @@ export function memberColumns({
     {
       accessorKey: "email",
       header: "Email",
-      cell: ({ getValue }) => (
-        <ObfuscatedCell value={getValue() as string} variant="email" />
-      ),
+      cell: ({ row }) => <ObfuscatedCell value={row.original.email} variant="email" />,
     },
     {
       accessorKey: "role",

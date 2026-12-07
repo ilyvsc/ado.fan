@@ -13,6 +13,7 @@ import { TrackRecentlyViewed } from "@/features/lyrics/reader/components/TrackRe
 import { serializeLyricsToLanguages } from "@/features/lyrics/reader/utils/serializeLyrics";
 import { getContrastColor, getThemeSurface } from "@/lib/color";
 import { buildAlternates, buildUrl, durationToIso8601 } from "@/lib/metadata";
+import { cssVariables } from "@/lib/utils";
 import { prisma } from "@/prisma/client";
 
 export async function generateStaticParams() {
@@ -122,17 +123,15 @@ export default async function LyricsSongPage({
       />
       <div
         className="min-h-screen bg-background"
-        style={
-          {
-            "--theme-color": song.themeColor ?? "var(--color-background)",
-            "--theme-surface": song.themeColor
-              ? getThemeSurface(song.themeColor)
-              : "var(--color-background)",
-            "--theme-contrast": song.themeColor
-              ? getContrastColor(song.themeColor)
-              : "var(--color-foreground)",
-          } as React.CSSProperties
-        }
+        style={cssVariables({
+          "--theme-color": song.themeColor ?? "var(--color-background)",
+          "--theme-surface": song.themeColor
+            ? getThemeSurface(song.themeColor)
+            : "var(--color-background)",
+          "--theme-contrast": song.themeColor
+            ? getContrastColor(song.themeColor)
+            : "var(--color-foreground)",
+        })}
       >
         <TrackRecentlyViewed songId={song.id} />
         <SongLyricsHeader song={song} albums={albums} />

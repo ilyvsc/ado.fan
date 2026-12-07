@@ -3,21 +3,24 @@
 import { cookies } from "next/headers";
 import { randomBytes } from "node:crypto";
 
-import type { InviteRole, Level, Resource } from "@/admin/lib/permissions";
+import type { InvitePermissions, InviteRole, Level } from "@/admin/lib/permissions";
 
 import { requireSuperadmin } from "@/admin/auth/guard";
 import { INVITE_COOKIE } from "@/admin/auth/server";
-import { OVERRIDABLE, PermissionLevel, Role } from "@/admin/lib/permissions";
+import {
+  OVERRIDABLE,
+  parseInvitePermissions,
+  PermissionLevel,
+  Role,
+} from "@/admin/lib/permissions";
 import { prisma } from "@/prisma/client";
-
-export type InvitePermissions = Partial<Record<Resource, Level>>;
 
 export type InviteStatus = "active" | "used" | "revoked" | "expired";
 
 export interface InviteRecord {
   id: string;
   token: string;
-  role: InviteRole;
+  role: Role;
   email: string | null;
   createdById: string;
   createdByName: string;
@@ -29,7 +32,7 @@ export interface InviteRecord {
   usedById: string | null;
   usedByName: string | null;
   usedByImage: string | null;
-  permissions: Partial<Record<Resource, Level>> | null;
+  permissions: InvitePermissions | null;
 }
 
 function inviteStatus(i: {
@@ -103,7 +106,7 @@ export async function listInvites(): Promise<Array<InviteRecord>> {
     return {
       id: i.id,
       token: i.token,
-      role: i.role as InviteRole,
+      role: i.role,
       email: i.email,
       createdById: i.invitedBy,
       createdByName: creator?.name ?? "-",
@@ -115,7 +118,7 @@ export async function listInvites(): Promise<Array<InviteRecord>> {
       usedById: i.usedBy ?? null,
       usedByName: usedByUser?.name ?? null,
       usedByImage: usedByUser?.image ?? null,
-      permissions: i.permissions as Partial<Record<Resource, Level>> | null,
+      permissions: i.permissions === null ? null : parseInvitePermissions(i.permissions),
     };
   });
 }

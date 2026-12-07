@@ -17,6 +17,10 @@ const providers: Record<
   email: { label: "Email", icon: Mail },
 };
 
+function isProvider(value: string): value is Provider {
+  return Object.hasOwn(providers, value);
+}
+
 export function ProviderBadgeCell({
   value,
   className,
@@ -24,8 +28,9 @@ export function ProviderBadgeCell({
   value: string;
   className?: string;
 }) {
-  const provider = providers[value.toLowerCase() as Provider];
-  const Icon = provider.icon;
+  const key = value.toLowerCase();
+  const provider = isProvider(key) ? providers[key] : null;
+  const Icon = provider?.icon;
 
   return (
     <span
@@ -34,8 +39,8 @@ export function ProviderBadgeCell({
         className,
       )}
     >
-      <Icon className="size-3.5 shrink-0" />
-      <span>{provider.label}</span>
+      {Icon && <Icon className="size-3.5 shrink-0" />}
+      <span>{provider?.label ?? value}</span>
     </span>
   );
 }

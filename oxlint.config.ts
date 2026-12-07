@@ -36,8 +36,13 @@ export default defineConfig({
     {
       files: ["apps/admin/**"],
       rules: {
-        "typescript/no-unsafe-type-assertion": "off",
         "eslint/no-console": ["error", { allow: ["error", "warn"] }],
+      },
+    },
+    {
+      files: ["apps/admin/admin/provider.ts"],
+      rules: {
+        "typescript/no-unsafe-type-assertion": "off",
       },
     },
     {

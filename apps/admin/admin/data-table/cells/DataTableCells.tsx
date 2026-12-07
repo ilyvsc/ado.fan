@@ -6,6 +6,7 @@ import Link from "next/link";
 import React, { useState } from "react";
 
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { isDateInput, isTextLike } from "@/lib/guards";
 import { cn } from "@/lib/utils";
 
 interface CellProps {
@@ -16,7 +17,7 @@ interface CellProps {
 export function TextCell({ value, className }: CellProps) {
   return (
     <span className={cn("truncate text-sm text-muted-foreground", className)}>
-      {value as string}
+      {isTextLike(value) ? value : null}
     </span>
   );
 }
@@ -32,13 +33,14 @@ export function BoldCell({ value, className }: CellProps) {
 }
 
 export function DateCell({ value, className }: CellProps) {
-  const formatted = value
-    ? new Date(value as string).toLocaleDateString("en-US", {
-        year: "numeric",
-        month: "long",
-        day: "numeric",
-      })
-    : "-";
+  const formatted =
+    isDateInput(value) && value
+      ? new Date(value).toLocaleDateString("en-US", {
+          year: "numeric",
+          month: "long",
+          day: "numeric",
+        })
+      : "-";
 
   return <TextCell value={formatted} className={cn("tabular-nums", className)} />;
 }
@@ -51,7 +53,7 @@ export function BadgeCell({ value, className }: CellProps) {
         className,
       )}
     >
-      {value as string}
+      {isTextLike(value) ? value : null}
     </span>
   );
 }
@@ -126,11 +128,11 @@ export function DateTimeCell({
 }) {
   const [now] = useState(() => new Date());
 
-  if (!value) {
+  if (!isDateInput(value) || !value) {
     return <NullCell className={className} />;
   }
 
-  const date = new Date(value as string | Date);
+  const date = new Date(value);
   const expired = highlightExpired && date < now;
 
   return (

@@ -15,6 +15,36 @@ export const ExternalLinksSchema = z.array(ExternalLinkSchema).default([]);
 
 export type ExternalLinks = z.infer<typeof ExternalLinksSchema>;
 
+type JsonColumnValue =
+  | string
+  | number
+  | boolean
+  | null
+  | Array<JsonColumnValue>
+  | { [key: string]: JsonColumnValue | undefined };
+
+const JsonColumnValueSchema: z.ZodType<JsonColumnValue> = z.lazy(() =>
+  z.union([
+    z.string(),
+    z.number(),
+    z.boolean(),
+    z.null(),
+    z.array(JsonColumnValueSchema),
+    z.record(z.string(), JsonColumnValueSchema.optional()),
+  ]),
+);
+
+const JsonColumnSchema = z.array(JsonColumnValueSchema);
+
+export function toExternalLinksColumn(
+  links: Array<unknown> | undefined,
+): Prisma.InputJsonValue | undefined {
+  if (links === undefined) {
+    return undefined;
+  }
+  return JsonColumnSchema.parse(links);
+}
+
 export function parseExternalLinks(json: Prisma.JsonValue): ExternalLinks {
   if (json === null || json === undefined) {
     return [];

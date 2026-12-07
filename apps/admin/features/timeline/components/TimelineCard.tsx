@@ -1,7 +1,5 @@
 "use client";
 
-import type { CSSProperties } from "react";
-
 import { useGSAP } from "@gsap/react";
 import gsap from "gsap";
 import { Music, Play, X } from "lucide-react";
@@ -12,7 +10,7 @@ import { createPortal } from "react-dom";
 import type { Song } from "@/types/song";
 
 import { NicoNicoPlayer, YouTubePlayer } from "@/components/VideoPlayer";
-import { cn } from "@/lib/utils";
+import { cssVariables, cn } from "@/lib/utils";
 
 function ImmersivePlayer({
   song,
@@ -105,7 +103,7 @@ function ImmersivePlayer({
       }}
       onMouseMove={onMouseMove}
       className="fixed inset-0 z-50 m-0 h-full max-h-none w-full max-w-none overflow-hidden border-0 bg-transparent p-0 outline-none"
-      style={{ "--theme-color": song.themeColor } as CSSProperties}
+      style={cssVariables({ "--theme-color": song.themeColor })}
     >
       <div
         ref={scopeRef}
@@ -215,7 +213,8 @@ export function SongCard({ song }: { song: Song }) {
 
   useEffect(() => {
     const handlePlay = (e: Event) => {
-      if ((e as CustomEvent).detail !== song.id) {
+      const playingId: unknown = "detail" in e ? e.detail : undefined;
+      if (playingId !== song.id) {
         setExpandedState(false);
       }
     };
@@ -231,7 +230,7 @@ export function SongCard({ song }: { song: Song }) {
         ref={containerRef}
         data-song-card
         className="group relative isolate flex w-full flex-col items-start md:w-2xl"
-        style={{ "--theme-color": song.themeColor } as CSSProperties}
+        style={cssVariables({ "--theme-color": song.themeColor })}
       >
         <button
           type="button"

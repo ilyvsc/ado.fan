@@ -6,7 +6,9 @@ import { X } from "lucide-react";
 
 import type { ActiveFilterValue, FilterDef } from "@/admin/types/filters";
 
+import { isNumberRange } from "@/admin/lib/filters";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { isBoolean, isString } from "@/lib/guards";
 import { cn } from "@/lib/utils";
 
 export function isFilterActive(value: ActiveFilterValue) {
@@ -170,7 +172,7 @@ export function FilterControl({
       return (
         <SelectFilter
           def={def}
-          value={(value as string | null) ?? null}
+          value={isString(value) ? value : null}
           onChange={onChange}
           onClear={onClear}
         />
@@ -180,7 +182,7 @@ export function FilterControl({
         <SwitchFilter
           label={def.label}
           icon={def.icon}
-          value={(value as boolean | null) ?? null}
+          value={isBoolean(value) ? value : null}
           onChange={(v) => {
             if (v === null) {
               onClear();
@@ -194,7 +196,7 @@ export function FilterControl({
       return (
         <YearRangeFilter
           def={def}
-          value={value as [number, number] | null}
+          value={isNumberRange(value) ? value : null}
           onChange={onChange}
           onClear={onClear}
         />

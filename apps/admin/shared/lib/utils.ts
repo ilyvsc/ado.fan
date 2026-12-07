@@ -1,4 +1,5 @@
 import type { ClassValue } from "clsx";
+import type { CSSProperties } from "react";
 
 import { clsx } from "clsx";
 import { twMerge } from "tailwind-merge";
@@ -18,6 +19,12 @@ import { twMerge } from "tailwind-merge";
  * cn("btn", isActive && "btn-active") // => "btn btn-active"
  *
  */
+type CssVariables = Record<`--${string}`, string | undefined>;
+
+export function cssVariables(variables: CssVariables): CSSProperties & CssVariables {
+  return variables;
+}
+
 export function cn(...inputs: Array<ClassValue>) {
   return twMerge(clsx(inputs));
 }

@@ -5,7 +5,7 @@ import { headers } from "next/headers";
 import type { Action, Resource } from "@/admin/lib/permissions";
 
 import { auth } from "@/admin/auth/server";
-import { can, Role } from "@/admin/lib/permissions";
+import { can, isRole, resolveRole, Role } from "@/admin/lib/permissions";
 import { loadOverrides } from "@/db/queries/admin";
 
 const devBypass = process.env.ADMIN_DEV_BYPASS === "allow";
@@ -35,7 +35,7 @@ async function getSessionIdentity() {
   if (!user) {
     return null;
   }
-  return { id: user.id, role: user.role as Role | null };
+  return { id: user.id, role: isRole(user.role) ? user.role : null };
 }
 
 async function getVerifiedSessionUser() {
@@ -70,7 +70,7 @@ async function requireResource(resource: Resource, action: Action) {
   }
 
   const overrides = await loadOverrides(user.id);
-  if (!can(user.role as Role, overrides, resource, action)) {
+  if (!can(resolveRole(user.role), overrides, resource, action)) {
     throw new Error(`Forbidden: ${action} ${resource}.`);
   }
   return user;

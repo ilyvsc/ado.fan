@@ -1,4 +1,7 @@
-import type { FieldValues, Path, Resolver, ResolverOptions } from "react-hook-form";
+import type { FieldValues, Path, Resolver } from "react-hook-form";
+import type { z } from "zod";
+
+import { zodResolver } from "@hookform/resolvers/zod";
 
 export type ParseableSchema = Record<string, { isOptional?: () => boolean } | undefined>;
 
@@ -12,11 +15,10 @@ export function isFieldRequired<T extends FieldValues>(
   return !schema[name as string]?.isOptional?.();
 }
 
-export function toFieldValuesResolver<T extends FieldValues>(
-  resolver: Resolver<T>,
+export function toFieldValuesResolver(
+  schema: z.ZodType<FieldValues, FieldValues>,
 ): Resolver {
-  return (values, context, options) =>
-    resolver(values as T, context, options as ResolverOptions<T>);
+  return zodResolver(schema);
 }
 
 export function isNumericFilterValue(value: unknown): value is number {

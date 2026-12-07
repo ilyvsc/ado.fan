@@ -9,6 +9,7 @@ import { PermissionsDialog } from "@/admin/components/dialogs/MemberPermissionsD
 import { MemberSessionsDialog } from "@/admin/components/dialogs/MemberSessionsDialog";
 import {
   INVITE_ROLES,
+  isInviteRole,
   OVERRIDABLE,
   PermissionLevel,
   Role,
@@ -52,7 +53,9 @@ export function RoleCell({
       value={member.role}
       disabled={pending}
       onValueChange={(value) => {
-        onChangeRoleAction(member.id, value as InviteRole);
+        if (isInviteRole(value)) {
+          onChangeRoleAction(member.id, value);
+        }
       }}
     >
       <SelectTrigger

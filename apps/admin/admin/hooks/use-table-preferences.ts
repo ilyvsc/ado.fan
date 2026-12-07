@@ -4,11 +4,14 @@ import type { VisibilityState } from "@tanstack/react-table";
 
 import { functionalUpdate } from "@tanstack/react-table";
 import { useRef, useSyncExternalStore } from "react";
+import { z } from "zod";
 
-interface TablePreferences {
-  columnVisibility: VisibilityState;
-  columnOrder: Array<string>;
-}
+const TablePreferencesSchema = z.object({
+  columnVisibility: z.record(z.string(), z.boolean()).optional(),
+  columnOrder: z.array(z.string()).optional(),
+});
+
+type TablePreferences = z.infer<typeof TablePreferencesSchema>;
 
 function getKey(tableId: string) {
   return `table-prefs:${tableId}`;
@@ -17,7 +20,7 @@ function getKey(tableId: string) {
 function readPrefs(tableId: string): Partial<TablePreferences> {
   try {
     const raw = localStorage.getItem(getKey(tableId));
-    return raw ? (JSON.parse(raw) as Partial<TablePreferences>) : {};
+    return raw ? TablePreferencesSchema.parse(JSON.parse(raw)) : {};
   } catch {
     return {};
   }
@@ -63,7 +66,7 @@ export function useTablePreferences(
         return cacheRef.current.prefs;
       }
       const prefs: Partial<TablePreferences> = raw
-        ? (JSON.parse(raw) as Partial<TablePreferences>)
+        ? TablePreferencesSchema.parse(JSON.parse(raw))
         : {};
       cacheRef.current = { raw, prefs };
       return prefs;

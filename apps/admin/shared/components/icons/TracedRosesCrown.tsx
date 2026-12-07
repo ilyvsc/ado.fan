@@ -29,8 +29,8 @@ export function TracedRosesCrown({ className }: { className?: string }) {
         stroke: "currentColor",
         strokeWidth: 4,
         strokeOpacity: 1,
-        strokeDasharray: (_, el) => (el as SVGPathElement).getTotalLength(),
-        strokeDashoffset: (_, el) => (el as SVGPathElement).getTotalLength(),
+        strokeDasharray: (index) => paths[index]?.getTotalLength() ?? 0,
+        strokeDashoffset: (index) => paths[index]?.getTotalLength() ?? 0,
       });
 
       const tl = gsap.timeline({

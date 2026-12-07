@@ -1,8 +1,11 @@
 "use client";
 
 import { useCallback, useMemo, useState, useSyncExternalStore } from "react";
+import { z } from "zod";
 
-function readStorage<T>(key: string, fallback: T): T {
+export const storedIdsSchema = z.array(z.string());
+
+function readStorage<T>(key: string, fallback: T, schema: z.ZodType<T>): T {
   if (typeof window === "undefined") {
     return fallback;
   }
@@ -11,7 +14,7 @@ function readStorage<T>(key: string, fallback: T): T {
     if (!raw) {
       return fallback;
     }
-    return JSON.parse(raw) as T;
+    return schema.parse(JSON.parse(raw));
   } catch {
     return fallback;
   }
@@ -27,6 +30,7 @@ function subscribe(callback: () => void) {
 export function useLocalStorage<T>(
   key: string,
   fallback: T,
+  schema: z.ZodType<T>,
 ): [T, (updater: (prev: T) => T) => void] {
   const [stableFallback] = useState(fallback);
 
@@ -38,19 +42,19 @@ export function useLocalStorage<T>(
       return stableFallback;
     }
     try {
-      return JSON.parse(raw) as T;
+      return schema.parse(JSON.parse(raw));
     } catch {
       return stableFallback;
     }
-  }, [raw, stableFallback]);
+  }, [raw, stableFallback, schema]);
 
   const update = useCallback(
     (updater: (prev: T) => T) => {
-      const next = updater(readStorage(key, stableFallback));
+      const next = updater(readStorage(key, stableFallback, schema));
       localStorage.setItem(key, JSON.stringify(next));
       window.dispatchEvent(new StorageEvent("storage", { key }));
     },
-    [key, stableFallback],
+    [key, stableFallback, schema],
   );
 
   return [value, update];

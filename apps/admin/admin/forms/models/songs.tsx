@@ -1,6 +1,5 @@
 "use client";
 
-import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "@refinedev/react-hook-form";
 import { useRouter } from "next/navigation";
 import { useMemo } from "react";
@@ -35,7 +34,7 @@ export function SongForm({ action, id }: { action: "create" | "edit"; id?: strin
         router.refresh();
       },
     },
-    resolver: toFieldValuesResolver(zodResolver(songFormSchema)),
+    resolver: toFieldValuesResolver(songFormSchema),
     defaultValues: {
       credits: { credits: [] },
       externalLinks: [],

@@ -1,3 +1,5 @@
+import { z } from "zod";
+
 export interface GitHubRepoStats {
   stars: number;
   forks: number;
@@ -30,7 +32,26 @@ export const githubLinks = {
   commits: `${GITHUB_REPO_URL}/commits/develop`,
 } as const;
 
-async function fetchGitHubJson<T>(url: string): Promise<T | null> {
+const RepositorySchema = z.object({
+  stargazers_count: z.number().optional(),
+  forks_count: z.number().optional(),
+  open_issues_count: z.number().optional(),
+  updated_at: z.string().nullable().optional(),
+});
+
+const ContributorsSchema = z.array(
+  z.object({
+    login: z.string().optional(),
+    avatar_url: z.string().optional(),
+    html_url: z.string().optional(),
+    contributions: z.number().optional(),
+  }),
+);
+
+async function fetchGitHubJson<Schema extends z.ZodType>(
+  url: string,
+  schema: Schema,
+): Promise<z.infer<Schema> | null> {
   try {
     const response = await fetch(url, {
       next: { revalidate: GITHUB_API_REVALIDATE_SECONDS },
@@ -41,19 +62,15 @@ async function fetchGitHubJson<T>(url: string): Promise<T | null> {
       return null;
     }
 
-    return (await response.json()) as T;
+    const parsed = schema.safeParse(await response.json());
+    return parsed.success ? parsed.data : null;
   } catch {
     return null;
   }
 }
 
 async function getRepositoryStats(): Promise<GitHubRepoStats | null> {
-  const repository = await fetchGitHubJson<{
-    stargazers_count?: number;
-    forks_count?: number;
-    open_issues_count?: number;
-    updated_at?: string | null;
-  }>(GITHUB_REPO_API_URL);
+  const repository = await fetchGitHubJson(GITHUB_REPO_API_URL, RepositorySchema);
 
   if (!repository) {
     return null;
@@ -68,16 +85,12 @@ async function getRepositoryStats(): Promise<GitHubRepoStats | null> {
 }
 
 async function getRepositoryContributors(): Promise<Array<GitHubContributor>> {
-  const contributors = await fetchGitHubJson<
-    Array<{
-      login?: string;
-      avatar_url?: string;
-      html_url?: string;
-      contributions?: number;
-    }>
-  >(`${GITHUB_REPO_API_URL}/contributors?per_page=6`);
+  const contributors = await fetchGitHubJson(
+    `${GITHUB_REPO_API_URL}/contributors?per_page=6`,
+    ContributorsSchema,
+  );
 
-  if (!Array.isArray(contributors)) {
+  if (!contributors) {
     return [];
   }
 

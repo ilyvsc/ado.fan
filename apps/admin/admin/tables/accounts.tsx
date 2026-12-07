@@ -27,7 +27,7 @@ const columns: Array<ColumnDef<AdminAccount>> = [
     accessorKey: "id",
     header: "ID",
     enableSorting: false,
-    cell: ({ getValue }) => <ObfuscatedCell value={getValue() as string} />,
+    cell: ({ row }) => <ObfuscatedCell value={row.original.id} />,
   },
   {
     id: "userName",
@@ -47,21 +47,19 @@ const columns: Array<ColumnDef<AdminAccount>> = [
     header: "Account ID",
     maxSize: 36,
     enableSorting: false,
-    cell: ({ getValue }) => <ObfuscatedCell value={getValue() as string} />,
+    cell: ({ row }) => <ObfuscatedCell value={row.original.accountId} />,
   },
   {
     id: "email",
     accessorKey: "userEmail",
     header: "Email",
-    cell: ({ getValue }) => (
-      <ObfuscatedCell value={getValue() as string} variant="email" />
-    ),
+    cell: ({ row }) => <ObfuscatedCell value={row.original.userEmail} variant="email" />,
   },
   {
     maxSize: 36,
     accessorKey: "providerId",
     header: "Provider",
-    cell: ({ getValue }) => <ProviderBadgeCell value={getValue() as string} />,
+    cell: ({ row }) => <ProviderBadgeCell value={row.original.providerId} />,
   },
   {
     accessorKey: "scope",

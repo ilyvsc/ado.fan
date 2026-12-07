@@ -8,7 +8,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Separator } from "@/components/ui/separator";
-import { isString } from "@/lib/guards";
+import { isElement, isString } from "@/lib/guards";
 import { cn } from "@/lib/utils";
 
 interface Props<T> {
@@ -74,7 +74,9 @@ export function DataTableColumnToggle<T>({
         itemHeight,
         dropIndex: getDropIndex(e.clientY),
       });
-      (e.target as HTMLElement).setPointerCapture(e.pointerId);
+      if (isElement(e.target)) {
+        e.target.setPointerCapture(e.pointerId);
+      }
     },
     [getDropIndex],
   );

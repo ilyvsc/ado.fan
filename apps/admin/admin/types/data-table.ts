@@ -18,6 +18,7 @@ export interface ClientTableConfig<T extends { id: string }> {
   filter?: (row: T, ctx: RowFilterContext) => boolean;
   defaultVisibility?: VisibilityState;
   emptyMessage?: string;
+  getSubRows?: (row: T) => Array<T> | undefined;
 }
 
 export interface BulkAction<TData> {

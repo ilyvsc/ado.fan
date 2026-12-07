@@ -1,4 +1,4 @@
-import type { ChangeEvent, ChangeEventHandler, KeyboardEvent } from "react";
+import type { ChangeEvent, KeyboardEvent } from "react";
 
 import { format, isValid, parse } from "date-fns";
 import { CalendarIcon } from "lucide-react";
@@ -36,7 +36,7 @@ interface CalendarDropdownOption {
 
 interface CalendarDropdownProps {
   value?: string | number | ReadonlyArray<string>;
-  onChange?: ChangeEventHandler<HTMLSelectElement>;
+  onChange?(event: { target: { value: string } }): void;
   options?: Array<CalendarDropdownOption>;
   "aria-label"?: string;
 }
@@ -44,20 +44,12 @@ interface CalendarDropdownProps {
 const SEGMENT_CLS =
   "h-auto rounded-none border-0 bg-transparent p-0 text-center text-xs focus:outline-none focus-visible:ring-0 focus-visible:ring-offset-0 tabular-nums placeholder:text-muted-foreground/40 md:text-xs";
 
-function CalendarDropdown({
-  value,
-  onChange,
-  options,
-  "aria-label": ariaLabel,
-}: CalendarDropdownProps) {
+function CalendarDropdown(props: CalendarDropdownProps) {
+  const { value, options, "aria-label": ariaLabel } = props;
   return (
     <Select
       value={String(value)}
-      onValueChange={(val) =>
-        onChange?.({
-          target: { value: val },
-        } as ChangeEvent<HTMLSelectElement>)
-      }
+      onValueChange={(val) => props.onChange?.({ target: { value: val } })}
     >
       <SelectTrigger
         aria-label={ariaLabel}

@@ -21,7 +21,7 @@ const columns: Array<ColumnDef<AdminSession>> = [
     accessorKey: "id",
     header: "ID",
     enableSorting: false,
-    cell: ({ getValue }) => <ObfuscatedCell value={getValue() as string} />,
+    cell: ({ row }) => <ObfuscatedCell value={row.original.id} />,
   },
   {
     id: "userName",
@@ -40,30 +40,26 @@ const columns: Array<ColumnDef<AdminSession>> = [
     id: "email",
     accessorKey: "userEmail",
     header: "Email",
-    cell: ({ getValue }) => (
-      <ObfuscatedCell value={getValue() as string} variant="email" />
-    ),
+    cell: ({ row }) => <ObfuscatedCell value={row.original.userEmail} variant="email" />,
   },
   {
     accessorKey: "token",
     header: "Token",
     enableSorting: false,
-    cell: ({ getValue }) => (
-      <ObfuscatedCell value={getValue() as string} variant="secret" />
-    ),
+    cell: ({ row }) => <ObfuscatedCell value={row.original.token} variant="secret" />,
   },
   {
     accessorKey: "ipAddress",
     header: "IP Address",
-    cell: ({ getValue }) => (
-      <ObfuscatedCell value={getValue() as string | null} variant="ipaddress" />
+    cell: ({ row }) => (
+      <ObfuscatedCell value={row.original.ipAddress} variant="ipaddress" />
     ),
   },
   {
     accessorKey: "userAgent",
     header: "User Agent",
-    cell: ({ getValue }) => {
-      const userAgent = getValue() as string | null;
+    cell: ({ row }) => {
+      const userAgent = row.original.userAgent;
       return (
         <span
           className="truncate text-xs text-muted-foreground"

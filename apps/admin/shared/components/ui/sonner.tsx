@@ -6,12 +6,16 @@ import { Toaster as Sonner } from "sonner";
 
 type ToasterProps = React.ComponentProps<typeof Sonner>;
 
+function isToasterTheme(theme: string): theme is NonNullable<ToasterProps["theme"]> {
+  return theme === "light" || theme === "dark" || theme === "system";
+}
+
 const Toaster = ({ ...props }: ToasterProps) => {
   const { theme = "system" } = useTheme();
 
   return (
     <Sonner
-      theme={theme as ToasterProps["theme"]}
+      theme={isToasterTheme(theme) ? theme : "system"}
       gap={6}
       offset={24}
       icons={{

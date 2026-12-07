@@ -15,6 +15,7 @@ import {
 } from "@/db/queries/admin/albums";
 import { recordChange } from "@/db/queries/admin/changes";
 import { assertCredits, parseCredits } from "@/schemas/credits";
+import { toExternalLinksColumn } from "@/schemas/externalLinks";
 
 import type { ListFilter } from "../types/filters";
 
@@ -121,7 +122,7 @@ export async function adminCreateAlbum(data: AlbumFormValues) {
     type: data.type,
     coverArt: data.coverArt ?? null,
     credits: data.credits ? assertCredits(data.credits) : undefined,
-    externalLinks: data.externalLinks as Prisma.InputJsonValue | undefined,
+    externalLinks: toExternalLinksColumn(data.externalLinks),
   });
   await recordChange("album", album.id, user.id);
   invalidateContentTag("albums:list");
@@ -140,7 +141,7 @@ export async function adminUpdateAlbum(id: string, data: AlbumFormValues) {
     type: data.type,
     coverArt: data.coverArt ?? null,
     credits: data.credits ? assertCredits(data.credits) : undefined,
-    externalLinks: data.externalLinks as Prisma.InputJsonValue | undefined,
+    externalLinks: toExternalLinksColumn(data.externalLinks),
   });
   await recordChange("album", id, user.id);
   invalidateContentTag("albums:list");

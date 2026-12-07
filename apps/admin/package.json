@@ -10,7 +10,7 @@
     "lint": "oxlint",
     "lint:fix": "oxlint --fix",
     "format": "oxfmt --write",
-    "typecheck": "tsc --noEmit",
+    "typecheck": "tsc --noEmit && tsc --noEmit -p tests",
     "db:generate": "prisma generate",
     "db:deploy": "prisma migrate deploy",
     "db:dev": "prisma migrate dev",

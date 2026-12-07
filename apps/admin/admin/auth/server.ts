@@ -3,9 +3,7 @@ import { prismaAdapter } from "better-auth/adapters/prisma";
 import { APIError } from "better-auth/api";
 import { cookies } from "next/headers";
 
-import type { Level } from "@/admin/lib/permissions";
-
-import { OVERRIDABLE, PermissionLevel, Role } from "@/admin/lib/permissions";
+import { OVERRIDABLE, parseInvitePermissions, Role } from "@/admin/lib/permissions";
 import { dbGetUserRole, syncGithubProfile } from "@/db/queries/admin";
 import { prisma } from "@/prisma/client";
 
@@ -90,16 +88,14 @@ export const auth = betterAuth({
             })
             .catch(() => null);
 
-          const perms = invite?.permissions as Record<string, Level> | null;
-          if (!perms) {
+          if (!invite) {
             return;
           }
 
+          const perms = parseInvitePermissions(invite.permissions);
           const rows = OVERRIDABLE.flatMap((resource) => {
             const level = perms[resource];
-            return level && Object.values(PermissionLevel).includes(level)
-              ? [{ userId: user.id, resource, level }]
-              : [];
+            return level ? [{ userId: user.id, resource, level }] : [];
           });
 
           if (rows.length) {

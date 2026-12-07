@@ -8,7 +8,19 @@ import type {
   FilterDef,
 } from "@/admin/types/data-table";
 
-import { isString } from "@/lib/guards";
+import { isNumber, isString } from "@/lib/guards";
+
+export function isNumberRange(value: ActiveFilterValue): value is [number, number] {
+  return Array.isArray(value) && value.length === 2 && value.every(isNumber);
+}
+
+export function isStringRange(value: ActiveFilterValue): value is [string, string] {
+  return Array.isArray(value) && value.length === 2 && value.every(isString);
+}
+
+export function isStringList(value: ActiveFilterValue): value is Array<string> {
+  return Array.isArray(value) && value.every(isString);
+}
 
 export function matchesSearch(
   search: string,
@@ -65,7 +77,10 @@ export function filtersToCrud(
         }
         break;
       case "year-range": {
-        const [min, max] = value as [number, number];
+        if (!isNumberRange(value)) {
+          break;
+        }
+        const [min, max] = value;
         result.push(
           { field: def.field, operator: "gte", value: min },
           { field: def.field, operator: "lte", value: max },
@@ -73,7 +88,10 @@ export function filtersToCrud(
         break;
       }
       case "slider": {
-        const [min, max] = value as [number, number];
+        if (!isNumberRange(value)) {
+          break;
+        }
+        const [min, max] = value;
         result.push(
           { field: def.field, operator: "gte", value: min },
           { field: def.field, operator: "lte", value: max },
@@ -84,7 +102,10 @@ export function filtersToCrud(
         result.push({ field: def.field, operator: "eq", value });
         break;
       case "date-range": {
-        const [from, to] = value as [string, string];
+        if (!isStringRange(value)) {
+          break;
+        }
+        const [from, to] = value;
         if (from) {
           result.push({ field: def.field, operator: "gte", value: from });
         }
@@ -119,22 +140,31 @@ export function getFilterSummary(def: FilterDef, value: ActiveFilterValue): stri
       return def.options?.find((o) => o.value === value)?.label ?? String(value);
     case "multi-select":
     case "checkbox-group":
-      return (value as Array<string>).join(", ");
+      return isStringList(value) ? value.join(", ") : String(value);
     case "switch":
       return value ? "Yes" : "No";
     case "year-range": {
-      const [min, max] = value as [number, number];
+      if (!isNumberRange(value)) {
+        return String(value);
+      }
+      const [min, max] = value;
       return min === max ? String(min) : `${min}-${max}`;
     }
     case "slider": {
-      const [min, max] = value as [number, number];
+      if (!isNumberRange(value)) {
+        return String(value);
+      }
+      const [min, max] = value;
       const unit = (def as { unit?: string }).unit ?? "";
       return `${min}${unit}-${max}${unit}`;
     }
     case "date":
       return String(value);
     case "date-range": {
-      const [from, to] = value as [string, string];
+      if (!isStringRange(value)) {
+        return String(value);
+      }
+      const [from, to] = value;
       if (from && to) {
         return `${from} → ${to}`;
       }

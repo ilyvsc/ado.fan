@@ -60,6 +60,7 @@ interface UseAdminTableOptions<TData> {
   filters?: Array<FilterDef>;
   defaultVisibility?: VisibilityState;
   pageSize?: number;
+  getSubRows?: (row: TData) => Array<TData> | undefined;
 }
 
 export function useAdminTable<TData>({
@@ -68,6 +69,7 @@ export function useAdminTable<TData>({
   filters: filterDefs = [],
   defaultVisibility = {},
   pageSize = 20,
+  getSubRows,
 }: UseAdminTableOptions<TData>) {
   const [sorting, setSorting] = useState<SortingState>([]);
   const [search, setSearchRaw] = useState("");
@@ -148,9 +150,7 @@ export function useAdminTable<TData>({
     onColumnSizingChange: setColumnSizing,
     onColumnOrderChange: setColumnOrder,
     onExpandedChange: setExpanded,
-    getSubRows: (row) => {
-      return (row as TData & { children?: Array<TData> }).children;
-    },
+    getSubRows,
     columnResizeMode: "onChange",
     getCoreRowModel: getCoreRowModel(),
     getExpandedRowModel: getExpandedRowModel(),

@@ -19,6 +19,7 @@ import {
 } from "@/db/queries/admin/songs";
 import { getAlbumsBySongId } from "@/db/queries/album";
 import { assertCredits, parseCredits } from "@/schemas/credits";
+import { toExternalLinksColumn } from "@/schemas/externalLinks";
 
 import type { ListFilter } from "../types/filters";
 
@@ -145,7 +146,7 @@ export async function adminCreateSong(data: SongFormValues) {
     coverArt: data.coverArt ?? null,
     themeColor: data.themeColor ?? null,
     credits: data.credits ? assertCredits(data.credits) : undefined,
-    externalLinks: data.externalLinks as Prisma.InputJsonValue | undefined,
+    externalLinks: toExternalLinksColumn(data.externalLinks),
   });
   await recordChange("song", song.id, user.id);
   invalidateContentTag("songs:list");
@@ -165,7 +166,7 @@ export async function adminUpdateSong(id: string, data: SongFormValues) {
     coverArt: data.coverArt ?? null,
     themeColor: data.themeColor ?? null,
     credits: data.credits ? assertCredits(data.credits) : undefined,
-    externalLinks: data.externalLinks as Prisma.InputJsonValue | undefined,
+    externalLinks: toExternalLinksColumn(data.externalLinks),
   });
   await recordChange("song", id, user.id);
   invalidateContentTag(`song:${id}`);
