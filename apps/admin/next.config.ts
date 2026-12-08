@@ -15,6 +15,7 @@ const nextConfig: NextConfig = {
   headers: async () => [
     { source: "/(.*)", headers: [{ key: "X-Robots-Tag", value: "noindex" }] },
   ],
+  redirects: async () => [{ source: "/", destination: "/admin", permanent: false }],
   images: {
     remotePatterns: [
       {

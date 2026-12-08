@@ -1,73 +1,22 @@
 import type { Metadata, Viewport } from "next";
 import type { ReactNode } from "react";
 
-import { Analytics } from "@vercel/analytics/react";
-
 import NoScriptError from "@/app/no-script";
-import { buildAlternates, SITE_KEYWORDS } from "@/lib/metadata";
-import { linksCategories } from "@/lib/socialLinks";
 import { cn } from "@/lib/utils";
 import { SongThemeProvider } from "@/providers/SongThemeProvider";
 import { ThemeProvider } from "@/providers/ThemeProvider";
 import { gambarino, inter, jpNotoSans, jpNotoSerif } from "@/styles/fonts";
 import "@/styles/globals.css";
 
-const description =
-  "A fan-made tribute to the incredible talent and artistry of Ado, whose music has touched millions of hearts worldwide.";
-
-const sameAs = [
-  "https://en.wikipedia.org/wiki/Ado_(singer)",
-  ...(linksCategories["social-media"] ?? []).map((l) => l.url),
-  ...(linksCategories["music-platforms"] ?? []).map((l) => l.url),
-];
-
-const schema = JSON.stringify({
-  "@context": "https://schema.org",
-  "@graph": [
-    {
-      "@type": "WebSite",
-      "@id": "https://ado.fan/#website",
-      name: "ado.fan",
-      url: "https://ado.fan",
-      description,
-      about: {
-        "@type": "Person",
-        "@id": "https://ado.fan/#person",
-        name: "Ado",
-        sameAs,
-      },
-    },
-  ],
-});
-
 export const metadata: Metadata = {
-  metadataBase: new URL("https://ado.fan"),
   title: {
     default: "ado.fan - A Fan Tribute to Ado",
     template: "%s - ado.fan",
   },
-  alternates: buildAlternates(),
-  description,
-  keywords: SITE_KEYWORDS,
   formatDetection: {
     email: false,
     address: false,
     telephone: false,
-  },
-  authors: [{ name: "ilyvsc", url: "https://github.com/ilyvsc" }],
-  robots: { index: true, follow: true },
-  openGraph: {
-    title: "Ado's Fan Tribute: Japan's Anonymous Superstar",
-    description,
-    url: "https://ado.fan",
-    siteName: "ado.fan",
-    type: "website",
-    locale: "en_US",
-  },
-  twitter: {
-    card: "summary_large_image",
-    title: "Ado's Fan Tribute: Japan's Anonymous Superstar",
-    description,
   },
   icons: {
     icon: [
@@ -117,11 +66,6 @@ export default async function RootLayout({
     >
       <head>
         <link rel="preconnect" href="https://r2.ado.fan" crossOrigin="anonymous" />
-        <script
-          id="schema-org"
-          type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: schema }}
-        />
       </head>
 
       <body className="min-h-dvh font-sans">
@@ -132,7 +76,6 @@ export default async function RootLayout({
         <ThemeProvider attribute="class" defaultTheme="system" enableSystem>
           <SongThemeProvider>{children}</SongThemeProvider>
         </ThemeProvider>
-        <Analytics />
       </body>
     </html>
   );
