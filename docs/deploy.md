@@ -21,18 +21,15 @@ Clear these before the cutover steps.
 
 ## Landing project
 
-| Setting                                                    | Value           |
-| ---------------------------------------------------------- | --------------- |
-| Root Directory                                             | `apps/landing`  |
-| Production Branch                                          | `develop`       |
-| Include files outside the root directory in the Build Step | On              |
-| Framework Preset                                           | Astro           |
-| Install Command                                            | `bun install`   |
-| Build Command                                              | `bun run build` |
-| Output Directory                                           | `dist`          |
-| Node.js Version                                            | 24.x            |
+| Setting                                                    | Value          |
+| ---------------------------------------------------------- | -------------- |
+| Root Directory                                             | `apps/landing` |
+| Production Branch                                          | `develop`      |
+| Include files outside the root directory in the Build Step | On             |
+| Node.js Version                                            | 24.x           |
 
-- Set both commands as overrides. `bun install` run from `apps/landing` installs the whole workspace from the repo root. `bun.lock` is not committed, so Vercel cannot pick bun from a lockfile and installs are not pinned.
+- The framework, install command, build command and output directory are in `apps/landing/vercel.json`, which overrides the dashboard. `bun install` run from `apps/landing` installs the whole workspace from the repo root. `bun.lock` is not committed, so Vercel cannot pick bun from a lockfile and installs are not pinned.
+- Do not add an `ignoreCommand` that skips builds when this repo is unchanged. The content deploy hook rebuilds the same commit with new content, and that build would be skipped.
 - `bun run build` runs `prebuild`, which pulls the content, then `astro build --force`. The preset default (`astro build`) does neither. `--force` deletes the content data store in `node_modules/.astro`, which the Vercel build cache would otherwise restore along with old rendered descriptions.
 - Production Branch is `develop` on both projects: PRs target it (`CONTRIBUTING.md`) and CI runs on `develop` and `main`. Which branch the old project ships is not in the repo. If it is `main`, set `main` on both projects instead.
 - Turn on Web Analytics for the project.
@@ -57,17 +54,14 @@ Environment variables, for Production and Preview:
 
 ## Admin project
 
-| Setting                                                    | Value                               |
-| ---------------------------------------------------------- | ----------------------------------- |
-| Root Directory                                             | `apps/admin`                        |
-| Production Branch                                          | `develop`                           |
-| Include files outside the root directory in the Build Step | On                                  |
-| Framework Preset                                           | Next.js                             |
-| Install Command                                            | `bun install`                       |
-| Build Command                                              | `CIRCLE_NODE_TOTAL=3 bun run build` |
-| Node.js Version                                            | 24.x                                |
+| Setting                                                    | Value        |
+| ---------------------------------------------------------- | ------------ |
+| Root Directory                                             | `apps/admin` |
+| Production Branch                                          | `develop`    |
+| Include files outside the root directory in the Build Step | On           |
+| Node.js Version                                            | 24.x         |
 
-The admin build command needs `CIRCLE_NODE_TOTAL=3` (the same as the CI step). Next 16 spawns 15 build workers when it does not see that variable, each worker opens its own Prisma pool, and the database's connection limit rejects them (`Too many database connections opened`). With it set, Next starts 2 workers.
+The framework, install command and build command are in `apps/admin/vercel.json`. The build queries no database: every route that reads data renders on request.
 
 Environment variables: copy the ones on the current project and check them against this list.
 
