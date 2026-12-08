@@ -24,6 +24,8 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { useDebouncedValue } from "./use-debounced-value";
 import { useTablePreferences } from "./use-table-preferences";
 
+const NO_ROWS: Array<never> = [];
+
 function SelectColumn<TData>(): ColumnDef<TData> {
   return {
     id: "select",
@@ -139,7 +141,7 @@ export function useAdminTable<TData>({
   // Real fix is the v9 @tanstack/react-table.
   // eslint-disable-next-line react-hooks/incompatible-library
   const table = useReactTable<TData>({
-    data: [],
+    data: NO_ROWS,
     columns: allColumns,
     state: { sorting, columnVisibility, columnSizing, columnOrder, expanded },
     onSortingChange: (updater) => {

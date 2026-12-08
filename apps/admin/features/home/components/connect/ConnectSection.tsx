@@ -7,7 +7,8 @@ import { ArrowUpRight, Plus } from "lucide-react";
 import Link from "next/link";
 import { useRef, useState } from "react";
 
-import { getAssetUrl, Image } from "@/components/ui/image";
+import { Image } from "@/components/ui/image";
+import { getAssetUrl } from "@/lib/assets";
 import { categories } from "@/lib/socialLinks";
 import { cn } from "@/lib/utils";
 

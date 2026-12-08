@@ -26,7 +26,8 @@ export const READONLY = cn(
   "cursor-default opacity-60 select-all hover:border-foreground/12 hover:bg-foreground/2",
 );
 
-export const FIELD_LABEL = "block text-xs font-medium text-muted-foreground/40 mb-1";
+export const FIELD_LABEL =
+  "block text-xs leading-4 font-medium text-muted-foreground/40 mb-1";
 
 export const ADD_BUTTON =
   "w-fit gap-1.5 text-sm text-muted-foreground/60 transition-colors hover:text-foreground";

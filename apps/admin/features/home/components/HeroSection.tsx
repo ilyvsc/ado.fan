@@ -8,7 +8,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { useRef } from "react";
 
-import { getAssetUrl } from "@/components/ui/image";
+import { getAssetUrl } from "@/lib/assets";
 import { linksCategories } from "@/lib/socialLinks";
 
 const socialLinks = linksCategories["social-media"] ?? [];

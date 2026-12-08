@@ -5,8 +5,9 @@ import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { useRef } from "react";
 
-import { getAssetUrl, Image } from "@/components/ui/image";
+import { Image } from "@/components/ui/image";
 import { useFrozenViewportHeight } from "@/hooks/use-frozen-viewport-height";
+import { getAssetUrl } from "@/lib/assets";
 
 gsap.registerPlugin(ScrollTrigger);
 

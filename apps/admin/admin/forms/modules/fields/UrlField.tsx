@@ -15,7 +15,7 @@ import type { FieldProps } from "./FieldShared";
 import { BASE_INPUT, READONLY } from "./field-utils";
 import { FieldDescription, FieldLabel, FieldMessage } from "./FieldShared";
 
-export function blockWhitespace(e: React.KeyboardEvent<HTMLInputElement>) {
+function blockWhitespace(e: React.KeyboardEvent<HTMLInputElement>) {
   if (e.key === " ") {
     e.preventDefault();
   }

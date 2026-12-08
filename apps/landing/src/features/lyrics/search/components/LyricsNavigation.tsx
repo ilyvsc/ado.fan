@@ -16,7 +16,7 @@ import {
   Shuffle,
   X,
 } from "lucide-react";
-import { useEffect, useRef } from "react";
+import { useEffect, useEffectEvent, useRef } from "react";
 
 import type { SongSortOption } from "@/types/song";
 
@@ -197,6 +197,13 @@ export function LyricsNavigation({
     }
   }, [onSearchChange]);
 
+  const clearSearch = useEffectEvent(() => {
+    onSearchChange("");
+  });
+  const pickRandom = useEffectEvent(() => {
+    onRandomClick();
+  });
+
   useEffect(() => {
     function onKey(event: KeyboardEvent) {
       if (
@@ -209,7 +216,7 @@ export function LyricsNavigation({
         return;
       }
       if (event.key === "Escape" && searchQuery) {
-        onSearchChange("");
+        clearSearch();
         inputRef.current?.blur();
         return;
       }
@@ -222,14 +229,14 @@ export function LyricsNavigation({
       }
       if (event.key === "r") {
         event.preventDefault();
-        onRandomClick();
+        pickRandom();
       }
     }
     window.addEventListener("keydown", onKey);
     return () => {
       window.removeEventListener("keydown", onKey);
     };
-  }, [searchQuery, onSearchChange, onRandomClick]);
+  }, [searchQuery]);
 
   const SortIcon = SORT_OPTIONS[sort].icon;
   const years =

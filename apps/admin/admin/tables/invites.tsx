@@ -159,7 +159,7 @@ const columns: Array<ColumnDef<InviteRecord>> = [
   },
 ];
 
-export const invitesTableConfig: ClientTableConfig<InviteRecord> = {
+const invitesTableConfig: ClientTableConfig<InviteRecord> = {
   tableId: "invites",
   columns,
   defaultVisibility: { id: false, permissions: false },

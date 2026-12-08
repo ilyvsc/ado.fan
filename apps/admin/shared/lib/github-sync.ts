@@ -102,7 +102,9 @@ async function githubGraphql<Schema extends z.ZodType>(
     signal: AbortSignal.timeout(GITHUB_TIMEOUT_MS),
   });
 
-  const envelope = GraphqlEnvelopeSchema.safeParse(await response.json());
+  const envelope = GraphqlEnvelopeSchema.safeParse(
+    await response.json().catch(() => null),
+  );
   const errors = envelope.success ? envelope.data.errors : undefined;
   const payload = schema.safeParse(envelope.success ? envelope.data.data : undefined);
   if (!response.ok || errors?.length || !payload.success) {

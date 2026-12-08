@@ -11,7 +11,7 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
-import { getAssetUrl } from "@/components/ui/image";
+import { getAssetUrl } from "@/lib/assets";
 
 export default function NotFound() {
   const router = useRouter();

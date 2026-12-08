@@ -145,6 +145,13 @@ test("verifyCommits throws with the GraphQL error message", async () => {
   );
 });
 
+test("verifyCommits reports the status when the error body is not JSON", async () => {
+  stubFetch(() => new Response("<html>Bad gateway</html>", { status: 502 }));
+  expect(await rejection(verifyCommits(["a".repeat(40)]))).toContain(
+    "GitHub GraphQL request failed: status 502",
+  );
+});
+
 test("verifyCommits reads a malformed repository as unverified, not as an error", async () => {
   const sha = "a".repeat(40);
   stubFetch(() => json({ data: { repository: "oops" } }));

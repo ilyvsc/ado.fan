@@ -1,4 +1,4 @@
-import { getAssetUrl } from "@/components/ui/image";
+import { getAssetUrl } from "@/lib/assets";
 
 export interface SongTheme {
   id: string;

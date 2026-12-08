@@ -7,9 +7,10 @@ import { useCallback, useRef, useState } from "react";
 
 import type { LightboxProps } from "@/components/ui/lightbox";
 
-import { getAssetUrl, Image } from "@/components/ui/image";
+import { Image } from "@/components/ui/image";
 import { Lightbox } from "@/components/ui/lightbox";
 import { useFrozenViewportHeight } from "@/hooks/use-frozen-viewport-height";
+import { getAssetUrl } from "@/lib/assets";
 import { cn } from "@/lib/utils";
 
 import type { ConcertEntry } from "./WhoIsAdo";

@@ -16,6 +16,8 @@ import {
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
 
+const UNDO_SECONDS = Math.ceil(UNDO_DURATION / 1000);
+
 interface UndoToastProps {
   title: string;
   toastId: string | number;
@@ -23,7 +25,7 @@ interface UndoToastProps {
 }
 
 function UndoToast({ title, toastId, onUndo }: UndoToastProps) {
-  const [seconds, setSeconds] = useState(Math.ceil(UNDO_DURATION / 1000));
+  const [seconds, setSeconds] = useState(UNDO_SECONDS);
 
   useEffect(() => {
     const interval = setInterval(() => {
@@ -68,7 +70,7 @@ function UndoToast({ title, toastId, onUndo }: UndoToastProps) {
         <button
           type="button"
           onClick={handleUndo}
-          className="flex shrink-0 items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-semibold text-red-400 ring-1 ring-red-500/20 transition-all hover:bg-red-500/8 hover:ring-red-500/30"
+          className="flex shrink-0 items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-semibold text-red-400 ring-1 ring-red-500/20 transition hover:bg-red-500/8 hover:ring-red-500/30"
         >
           <Undo2 className="size-3" />
           Undo
@@ -153,7 +155,7 @@ function DeleteConfirmDialog({
             </AlertDialogCancel>
             <AlertDialogAction
               onClick={handleConfirm}
-              className="h-8 flex-1 rounded-lg border-0 bg-red-500 px-3 text-sm font-semibold text-white shadow-sm shadow-red-500/30 transition-all hover:bg-red-600 active:scale-95"
+              className="h-8 flex-1 rounded-lg border-0 bg-red-500 px-3 text-sm font-semibold text-white shadow-sm shadow-red-500/30 transition hover:bg-red-600 active:scale-95"
             >
               Delete
             </AlertDialogAction>

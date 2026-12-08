@@ -3,7 +3,7 @@
 import type { Table } from "@tanstack/react-table";
 
 import { Check, Columns3, Eye, EyeOff, GripVertical, RotateCcw } from "lucide-react";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useEffectEvent, useRef, useState } from "react";
 
 import { Button } from "@/components/ui/button";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
@@ -34,7 +34,8 @@ export function DataTableColumnToggle<T>({
   onReorderAction,
 }: Props<T>) {
   const columns = table.getAllLeafColumns();
-  const toggleable = columns.filter((col) => !lockedColumnIds.includes(col.id));
+  const locked = new Set(lockedColumnIds);
+  const toggleable = columns.filter((col) => !locked.has(col.id));
 
   const [drag, setDrag] = useState<DragState | null>(null);
   const listRef = useRef<HTMLDivElement>(null);
@@ -81,49 +82,58 @@ export function DataTableColumnToggle<T>({
     [getDropIndex],
   );
 
+  const dragId = drag?.id;
+
+  const moveDrag = useEffectEvent((e: PointerEvent) => {
+    setDrag((prev) =>
+      prev ? { ...prev, currentY: e.clientY, dropIndex: getDropIndex(e.clientY) } : null,
+    );
+  });
+
+  const dropDrag = useEffectEvent((e: PointerEvent) => {
+    setDrag(null);
+    if (dragId === undefined) {
+      return;
+    }
+
+    const dropIndex = getDropIndex(e.clientY);
+    const order = getOrder();
+    const toggleableIds = new Set(toggleable.map((c) => c.id));
+
+    const toggleableOrder = order.filter((id) => toggleableIds.has(id));
+    const fromIdx = toggleableOrder.indexOf(dragId);
+    if (fromIdx === -1) {
+      return;
+    }
+
+    const toIdx = Math.max(0, Math.min(dropIndex, toggleableOrder.length - 1));
+    if (fromIdx === toIdx) {
+      return;
+    }
+
+    const reordered = [...toggleableOrder];
+    reordered.splice(fromIdx, 1);
+    reordered.splice(toIdx, 0, dragId);
+
+    const next = order.map((id) =>
+      toggleableIds.has(id) ? (reordered.shift() ?? id) : id,
+    );
+    onReorderAction(next);
+  });
+
+  const dragging = dragId !== undefined;
+
   useEffect(() => {
-    if (!drag) {
+    if (!dragging) {
       return;
     }
 
     function onPointerMove(e: PointerEvent) {
-      setDrag((prev) =>
-        prev
-          ? { ...prev, currentY: e.clientY, dropIndex: getDropIndex(e.clientY) }
-          : null,
-      );
+      moveDrag(e);
     }
 
     function onPointerUp(e: PointerEvent) {
-      setDrag((prev) => {
-        if (!prev) {
-          return null;
-        }
-
-        const dropIndex = getDropIndex(e.clientY);
-        const order = getOrder();
-        const toggleableIds = new Set(toggleable.map((c) => c.id));
-
-        const toggleableOrder = order.filter((id) => toggleableIds.has(id));
-        const fromIdx = toggleableOrder.indexOf(prev.id);
-        if (fromIdx === -1) {
-          return null;
-        }
-
-        const toIdx = Math.max(0, Math.min(dropIndex, toggleableOrder.length - 1));
-        if (fromIdx !== toIdx) {
-          const reordered = [...toggleableOrder];
-          reordered.splice(fromIdx, 1);
-          reordered.splice(toIdx, 0, prev.id);
-
-          const next = order.map((id) =>
-            toggleableIds.has(id) ? (reordered.shift() ?? id) : id,
-          );
-          onReorderAction(next);
-        }
-
-        return null;
-      });
+      dropDrag(e);
     }
 
     window.addEventListener("pointermove", onPointerMove);
@@ -132,7 +142,7 @@ export function DataTableColumnToggle<T>({
       window.removeEventListener("pointermove", onPointerMove);
       window.removeEventListener("pointerup", onPointerUp);
     };
-  }, [drag, getDropIndex, getOrder, onReorderAction, toggleable]);
+  }, [dragging]);
 
   const dragOffsetY = drag ? drag.currentY - drag.startY : 0;
   const dropIndex = drag ? drag.dropIndex : -1;

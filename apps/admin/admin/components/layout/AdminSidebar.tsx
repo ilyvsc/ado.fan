@@ -287,6 +287,7 @@ export function AdminSidebar({
                 <Button
                   variant="ghost"
                   size="icon"
+                  aria-label="Expand sidebar"
                   onClick={onToggle}
                   className="size-7 text-muted-foreground hover:bg-foreground/5 hover:text-foreground"
                 >
@@ -300,6 +301,7 @@ export function AdminSidebar({
           ) : (
             <button
               type="button"
+              aria-label="Collapse sidebar"
               onClick={onToggle}
               className="ml-auto flex items-center gap-1.5 rounded-md px-2 py-1.5 text-muted-foreground transition-colors duration-150 hover:bg-foreground/5 hover:text-foreground"
             >

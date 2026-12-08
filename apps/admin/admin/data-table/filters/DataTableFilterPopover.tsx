@@ -2,12 +2,12 @@
 
 import type { ActiveFilterValue, FilterDef } from "@/admin/types/filters";
 
-import { getFilterSummary } from "@/admin/lib/filters";
+import { getFilterSummary, isFilterActive } from "@/admin/lib/filters";
 import { Button } from "@/components/ui/button";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { cn } from "@/lib/utils";
 
-import { FilterControl, isFilterActive } from "./DataTableFilters";
+import { FilterControl } from "./DataTableFilters";
 
 interface Props {
   def: FilterDef;

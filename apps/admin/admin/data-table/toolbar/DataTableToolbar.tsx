@@ -10,14 +10,17 @@ import type {
   FilterDef,
 } from "@/admin/types/data-table";
 
-import { countActiveFilters, getFilterSummary } from "@/admin/lib/filters";
+import {
+  countActiveFilters,
+  getFilterSummary,
+  isFilterActive,
+} from "@/admin/lib/filters";
 import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
 import { isString } from "@/lib/guards";
 
 import { DataTableColumnToggle } from "../columns/DataTableColumnToggle";
 import { DataTableFilterPopover } from "../filters/DataTableFilterPopover";
-import { isFilterActive } from "../filters/DataTableFilters";
 import { DataTableFilterSheet } from "../filters/DataTableFilterSheet";
 
 interface DataTableToolbarProps<TData> {
@@ -69,6 +72,7 @@ export function DataTableToolbar<TData>({
             {search && (
               <button
                 type="button"
+                aria-label="Clear search"
                 onClick={() => {
                   onSearchChange("");
                 }}
@@ -148,6 +152,7 @@ export function DataTableToolbar<TData>({
                 {getFilterSummary(f, activeFilters[f.id])}
                 <button
                   type="button"
+                  aria-label={`Remove ${f.label} filter`}
                   onClick={() => {
                     onFilterChange(f.id, null);
                   }}

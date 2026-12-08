@@ -22,6 +22,16 @@ export function isStringList(value: ActiveFilterValue): value is Array<string> {
   return Array.isArray(value) && value.every(isString);
 }
 
+export function isFilterActive(value: ActiveFilterValue) {
+  if (value === null || value === undefined) {
+    return false;
+  }
+  if (Array.isArray(value) && value.length === 0) {
+    return false;
+  }
+  return true;
+}
+
 export function matchesSearch(
   search: string,
   ...fields: Array<string | null | undefined>

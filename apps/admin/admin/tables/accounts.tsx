@@ -89,7 +89,7 @@ const columns: Array<ColumnDef<AdminAccount>> = [
   },
 ];
 
-export const accountsTableConfig: ClientTableConfig<AdminAccount> = {
+const accountsTableConfig: ClientTableConfig<AdminAccount> = {
   tableId: "accounts",
   columns,
   defaultVisibility: { id: false, scope: false },

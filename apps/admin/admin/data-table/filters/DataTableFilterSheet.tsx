@@ -9,6 +9,7 @@ import type {
   FilterDef,
 } from "@/admin/types/data-table";
 
+import { isFilterActive } from "@/admin/lib/filters";
 import { Button } from "@/components/ui/button";
 import { Separator } from "@/components/ui/separator";
 import {
@@ -19,7 +20,7 @@ import {
   SheetTrigger,
 } from "@/components/ui/sheet";
 
-import { FilterControl, isFilterActive } from "./DataTableFilters";
+import { FilterControl } from "./DataTableFilters";
 
 interface Props {
   filters: Array<FilterDef>;

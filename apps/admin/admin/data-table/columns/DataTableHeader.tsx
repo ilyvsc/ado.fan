@@ -59,6 +59,52 @@ function HeaderContent<TData>({ header }: { header: Header<TData, unknown> }) {
   return headerDef;
 }
 
+const RESIZE_KEY_STEP = new Map([
+  ["ArrowLeft", -16],
+  ["ArrowRight", 16],
+]);
+const MIN_COLUMN_SIZE = 20;
+
+function ResizeHandle<TData>({ header }: { header: Header<TData, unknown> }) {
+  const startResize = header.getResizeHandler();
+  const { column } = header;
+  const label = isString(column.columnDef.header) ? column.columnDef.header : column.id;
+
+  function resizeByKey(event: React.KeyboardEvent) {
+    const step = RESIZE_KEY_STEP.get(event.key);
+    if (step === undefined) {
+      return;
+    }
+    event.preventDefault();
+    const minSize = column.columnDef.minSize ?? MIN_COLUMN_SIZE;
+    header.getContext().table.setColumnSizing((sizes) => ({
+      ...sizes,
+      [column.id]: Math.max(minSize, header.getSize() + step),
+    }));
+  }
+
+  return (
+    <div
+      role="separator"
+      aria-orientation="vertical"
+      aria-label={`Resize ${label}`}
+      aria-valuenow={header.getSize()}
+      tabIndex={0}
+      onMouseDown={startResize}
+      onTouchStart={startResize}
+      onKeyDown={resizeByKey}
+      className="group/resize absolute top-0 -right-1.5 z-10 flex h-full w-3 cursor-col-resize touch-none items-center justify-center outline-none select-none"
+    >
+      <div
+        className={cn(
+          "h-4 w-px transition-colors group-hover/resize:bg-ado-primary group-focus-visible/resize:bg-ado-primary",
+          column.getIsResizing() ? "bg-ado-primary" : "bg-foreground/8",
+        )}
+      />
+    </div>
+  );
+}
+
 export function DataTableHeader<TData>({ header }: { header: Header<TData, unknown> }) {
   return (
     <TableHead
@@ -72,20 +118,7 @@ export function DataTableHeader<TData>({ header }: { header: Header<TData, unkno
       )}
     >
       <HeaderContent header={header} />
-      {header.column.getCanResize() && (
-        <div
-          onMouseDown={header.getResizeHandler()}
-          onTouchStart={header.getResizeHandler()}
-          className="group/resize absolute top-0 -right-1.5 z-10 flex h-full w-3 cursor-col-resize touch-none items-center justify-center select-none"
-        >
-          <div
-            className={cn(
-              "h-4 w-px transition-colors group-hover/resize:bg-ado-primary",
-              header.column.getIsResizing() ? "bg-ado-primary" : "bg-foreground/8",
-            )}
-          />
-        </div>
-      )}
+      {header.column.getCanResize() && <ResizeHandle header={header} />}
     </TableHead>
   );
 }

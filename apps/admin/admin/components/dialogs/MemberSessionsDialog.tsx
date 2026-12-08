@@ -22,6 +22,7 @@ import {
   revokeMemberSession,
   revokeMemberSessions,
 } from "@/admin/actions/roles";
+import { useViewerLocale } from "@/admin/hooks/use-viewer-locale";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -118,8 +119,11 @@ export function MemberSessionsDialog({ member }: { member: Member }) {
   const [sessions, setSessions] = useState<Array<Session>>([]);
   const [loading, setLoading] = useState(false);
   const [pending, startTransition] = useTransition();
+  const { locale, timeZone } = useViewerLocale();
+  const [loadedAt, setLoadedAt] = useState(() => new Date());
 
   function load() {
+    setLoadedAt(new Date());
     setLoading(true);
     listMemberSessions(member.id)
       .then(setSessions)
@@ -200,7 +204,7 @@ export function MemberSessionsDialog({ member }: { member: Member }) {
               <div className="flex flex-col gap-1.5 pr-1">
                 {sessions.map((session) => {
                   const { browser, os } = parseUA(session.userAgent);
-                  const expired = session.expiresAt < new Date();
+                  const expired = session.expiresAt < loadedAt;
                   return (
                     <div
                       key={session.id}
@@ -231,13 +235,14 @@ export function MemberSessionsDialog({ member }: { member: Member }) {
                           )}
                         >
                           {expired ? "Expired" : "Expires"}{" "}
-                          {session.expiresAt.toLocaleString()}
+                          {session.expiresAt.toLocaleString(locale, { timeZone })}
                         </p>
                       </div>
 
                       <Button
                         variant="ghost"
                         size="icon"
+                        aria-label="Revoke session"
                         disabled={pending}
                         onClick={() => {
                           revokeOne(session.id);

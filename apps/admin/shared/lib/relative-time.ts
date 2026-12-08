@@ -6,13 +6,14 @@ const UNITS: Array<[Intl.RelativeTimeFormatUnit, number]> = [
   ["minute", 60],
 ];
 
+const RTF = new Intl.RelativeTimeFormat("en", { numeric: "auto" });
+
 export function timeAgo(date: Date | string): string {
   const sec = Math.round((Date.now() - new Date(date).getTime()) / 1000);
-  const rtf = new Intl.RelativeTimeFormat("en", { numeric: "auto" });
   for (const [unit, s] of UNITS) {
     if (Math.abs(sec) >= s) {
-      return rtf.format(-Math.round(sec / s), unit);
+      return RTF.format(-Math.round(sec / s), unit);
     }
   }
-  return rtf.format(-sec, "second");
+  return RTF.format(-sec, "second");
 }

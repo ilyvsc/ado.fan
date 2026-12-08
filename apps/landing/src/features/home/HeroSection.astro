@@ -146,7 +146,7 @@ const name = t("songArtist");
       link.addEventListener(
         "click",
         (event) => {
-          const target = document.querySelector(link.hash);
+          const target = document.getElementById(link.hash.slice(1));
           if (!target || event.ctrlKey || event.metaKey || event.shiftKey) {
             return;
           }

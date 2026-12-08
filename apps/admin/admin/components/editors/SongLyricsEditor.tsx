@@ -41,23 +41,23 @@ export function SongLyricsEditor({ songId }: { songId: string }) {
   }, []);
 
   const handleDeleted = useCallback((language: string) => {
-    setEntries((prev) => {
-      const next = (prev ?? []).filter((e) => e.language !== language);
-      setActiveLanguage((cur) => (cur === language ? (next[0]?.language ?? null) : cur));
-      return next;
-    });
+    setEntries((prev) => (prev ?? []).filter((e) => e.language !== language));
   }, []);
+
+  const currentLanguage = entries?.some((e) => e.language === activeLanguage)
+    ? activeLanguage
+    : (entries?.[0]?.language ?? null);
 
   const toggleCompare = () => {
     const next = !compareMode;
     setCompareMode(next);
     if (next && referenceLang === null && entries) {
-      const other = entries.find((e) => e.language !== activeLanguage);
+      const other = entries.find((e) => e.language !== currentLanguage);
       setReferenceLang(other?.language ?? null);
     }
   };
 
-  const activeEntry = entries?.find((e) => e.language === activeLanguage);
+  const activeEntry = entries?.find((e) => e.language === currentLanguage);
   const compareEntry =
     compareMode && referenceLang
       ? entries?.find((e) => e.language === referenceLang)
@@ -123,7 +123,7 @@ export function SongLyricsEditor({ songId }: { songId: string }) {
                   }}
                   className={cn(
                     "shrink-0 rounded-md px-2.5 py-1 text-xs font-medium transition-colors",
-                    activeLanguage === entry.language
+                    currentLanguage === entry.language
                       ? "bg-ado-primary text-ado-primary-foreground"
                       : "text-muted-foreground hover:bg-foreground/8 hover:text-foreground",
                   )}
@@ -139,7 +139,7 @@ export function SongLyricsEditor({ songId }: { songId: string }) {
                 </span>
                 <div className="flex gap-1">
                   {entries
-                    .filter((e) => e.language !== activeLanguage)
+                    .filter((e) => e.language !== currentLanguage)
                     .map((e) => (
                       <button
                         key={e.language}

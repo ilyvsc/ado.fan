@@ -1,7 +1,7 @@
 "use client";
 
 import { Eye, EyeOff, PenLine, Save, Trash2 } from "lucide-react";
-import { useState } from "react";
+import { useId, useState } from "react";
 
 import type { LyricsEntry } from "@/types/lyrics";
 
@@ -30,7 +30,8 @@ export function LyricsEntryEditor({
   onSaved: (updated: LyricsEntry) => void;
   onDeleted: (language: string) => void;
 }) {
-  const [text, setText] = useState(entry.lines.join("\n"));
+  const translatorId = useId();
+  const [text, setText] = useState(() => entry.lines.join("\n"));
   const [translator, setTranslator] = useState(entry.translator ?? "");
   const [saving, setSaving] = useState(false);
   const [deleteOpen, setDeleteOpen] = useState(false);
@@ -40,13 +41,17 @@ export function LyricsEntryEditor({
 
   const handleSave = async () => {
     setSaving(true);
-    const updated = await adminUpsertLyrics(
-      songId,
-      entry.language,
-      text.split("\n"),
-      translator.trim() || null,
-    );
-    setSaving(false);
+    let updated: LyricsEntry;
+    try {
+      updated = await adminUpsertLyrics(
+        songId,
+        entry.language,
+        text.split("\n"),
+        translator.trim() || null,
+      );
+    } finally {
+      setSaving(false);
+    }
     setDirty(false);
     onSaved({ ...updated });
     exitEdit();
@@ -99,10 +104,14 @@ export function LyricsEntryEditor({
       <div className="flex items-end gap-3">
         {editing ? (
           <div className="flex-1">
-            <label className="mb-1.5 block text-xs font-medium text-muted-foreground/70">
+            <label
+              htmlFor={translatorId}
+              className="mb-1.5 block text-xs font-medium text-muted-foreground/70"
+            >
               Translator
             </label>
             <Input
+              id={translatorId}
               value={translator}
               onChange={(e) => {
                 setTranslator(e.target.value);
@@ -136,6 +145,7 @@ export function LyricsEntryEditor({
                   setPreview((p) => !p);
                 }}
                 title={preview ? "Edit" : "Preview markdown"}
+                aria-label={preview ? "Edit" : "Preview markdown"}
                 className="h-8 w-8 rounded-md p-0 text-muted-foreground/40 hover:text-foreground"
               >
                 {preview ? <EyeOff className="size-3.5" /> : <Eye className="size-3.5" />}
@@ -188,6 +198,7 @@ export function LyricsEntryEditor({
                 void handleDelete();
               }
             }}
+            aria-label="Delete lyrics"
             className="hover:bg-destructive/10 hover:text-destructive h-8 w-8 rounded-md p-0 text-muted-foreground/40"
           >
             <Trash2 className="size-3.5" />

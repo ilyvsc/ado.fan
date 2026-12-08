@@ -68,8 +68,10 @@ export async function runSync(): Promise<SyncRun> {
   }
 
   const changeIds = exportable.flatMap((p) => p.changeIds);
-  const coAuthors = await getDistinctCoAuthors(changeIds);
-  const attributions = await getChangeAttributions(changeIds);
+  const [coAuthors, attributions] = await Promise.all([
+    getDistinctCoAuthors(changeIds),
+    getChangeAttributions(changeIds),
+  ]);
   const count = exportable.length;
 
   const commit = await commitFixtureFiles(

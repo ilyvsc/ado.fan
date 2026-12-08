@@ -6,7 +6,8 @@ import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { useRef } from "react";
 
 import { RosesCrown } from "@/components/icons/RosesCrown";
-import { getAssetUrl, Image } from "@/components/ui/image";
+import { Image } from "@/components/ui/image";
+import { getAssetUrl } from "@/lib/assets";
 
 gsap.registerPlugin(ScrollTrigger);
 

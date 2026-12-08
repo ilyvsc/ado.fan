@@ -161,6 +161,7 @@ export function InvitePermissionsDialog() {
           <Button
             variant="outline"
             size="icon"
+            aria-label="Copy invite link"
             onClick={() => {
               void navigator.clipboard.writeText(link);
               toast.success("Copied.");

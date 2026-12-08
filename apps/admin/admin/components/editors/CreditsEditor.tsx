@@ -2,11 +2,13 @@
 
 import type { Control } from "react-hook-form";
 
-import { Code, Plus, Trash2 } from "lucide-react";
+import { Plus, Trash2 } from "lucide-react";
 import { useState } from "react";
 import { useFieldArray } from "react-hook-form";
 
-import { JsonEditor, serialize } from "@/admin/components/editors/JsonEditor";
+import { JsonEditor } from "@/admin/components/editors/JsonEditor";
+import { JsonModeHeader } from "@/admin/components/editors/JsonModeHeader";
+import { serialize } from "@/admin/components/editors/serialize-json";
 import {
   ADD_BUTTON,
   BASE_INPUT,
@@ -17,9 +19,14 @@ import {
   TRASH_BUTTON,
 } from "@/admin/forms/modules/fields/field-utils";
 import { Button } from "@/components/ui/button";
-import { FormControl, FormField, FormItem, FormMessage } from "@/components/ui/form";
+import {
+  FormControl,
+  FormField,
+  FormItem,
+  FormLabel,
+  FormMessage,
+} from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
-import { TypographyMuted } from "@/components/ui/typography";
 import { cn } from "@/lib/utils";
 
 function EntityFields({ roleIndex, control }: { roleIndex: number; control: Control }) {
@@ -38,7 +45,7 @@ function EntityFields({ roleIndex, control }: { roleIndex: number; control: Cont
             render={({ field }) => (
               <FormItem className="flex-1 space-y-0">
                 {entityIndex === 0 && (
-                  <label className={FIELD_LABEL}>Name{REQUIRED}</label>
+                  <FormLabel className={FIELD_LABEL}>Name{REQUIRED}</FormLabel>
                 )}
                 <FormControl>
                   <Input placeholder="e.g. Ado" {...field} className={BASE_INPUT} />
@@ -53,7 +60,7 @@ function EntityFields({ roleIndex, control }: { roleIndex: number; control: Cont
             render={({ field }) => (
               <FormItem className="flex-1 space-y-0">
                 {entityIndex === 0 && (
-                  <label className={FIELD_LABEL}>Romanized name{OPTIONAL}</label>
+                  <FormLabel className={FIELD_LABEL}>Romanized name{OPTIONAL}</FormLabel>
                 )}
                 <FormControl>
                   <Input placeholder="e.g. Ado" {...field} className={BASE_INPUT} />
@@ -66,6 +73,7 @@ function EntityFields({ roleIndex, control }: { roleIndex: number; control: Cont
             type="button"
             size="icon"
             variant="ghost"
+            aria-label="Remove entity"
             className={cn(TRASH_BUTTON, entityIndex === 0 && "mt-5")}
             onClick={() => {
               remove(entityIndex);
@@ -124,28 +132,13 @@ export function CreditsEditor({ control }: { control: Control }) {
 
   return (
     <div className="flex min-h-48 w-full flex-col gap-3 rounded-lg border border-foreground/12 bg-foreground/2 p-4">
-      <div className="flex items-start justify-between gap-4">
-        <div className="flex flex-col gap-0.5">
-          <p className="text-xs font-medium tracking-wider text-muted-foreground/60 uppercase">
-            Credits
-          </p>
-          <TypographyMuted className="text-xs leading-snug">
-            Attribute roles and contributors. Each role groups the people or organizations
-            responsible for that contribution.
-          </TypographyMuted>
-        </div>
-        <Button
-          type="button"
-          variant="ghost"
-          size="sm"
-          className="h-6 shrink-0 gap-1.5 rounded-md px-2 text-xs text-muted-foreground/50 hover:text-foreground"
-          disabled={jsonMode && !jsonValid}
-          onClick={jsonMode ? exitJsonMode : enterJsonMode}
-        >
-          <Code className="size-3" />
-          {jsonMode ? "Editor" : "JSON"}
-        </Button>
-      </div>
+      <JsonModeHeader
+        title="Credits"
+        description="Attribute roles and contributors. Each role groups the people or organizations responsible for that contribution."
+        jsonMode={jsonMode}
+        disabled={jsonMode && !jsonValid}
+        onToggle={jsonMode ? exitJsonMode : enterJsonMode}
+      />
 
       {jsonMode ? (
         <JsonEditor
@@ -155,6 +148,7 @@ export function CreditsEditor({ control }: { control: Control }) {
             setJsonError(null);
           }}
           rows={14}
+          label="Credits JSON"
           error={jsonError}
           onValidityChange={setJsonValid}
         />
@@ -175,7 +169,7 @@ export function CreditsEditor({ control }: { control: Control }) {
                     name={`credits.credits.${roleIndex}.role`}
                     render={({ field }) => (
                       <FormItem className="flex-1 space-y-0">
-                        <label className={FIELD_LABEL}>Role{REQUIRED}</label>
+                        <FormLabel className={FIELD_LABEL}>Role{REQUIRED}</FormLabel>
                         <FormControl>
                           <Input
                             placeholder="e.g. Composer, Lyricist"
@@ -191,6 +185,7 @@ export function CreditsEditor({ control }: { control: Control }) {
                     type="button"
                     size="icon"
                     variant="ghost"
+                    aria-label="Remove role"
                     className={TRASH_BUTTON}
                     onClick={() => {
                       remove(roleIndex);

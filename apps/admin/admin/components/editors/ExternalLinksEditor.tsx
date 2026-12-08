@@ -3,11 +3,13 @@
 import type { Control } from "react-hook-form";
 
 import { SiNiconico, SiYoutube } from "@icons-pack/react-simple-icons";
-import { Code, Plus, Trash2 } from "lucide-react";
+import { Plus, Trash2 } from "lucide-react";
 import { useState } from "react";
 import { useFieldArray, useWatch } from "react-hook-form";
 
-import { JsonEditor, serialize } from "@/admin/components/editors/JsonEditor";
+import { JsonEditor } from "@/admin/components/editors/JsonEditor";
+import { JsonModeHeader } from "@/admin/components/editors/JsonModeHeader";
+import { serialize } from "@/admin/components/editors/serialize-json";
 import {
   ADD_BUTTON,
   BASE_INPUT,
@@ -17,8 +19,13 @@ import {
   TRASH_BUTTON,
 } from "@/admin/forms/modules/fields/field-utils";
 import { Button } from "@/components/ui/button";
-import { FieldTitle } from "@/components/ui/field";
-import { FormControl, FormField, FormItem, FormMessage } from "@/components/ui/form";
+import {
+  FormControl,
+  FormField,
+  FormItem,
+  FormLabel,
+  FormMessage,
+} from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
 import {
   Select,
@@ -28,7 +35,6 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
-import { TypographyMuted } from "@/components/ui/typography";
 import { isString } from "@/lib/guards";
 import { cn } from "@/lib/utils";
 
@@ -95,6 +101,7 @@ function LinkRow({
           name={`${fieldName}.${index}.type`}
           render={({ field }) => (
             <FormItem className="w-36 shrink-0 space-y-0">
+              <FormLabel className="sr-only">Type</FormLabel>
               <Select onValueChange={field.onChange} value={String(field.value ?? "")}>
                 <FormControl>
                   <SelectTrigger
@@ -124,6 +131,7 @@ function LinkRow({
           name={`${fieldName}.${index}.value`}
           render={({ field }) => (
             <FormItem className="min-w-0 flex-1 space-y-0">
+              <FormLabel className="sr-only">Link value</FormLabel>
               <FormControl>
                 <Input
                   placeholder={valuePlaceholder(type)}
@@ -152,6 +160,7 @@ function LinkRow({
             type="button"
             size="icon"
             variant="ghost"
+            aria-label="Remove link"
             className={TRASH_BUTTON}
             onClick={onRemove}
           >
@@ -165,7 +174,7 @@ function LinkRow({
           name={`${fieldName}.${index}.title`}
           render={({ field }) => (
             <FormItem className="space-y-0">
-              <FieldTitle className={FIELD_LABEL}>Title{OPTIONAL}</FieldTitle>
+              <FormLabel className={FIELD_LABEL}>Title{OPTIONAL}</FormLabel>
               <FormControl>
                 <Input
                   placeholder="Display name shown to visitors"
@@ -183,7 +192,7 @@ function LinkRow({
           name={`${fieldName}.${index}.description`}
           render={({ field }) => (
             <FormItem className="space-y-0">
-              <FieldTitle className={FIELD_LABEL}>Description{OPTIONAL}</FieldTitle>
+              <FormLabel className={FIELD_LABEL}>Description{OPTIONAL}</FormLabel>
               <FormControl>
                 <Textarea
                   placeholder="Short note or context about this link"
@@ -240,28 +249,13 @@ export function ExternalLinksEditor({ control, fieldName }: ExternalLinksEditorP
 
   return (
     <div className="flex min-h-48 w-full flex-col gap-3 rounded-lg border border-foreground/12 bg-foreground/2 p-4">
-      <div className="flex items-start justify-between gap-4">
-        <div className="flex flex-col gap-0.5">
-          <p className="text-xs font-medium tracking-wider text-muted-foreground/60 uppercase">
-            External Links
-          </p>
-          <TypographyMuted className="text-xs leading-snug">
-            Link this song to platform videos and external resources. YouTube and NicoNico
-            entries unlock the Watch button on public pages.
-          </TypographyMuted>
-        </div>
-        <Button
-          type="button"
-          variant="ghost"
-          size="sm"
-          className="h-6 shrink-0 gap-1.5 rounded-md px-2 text-xs text-muted-foreground/50 hover:text-foreground"
-          disabled={jsonMode && !jsonValid}
-          onClick={jsonMode ? exitJsonMode : enterJsonMode}
-        >
-          <Code className="size-3" />
-          {jsonMode ? "Editor" : "JSON"}
-        </Button>
-      </div>
+      <JsonModeHeader
+        title="External Links"
+        description="Link this song to platform videos and external resources. YouTube and NicoNico entries unlock the Watch button on public pages."
+        jsonMode={jsonMode}
+        disabled={jsonMode && !jsonValid}
+        onToggle={jsonMode ? exitJsonMode : enterJsonMode}
+      />
 
       {jsonMode ? (
         <JsonEditor
@@ -271,6 +265,7 @@ export function ExternalLinksEditor({ control, fieldName }: ExternalLinksEditorP
             setJsonError(null);
           }}
           rows={12}
+          label="External links JSON"
           error={jsonError}
           onValidityChange={setJsonValid}
         />

@@ -7,7 +7,7 @@ import type { FieldProps } from "./FieldShared";
 import { BASE_INPUT, READONLY } from "./field-utils";
 import { FieldDescription, FieldLabel, FieldMessage } from "./FieldShared";
 
-export function blockNonNumeric(e: React.KeyboardEvent<HTMLInputElement>) {
+function blockNonNumeric(e: React.KeyboardEvent<HTMLInputElement>) {
   if (e.key.length === 1 && !e.ctrlKey && !e.metaKey && !/[\d.-]/.test(e.key)) {
     e.preventDefault();
   }

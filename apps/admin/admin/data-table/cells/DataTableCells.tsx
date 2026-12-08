@@ -5,6 +5,7 @@ import Image from "next/image";
 import Link from "next/link";
 import React, { useState } from "react";
 
+import { useViewerLocale } from "@/admin/hooks/use-viewer-locale";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { isDateInput, isTextLike } from "@/lib/guards";
 import { cn } from "@/lib/utils";
@@ -127,6 +128,7 @@ export function DateTimeCell({
   highlightExpired?: boolean;
 }) {
   const [now] = useState(() => new Date());
+  const { locale, timeZone } = useViewerLocale();
 
   if (!isDateInput(value) || !value) {
     return <NullCell className={className} />;
@@ -143,7 +145,7 @@ export function DateTimeCell({
         className,
       )}
     >
-      {date.toLocaleString()}
+      {date.toLocaleString(locale, { timeZone })}
     </span>
   );
 }

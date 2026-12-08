@@ -35,7 +35,7 @@ interface MemberColumnsDeps {
   changeRole: (userId: string, role: InviteRole) => void;
 }
 
-export function memberColumns({
+function memberColumns({
   currentUserId,
   pending,
   changeRole,
@@ -110,7 +110,7 @@ export function memberColumns({
 }
 
 // Columns are dynamic (see memberColumns) so they're supplied at render time.
-export const membersTableConfig: Omit<ClientTableConfig<Member>, "columns"> = {
+const membersTableConfig: Omit<ClientTableConfig<Member>, "columns"> = {
   tableId: "members",
   defaultVisibility: { id: false },
   emptyMessage: "No members found.",

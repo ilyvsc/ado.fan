@@ -145,7 +145,7 @@ function ThemeSelectorContent({ onClose }: { onClose: () => void }) {
           fill
           sizes="288px"
           priority
-          className="object-cover transition-all duration-700 ease-out"
+          className="object-cover transition duration-700 ease-out"
         />
         <div className="absolute inset-0 bg-linear-to-t from-black/90 via-black/20 to-transparent" />
         <div className="absolute inset-x-0 bottom-0 flex flex-col gap-0.5 p-5">

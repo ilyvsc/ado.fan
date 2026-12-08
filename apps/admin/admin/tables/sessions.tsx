@@ -84,7 +84,7 @@ const columns: Array<ColumnDef<AdminSession>> = [
   },
 ];
 
-export const sessionsTableConfig: ClientTableConfig<AdminSession> = {
+const sessionsTableConfig: ClientTableConfig<AdminSession> = {
   tableId: "sessions",
   columns,
   defaultVisibility: { id: false },
