@@ -17,7 +17,6 @@ dist/
 
 # packager manager stuff
 pnpm-lock.yaml
-bun.lock
 
 # debug
 npm-debug.log*

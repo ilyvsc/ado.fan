@@ -28,7 +28,7 @@ Clear these before the cutover steps.
 | Include files outside the root directory in the Build Step | On             |
 | Node.js Version                                            | 24.x           |
 
-- The framework, install command, build command and output directory are in `apps/landing/vercel.json`, which overrides the dashboard. `bun install --filter ado-fan-landing` installs only the landing and its dependencies, not the admin's. `bun.lock` is not committed, so Vercel cannot pick bun from a lockfile and installs are not pinned.
+- The framework, install command, build command and output directory are in `apps/landing/vercel.json`, which overrides the dashboard. `bun install --frozen-lockfile --filter ado-fan-landing` installs only the landing and its dependencies, not the admin's. `bun.lock` is committed, so Vercel picks bun and installs the pinned versions. Commit it with every dependency change.
 - Do not add an `ignoreCommand` that skips builds when this repo is unchanged. The content deploy hook rebuilds the same commit with new content, and that build would be skipped.
 - `bun run build` runs `prebuild`, which pulls the content, then `astro build --force`. The preset default (`astro build`) does neither. `--force` deletes the content data store in `node_modules/.astro`, which the Vercel build cache would otherwise restore along with old rendered descriptions.
 - Production Branch is `develop` on both projects: PRs target it (`CONTRIBUTING.md`) and CI runs on `develop` and `main`. Which branch the old project ships is not in the repo. If it is `main`, set `main` on both projects instead.
