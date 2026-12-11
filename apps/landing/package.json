@@ -4,7 +4,7 @@
   "type": "module",
   "scripts": {
     "dev": "astro dev",
-    "prebuild": "bun ../../scripts/pull-content.ts",
+    "prebuild": "bun scripts/pull-content.ts",
     "build": "astro build --force",
     "preview": "astro preview",
     "sync": "astro sync",

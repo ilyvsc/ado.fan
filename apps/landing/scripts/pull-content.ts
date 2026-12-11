@@ -3,7 +3,7 @@ import { join } from "node:path";
 
 type Env = NodeJS.ProcessEnv;
 
-export const contentDir = join(import.meta.dir, "..", "content");
+export const contentDir = join(import.meta.dir, "..", "..", "..", "content");
 
 function authEnv(token: string): Env {
   const basic = btoa(`x-access-token:${token}`);

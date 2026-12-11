@@ -6,7 +6,7 @@
   ],
   "type": "module",
   "scripts": {
-    "content:pull": "bun scripts/pull-content.ts",
+    "content:pull": "bun apps/landing/scripts/pull-content.ts",
     "dev:landing": "bun run --cwd apps/landing dev",
     "dev:admin": "bun run --cwd apps/admin dev",
     "typecheck": "bun run --cwd apps/landing typecheck && bun run --cwd apps/admin typecheck && tsc --noEmit -p scripts && tsc --noEmit -p tools && tsc --noEmit -p .",

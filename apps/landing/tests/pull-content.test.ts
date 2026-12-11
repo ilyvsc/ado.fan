@@ -1,7 +1,7 @@
 import { expect, test } from "bun:test";
 import { join } from "node:path";
 
-import { contentDir, contentGit } from "./pull-content";
+import { contentDir, contentGit } from "../scripts/pull-content";
 
 test("token adds an auth header and keeps the remote url clean", () => {
   const g = contentGit({ CONTENT_TOKEN: "t0k" });
@@ -33,12 +33,12 @@ test("content dir is resolved from the script, not the cwd", () => {
     cmd: [
       process.execPath,
       "-e",
-      `import { contentDir } from "${import.meta.dir}/pull-content"; console.log(contentDir)`,
+      `import { contentDir } from "${import.meta.dir}/../scripts/pull-content"; console.log(contentDir)`,
     ],
     cwd: "/",
   });
   const fromElsewhere = stdout.toString().trim();
   expect(fromElsewhere.endsWith("/content")).toBe(true);
   expect(fromElsewhere).toBe(contentDir);
-  expect(contentDir).toBe(join(import.meta.dir, "..", "content"));
+  expect(contentDir).toBe(join(import.meta.dir, "..", "..", "..", "content"));
 });
