@@ -7,14 +7,18 @@ test("token adds an auth header and keeps the remote url clean", () => {
   const g = contentGit({ CONTENT_TOKEN: "t0k" });
   expect(g.url).toBe("https://github.com/ilyvsc/ado-fan-fixtures.git");
   expect(g.url).not.toContain("t0k");
-  expect(g.args.join(" ")).toContain(
+  const { stdout } = Bun.spawnSync({
+    cmd: ["git", "config", "--get-urlmatch", "http.extraheader", g.url],
+    env: { ...process.env, ...g.env },
+  });
+  expect(stdout.toString().trim()).toBe(
     `AUTHORIZATION: basic ${btoa("x-access-token:t0k")}`,
   );
 });
-test("no token uses ssh and no extra args", () => {
+test("no token uses ssh and no extra env", () => {
   const g = contentGit({});
   expect(g.url).toBe("git@github.com:ilyvsc/ado-fan-fixtures.git");
-  expect(g.args).toEqual([]);
+  expect(g.env).toEqual({});
 });
 test("repo and branch come from the environment", () => {
   const g = contentGit({ CONTENT_REPO: "a/b", CONTENT_BRANCH: "develop" });
