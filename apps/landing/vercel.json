@@ -1,7 +1,7 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "framework": "astro",
-  "installCommand": "bun install",
+  "installCommand": "bun install --filter ado-fan-landing",
   "buildCommand": "bun run build",
   "outputDirectory": "dist",
   "trailingSlash": false,
