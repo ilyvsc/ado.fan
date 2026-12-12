@@ -1,0 +1,65 @@
+---
+import { Font } from "astro:assets";
+
+import Footer from "@/shared/components/Footer.astro";
+import PageHead from "@/shared/components/PageHead.astro";
+import type { HeadMeta } from "@/shared/lib/seo";
+import "@/styles/globals.css";
+
+interface Props {
+  head: HeadMeta;
+  bodyClass?: string;
+  footer?: boolean;
+  preloadSerif?: boolean;
+}
+
+const { head, bodyClass, footer = true, preloadSerif = false } = Astro.props;
+---
+
+<html lang="en">
+  <head>
+    <PageHead {...head} />
+    <script is:inline>
+      try {
+        const root = document.documentElement;
+        let theme = "system";
+        let songTheme = null;
+        try {
+          theme = localStorage.getItem("theme") ?? "system";
+          songTheme = localStorage.getItem("song-theme");
+        } catch {
+          theme = "system";
+        }
+        const dark =
+          theme === "dark" ||
+          (theme !== "light" &&
+            matchMedia("(prefers-color-scheme: dark)").matches);
+        root.classList.toggle("dark", dark);
+        root.style.colorScheme = dark ? "dark" : "light";
+        if (songTheme) {
+          root.setAttribute("data-theme", songTheme);
+        }
+      } catch {
+        document.documentElement.classList.remove("dark");
+      }
+    </script>
+    <Font
+      cssVariable="--font-inter"
+      preload={[{ weight: "400", style: "normal", subset: "latin" }]}
+    />
+    <Font cssVariable="--font-gambarino" preload={preloadSerif} />
+    <slot name="head" />
+  </head>
+  <body class={bodyClass}>
+    <slot />
+    {footer && <Footer />}
+    <script>
+      import { inject } from "@vercel/analytics";
+
+      import { initThemeControls } from "@/scripts/theme";
+
+      initThemeControls();
+      inject();
+    </script>
+  </body>
+</html>

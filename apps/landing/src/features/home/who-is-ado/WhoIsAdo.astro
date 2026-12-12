@@ -1,0 +1,110 @@
+---
+import { t } from "@/i18n";
+
+import ConcertShowcase from "./ConcertShowcase.astro";
+import { storyPhotos } from "./data";
+import DesktopHorizontalStory from "./DesktopHorizontalStory.astro";
+
+const panels = [
+  {
+    title: t("storyUndergroundTitle"),
+    image: storyPhotos.plush,
+    paragraphs: [
+      t("storyUndergroundScene"),
+      t("storyUndergroundPower"),
+      t("storyUndergroundCraft"),
+    ],
+  },
+  {
+    title: t("storyUsseewaTitle"),
+    image: storyPhotos.usseewa,
+    paragraphs: [t("storyUsseewaDebut"), t("storyUsseewaImpact")],
+  },
+  {
+    title: t("storyWorldTitle"),
+    image: storyPhotos.filmRed,
+    paragraphs: [t("storyWorldCollaborations"), t("storyWorldFilm")],
+  },
+];
+const pair = [
+  { image: storyPhotos.secondLive, alt: t("storySecondLiveAlt") },
+  { image: storyPhotos.mars, alt: t("storyMarsAlt") },
+];
+const cover = "absolute inset-0 size-full object-cover";
+---
+
+<section id="who-is-ado">
+  <div data-story-feed class="space-y-8 p-6 lg:hidden">
+    <div data-story-block data-overlay-frame class="relative aspect-3/4 overflow-hidden">
+      <img {...storyPhotos.avatar} alt={t("storyPortraitAlt")} loading="lazy" class={cover} />
+      <div data-overlay="first" aria-hidden="true" class="absolute inset-0 z-10 hidden bg-ado-primary">
+      </div>
+      <div data-overlay="second" aria-hidden="true" class="absolute inset-0 z-20 hidden bg-background">
+      </div>
+    </div>
+
+    {
+      panels.map(({ title, image, paragraphs }) => (
+        <article data-story-block class="space-y-5">
+          <h2 class="font-serif text-3xl leading-tight font-bold text-foreground md:text-5xl xl:text-6xl">
+            {title}
+          </h2>
+          <div class="space-y-6">
+            {paragraphs.map((paragraph) => (
+              <p class="text-justify text-base text-muted-foreground">{paragraph}</p>
+            ))}
+          </div>
+          <div data-reveal-frame class="relative h-64 overflow-hidden">
+            <img {...image} alt={title} loading="lazy" class={cover} />
+          </div>
+        </article>
+      ))
+    }
+
+    <div data-story-block class="grid grid-cols-2 gap-2">
+      {
+        pair.map(({ image, alt }) => (
+          <div data-reveal-frame class="relative aspect-3/4 overflow-hidden">
+            <img {...image} alt={alt} loading="lazy" class={cover} />
+          </div>
+        ))
+      }
+    </div>
+  </div>
+
+  <div class="hidden lg:block">
+    <div data-story-intro class="py-16 lg:py-20">
+      <div class="mx-auto grid max-w-7xl grid-cols-7 items-center gap-14 px-10 xl:px-12">
+        <div data-intro-column class="col-span-4 space-y-6">
+          <h2
+            data-intro-heading
+            class="max-w-2xl font-serif text-4xl leading-tight font-bold text-foreground xl:text-5xl"
+          >
+            {t("storyIntroTitle")}
+          </h2>
+          <div data-intro-text class="max-w-xl space-y-4">
+            {
+              [t("storyIntroOrigin"), t("storyIntroVoice")].map((paragraph) => (
+                <p class="text-justify text-base leading-8 text-muted-foreground md:text-lg">
+                  {paragraph}
+                </p>
+              ))
+            }
+          </div>
+        </div>
+
+        <div data-reveal-frame class="relative col-span-3 aspect-3/4 overflow-hidden">
+          <img {...storyPhotos.avatar} alt={t("storyPortraitAlt")} loading="lazy" class={cover} />
+        </div>
+      </div>
+    </div>
+
+    <DesktopHorizontalStory />
+  </div>
+
+  <ConcertShowcase />
+</section>
+
+<script>
+  import "./who-is-ado";
+</script>

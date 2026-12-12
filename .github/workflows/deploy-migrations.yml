@@ -2,7 +2,7 @@ name: Deploy Migrations
 on:
   push:
     paths:
-      - prisma/migrations/**
+      - apps/admin/prisma/migrations/**
     branches:
       - main
       - develop
@@ -29,10 +29,12 @@ jobs:
 
       - name: Apply all pending migrations to the database
         run: bun run db:deploy
+        working-directory: apps/admin
         env:
           DATABASE_URL: ${{ secrets.DATABASE_URL }}
 
       - name: Generate Prisma client
         run: bun run db:generate
+        working-directory: apps/admin
         env:
           DATABASE_URL: ${{ secrets.DATABASE_URL }}

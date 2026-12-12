@@ -1,0 +1,163 @@
+---
+import { t } from "@/i18n";
+import { assetUrl } from "@/shared/lib/assets";
+import { linksIn } from "@/shared/lib/social-links";
+
+const navigation = [
+  { label: t("heroNavArtist"), href: "#who-is-ado" },
+  { label: t("heroNavCommunity"), href: "#connect" },
+  { label: t("heroNavNewsletter"), href: "#newsletter" },
+  { label: t("heroNavLyrics"), href: "/search" },
+];
+const socialLinks = linksIn("social-media");
+const name = t("songArtist");
+---
+
+<div data-hero class="relative h-svh w-full overflow-hidden bg-black lg:h-screen">
+  <div data-hero-bg class="pointer-events-none absolute inset-0 z-0">
+    <img
+      src={assetUrl("others/vivarium/ado-vivarium-interview-panoramic")}
+      alt={t("heroImageAlt")}
+      width="1619"
+      height="1080"
+      fetchpriority="high"
+      class="size-full object-cover object-center"
+    />
+  </div>
+
+  <div data-hero-dim class="pointer-events-none absolute inset-0 z-0 bg-black opacity-0">
+  </div>
+
+  <div class="relative z-10 flex h-full flex-col items-center justify-between pt-40 pb-20 md:pt-44 md:pb-20">
+    <div class="flex flex-col items-center px-6 text-center">
+      <h1
+        aria-label={name}
+        class="font-serif text-hero leading-none tracking-tight whitespace-nowrap text-white italic"
+      >
+        {
+          [...name].map((letter) => (
+            <span aria-hidden="true" data-hero-letter class="inline-block">
+              {letter}
+            </span>
+          ))
+        }
+      </h1>
+    </div>
+
+    <div class="flex flex-col items-center gap-4 px-6">
+      <div class="flex w-full max-w-lg items-center gap-3">
+        <div data-hero-rule class="h-px flex-1 origin-right bg-linear-to-r from-transparent to-white/25">
+        </div>
+        <p data-hero-fade class="shrink-0 font-serif text-sm tracking-widest text-white/50 uppercase">
+          {t("heroTagline")}
+        </p>
+        <div data-hero-rule class="h-px flex-1 origin-left bg-linear-to-l from-transparent to-white/25">
+        </div>
+      </div>
+
+      <div data-hero-fade class="flex flex-col items-center gap-2">
+        <p class="text-center font-serif text-base text-white/60 italic md:text-lg">
+          {t("heroPremiere")} <span class="text-white/85">{t("heroPremiereTitle")}</span>
+        </p>
+      </div>
+
+      <nav data-hero-fade class="flex flex-col items-center gap-5">
+        <div class="flex flex-wrap justify-center gap-x-6 gap-y-2 sm:gap-x-10">
+          {
+            navigation.map(({ label, href }) => (
+              <a
+                href={href}
+                class="group relative -my-1 py-1 font-serif text-sm tracking-wide text-white/60 transition-colors duration-300 hover:text-white focus-visible:text-white sm:text-base"
+              >
+                {label}
+                <span class="absolute inset-x-0 bottom-0.5 h-px origin-left scale-x-0 bg-white/40 transition-transform duration-300 group-hover:scale-x-100 group-focus-visible:scale-x-100" />
+              </a>
+            ))
+          }
+        </div>
+
+        <div class="flex flex-wrap justify-center">
+          {
+            socialLinks.map(({ name, url, description, icon: Icon }) => (
+              <a
+                href={url}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label={name}
+                title={t(description)}
+                class="-my-2 p-2 text-white/40 transition duration-300 ease-out hover:-translate-y-0.5 hover:text-white/80 focus-visible:text-white/80"
+              >
+                <span aria-hidden="true">
+                  <Icon className="size-4" />
+                </span>
+              </a>
+            ))
+          }
+        </div>
+      </nav>
+    </div>
+  </div>
+</div>
+
+<script>
+  import { gsap, sectionMotion } from "./motion";
+
+  sectionMotion("[data-hero]", (hero) => {
+    gsap.fromTo(
+      "[data-hero-bg]",
+      { scale: 1.1 },
+      { scale: 1, duration: 2.4, ease: "power2.out" },
+    );
+
+    const scrubbed = { trigger: hero, start: "top top", end: "bottom top", scrub: true };
+    gsap.to("[data-hero-bg]", {
+      yPercent: 18,
+      ease: "none",
+      scrollTrigger: { ...scrubbed },
+    });
+    gsap.to("[data-hero-dim]", {
+      opacity: 0.65,
+      ease: "none",
+      scrollTrigger: { ...scrubbed },
+    });
+
+    gsap
+      .timeline({ defaults: { ease: "power2.out" }, delay: 0.3 })
+      .fromTo(
+        "[data-hero-letter]",
+        { opacity: 0, yPercent: 60, rotate: 4 },
+        { opacity: 1, yPercent: 0, rotate: 0, duration: 1.2, stagger: 0.09, ease: "expo.out" },
+      )
+      .fromTo(
+        "[data-hero-rule]",
+        { scaleX: 0, opacity: 0 },
+        { scaleX: 1, opacity: 1, duration: 0.8, ease: "power2.inOut" },
+        "-=0.6",
+      )
+      .fromTo(
+        "[data-hero-fade]",
+        { opacity: 0, y: 16 },
+        { opacity: 1, y: 0, duration: 0.8, stagger: 0.12 },
+        "-=0.4",
+      );
+
+    const listeners = new AbortController();
+    for (const link of hero.querySelectorAll<HTMLAnchorElement>('a[href^="#"]')) {
+      link.addEventListener(
+        "click",
+        (event) => {
+          const target = document.getElementById(link.hash.slice(1));
+          if (!target || event.ctrlKey || event.metaKey || event.shiftKey) {
+            return;
+          }
+          event.preventDefault();
+          target.scrollIntoView({ behavior: "smooth" });
+        },
+        { signal: listeners.signal },
+      );
+    }
+    return () => {
+      listeners.abort();
+    };
+  });
+</script>

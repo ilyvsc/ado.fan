@@ -1,0 +1,127 @@
+---
+import { X } from "lucide-react";
+
+import { t } from "@/i18n";
+
+import ConcertVideoSection from "./ConcertVideoSection.astro";
+import { concerts } from "./data";
+
+const cover = "absolute inset-0 size-full object-cover";
+---
+
+<div data-concert-feed class="space-y-4 bg-ado-primary lg:hidden">
+  {
+    concerts.map(({ title, headline, hero, paragraphs }) => (
+      <article data-concert-card>
+        <div data-concert-image class="relative aspect-4/5 w-full overflow-hidden">
+          <img {...hero} alt={title} loading="lazy" class={cover} />
+          <div class="absolute inset-0 bg-linear-to-t from-black/85 via-black/20 to-transparent" />
+          <div data-concert-overlay class="absolute inset-x-0 bottom-0 p-6">
+            <h2 class="font-serif text-5xl leading-none font-bold text-white">{title}</h2>
+          </div>
+        </div>
+        <div data-concert-content class="space-y-4 px-6 py-8">
+          <p class="text-xl leading-snug font-medium text-ado-primary-foreground">{headline}</p>
+          {paragraphs.map((text) => (
+            <p class="text-base leading-7 text-ado-primary-foreground/80">{text}</p>
+          ))}
+        </div>
+      </article>
+    ))
+  }
+</div>
+
+<div class="relative hidden lg:block">
+  <ConcertVideoSection />
+
+  <div data-concert-stack class="group/stack relative">
+    {
+      concerts.map(({ title, headline, hero, stack, paragraphs }, index) => (
+        <article data-stack-card class="relative bg-background group-data-pinned/stack:sticky">
+          <div data-stack-inner class="grid min-h-dvh grid-cols-12">
+            <div
+              class:list={[
+                "col-span-7 flex flex-col justify-center gap-5 px-12 py-8 xl:px-20",
+                index % 2 === 0 ? "order-1" : "order-2",
+              ]}
+            >
+              <h2
+                data-stack-title
+                class="font-serif text-7xl leading-none font-bold text-foreground xl:text-8xl"
+              >
+                {title}
+              </h2>
+              <p
+                data-stack-headline
+                class="text-xl leading-snug font-medium text-ado-primary xl:text-2xl"
+              >
+                {headline}
+              </p>
+              <div class="max-w-2xl space-y-4">
+                {paragraphs.map((text) => (
+                  <p data-stack-paragraph class="text-base leading-7 text-muted-foreground">
+                    {text}
+                  </p>
+                ))}
+              </div>
+              <div class="flex max-w-2xl gap-3">
+                {stack.map((image, number) => (
+                  <a
+                    href={image.src}
+                    data-stack-thumb
+                    data-lightbox-open
+                    class="group relative aspect-square flex-1 cursor-zoom-in overflow-hidden bg-ado-primary"
+                  >
+                    <img
+                      {...image}
+                      alt={`${title} ${number + 1}`}
+                      loading="lazy"
+                      class:list={[
+                        cover,
+                        "transition-transform duration-500 ease-out group-hover:scale-90 group-focus-visible:scale-90",
+                      ]}
+                    />
+                  </a>
+                ))}
+              </div>
+            </div>
+
+            <div
+              class:list={[
+                "col-span-5 px-8 py-20 xl:px-12 xl:py-28",
+                index % 2 === 0 ? "order-2" : "order-1",
+              ]}
+            >
+              <div data-stack-portrait class="relative size-full overflow-hidden">
+                <img {...hero} alt={title} loading="lazy" class={cover} />
+              </div>
+            </div>
+          </div>
+
+          <div data-stack-veil aria-hidden="true" class="pointer-events-none absolute inset-0 bg-black opacity-0">
+          </div>
+        </article>
+      ))
+    }
+  </div>
+</div>
+
+<dialog
+  data-lightbox
+  class="fixed inset-0 z-50 m-0 h-full max-h-none w-full max-w-none cursor-zoom-out items-center justify-center border-0 bg-black/90 p-0 backdrop-blur-sm open:flex"
+>
+  <div data-lightbox-frame class="relative size-full">
+    <button
+      data-lightbox-close
+      type="button"
+      aria-label={t("lightboxClose")}
+      class="absolute top-3 right-3 z-10 flex size-8 cursor-pointer items-center justify-center rounded-full bg-black/50 text-white backdrop-blur-sm transition-colors hover:bg-black/70"
+    >
+      <X className="size-3.5" aria-hidden="true" />
+    </button>
+  </div>
+</dialog>
+
+<script>
+  import "./concert-showcase";
+</script>

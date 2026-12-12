@@ -1,21 +1,22 @@
 # See https://help.github.com/articles/ignoring-files/ for more about ignoring files.
 
 # dependencies
-/node_modules
-/coverage
+node_modules/
+coverage/
 
 # next.js
-/.next/
-/out/
+.next/
+out/
 
 # production
-/build
-prisma/generated/
-prisma/fixtures/
+build/
+**/prisma/generated/
+.astro/
+dist/
+/content/
 
 # packager manager stuff
 pnpm-lock.yaml
-bun.lock
 
 # debug
 npm-debug.log*
@@ -25,6 +26,7 @@ yarn-error.log*
 
 # env files
 .env*
+!.env.example
 
 # vercel
 .vercel
@@ -33,4 +35,9 @@ yarn-error.log*
 *.tsbuildinfo
 next-env.d.ts
 
+# ide
 .vscode/
+
+# other
+.superpowers
+docs/

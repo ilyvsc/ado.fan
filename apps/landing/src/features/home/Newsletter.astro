@@ -1,0 +1,145 @@
+---
+import { Bell, Calendar, ShoppingBag, SquareArrowUpRight, Video } from "lucide-react";
+
+import { t } from "@/i18n";
+import { RosesCrown } from "@/shared/components/RosesCrown";
+
+const SUBSCRIBE_URL = "https://umusic.jp/ado_nl";
+
+const benefits = [
+  { label: t("newsletterBenefitReleases"), icon: Bell },
+  { label: t("newsletterBenefitTours"), icon: Calendar },
+  { label: t("newsletterBenefitMerch"), icon: ShoppingBag },
+  { label: t("newsletterBenefitInsights"), icon: Video },
+];
+const loop = [false, true].flatMap((copy) =>
+  benefits.map((benefit) => ({ ...benefit, copy })),
+);
+---
+
+<section
+  id="newsletter"
+  data-newsletter
+  aria-labelledby="newsletter-title"
+  class="relative w-full overflow-hidden bg-background"
+>
+  <div class="relative z-10 mx-auto grid w-full max-w-7xl grid-cols-1 md:grid-cols-2">
+    <div class="flex flex-col justify-between bg-background px-6 py-12 md:px-12">
+      <div class="flex flex-col items-start">
+        <div data-newsletter-icon class="mb-2">
+          <RosesCrown className="h-20 w-auto text-ado-secondary md:h-24" />
+        </div>
+        <h2
+          id="newsletter-title"
+          data-newsletter-title
+          class="font-serif text-5xl leading-tight tracking-wide text-foreground uppercase lg:text-6xl"
+        >
+          {t("newsletterTitle")}
+        </h2>
+        <p
+          data-newsletter-body
+          class="mt-3 max-w-lg text-sm leading-relaxed text-muted-foreground md:text-base"
+        >
+          {t("newsletterBody")}
+        </p>
+      </div>
+
+      <div data-newsletter-benefits class="mt-6 overflow-hidden border-t border-foreground/10 pt-4">
+        <p class="mb-3 text-xs font-medium tracking-widest text-muted-foreground/50 uppercase">
+          {t("newsletterBenefitsTitle")}
+        </p>
+
+        <div class="flex gap-y-2 motion-safe:w-max motion-safe:animate-glide motion-reduce:flex-wrap">
+          {
+            loop.map(({ label, icon: Icon, copy }) => (
+              <span
+                aria-hidden={copy ? "true" : undefined}
+                class:list={[
+                  "flex shrink-0 items-center gap-2 pr-6 text-sm text-muted-foreground",
+                  { "motion-reduce:hidden": copy },
+                ]}
+              >
+                <span aria-hidden="true" class="shrink-0 text-ado-primary/60">
+                  <Icon className="size-4" />
+                </span>
+                {label}
+              </span>
+            ))
+          }
+        </div>
+      </div>
+    </div>
+
+    <div
+      data-newsletter-card
+      class="relative flex flex-col justify-center gap-4 overflow-hidden bg-ado-primary px-8 py-12"
+    >
+      <div class="flex flex-col gap-2">
+        <h3 class="font-serif text-3xl tracking-wide text-ado-primary-foreground sm:text-4xl">
+          {t("newsletterJoinTitle")}
+        </h3>
+        <p class="text-sm leading-relaxed text-ado-primary-foreground/80 md:text-base">
+          {t("newsletterJoinBody")}
+        </p>
+      </div>
+
+      <div class="flex items-center gap-2">
+        <div class="h-px flex-1 bg-ado-primary-foreground/20"></div>
+        <span aria-hidden="true" class="text-ado-primary-foreground/40">✦</span>
+        <div class="h-px flex-1 bg-ado-primary-foreground/20"></div>
+      </div>
+
+      <a
+        href={SUBSCRIBE_URL}
+        target="_blank"
+        rel="noopener noreferrer"
+        class="inline-flex h-11 w-full items-center justify-center gap-1.5 rounded-md bg-ado-primary-foreground px-3 text-base font-semibold tracking-wide whitespace-nowrap text-ado-primary transition-colors duration-200 select-none hover:bg-ado-primary-foreground/90 focus-visible:outline-ado-primary-foreground active:translate-y-px"
+      >
+        {t("newsletterSubscribe")}
+        <SquareArrowUpRight className="size-4" aria-hidden="true" />
+      </a>
+
+      <p class="text-center text-xs text-ado-primary-foreground/80 md:text-sm">
+        {t("newsletterVia")}{" "}
+        <span class="font-medium text-ado-primary-foreground">{t("newsletterViaSite")}</span>{" "}
+        {t("newsletterViaPlatform")}
+      </p>
+    </div>
+  </div>
+</section>
+
+<script>
+  import { gsap, sectionMotion } from "./motion";
+
+  sectionMotion("[data-newsletter]", (section) => {
+    gsap
+      .timeline({
+        defaults: { ease: "power2.out" },
+        scrollTrigger: { trigger: section, start: "top 70%" },
+      })
+      .fromTo(
+        "[data-newsletter-icon]",
+        { opacity: 0, y: 20 },
+        { opacity: 1, y: 0, duration: 0.5, ease: "expo.out" },
+      )
+      .fromTo(
+        "[data-newsletter-title]",
+        { opacity: 0, y: 16 },
+        { opacity: 1, y: 0, duration: 0.42 },
+        "-=0.2",
+      )
+      .fromTo(
+        "[data-newsletter-body]",
+        { opacity: 0, y: 16 },
+        { opacity: 1, y: 0, duration: 0.42 },
+        "-=0.24",
+      )
+      .fromTo("[data-newsletter-benefits]", { opacity: 0 }, { opacity: 1, duration: 0.4 }, "-=0.1")
+      .fromTo(
+        "[data-newsletter-card]",
+        { opacity: 0, x: 32 },
+        { opacity: 1, x: 0, duration: 0.55 },
+        "-=0.5",
+      );
+  });
+</script>

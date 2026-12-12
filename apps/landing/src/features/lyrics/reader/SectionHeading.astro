@@ -1,0 +1,25 @@
+---
+import type { LucideIcon } from "lucide-react";
+
+interface Props {
+  icon: LucideIcon;
+  title: string;
+  subtitle: string;
+}
+
+const { icon: Icon, title, subtitle } = Astro.props;
+---
+
+<div class="mb-6 flex items-center gap-4">
+  <div class="h-px flex-1 bg-linear-to-r from-transparent to-(--theme-contrast)/20">
+  </div>
+  <div class="flex flex-col items-center">
+    <Icon className="mb-2 size-4 text-(--theme-contrast)/70" aria-hidden="true" />
+    <h2 class="text-xs font-medium tracking-wide text-(--theme-contrast)/85 uppercase">
+      {title}
+    </h2>
+    <p class="mt-1 text-xs text-(--theme-contrast)/65">{subtitle}</p>
+  </div>
+  <div class="h-px flex-1 bg-linear-to-l from-transparent to-(--theme-contrast)/20">
+  </div>
+</div>

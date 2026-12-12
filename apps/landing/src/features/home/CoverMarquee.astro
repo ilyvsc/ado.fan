@@ -1,0 +1,119 @@
+---
+import { t } from "@/i18n";
+import { assetUrl } from "@/shared/lib/assets";
+
+const rows = [
+  [
+    { slug: "songs/usseewa", title: "Usseewa" },
+    { slug: "songs/show", title: "Show" },
+    { slug: "songs/odo", title: "Odo" },
+    { slug: "songs/gira-gira", title: "Gira Gira" },
+    { slug: "songs/new-genesis", title: "New Genesis" },
+    { slug: "songs/kura-kura", title: "Kura Kura" },
+    { slug: "songs/im-invincible", title: "I'm Invincible" },
+    { slug: "songs/backlight", title: "Backlight" },
+    { slug: "songs/readymade", title: "Readymade" },
+    { slug: "songs/rockstar", title: "Rockstar" },
+    { slug: "songs/ashura-chan", title: "Ashura-chan" },
+    { slug: "songs/rebellion", title: "Rebellion" },
+    { slug: "songs/shoka", title: "Shoka" },
+    { slug: "songs/value", title: "Value" },
+    { slug: "songs/ibara", title: "Ibara" },
+  ],
+  [
+    { slug: "songs/aitakute", title: "Aitakute" },
+    { slug: "songs/all-night-radio", title: "All Night Radio" },
+    { slug: "songs/atashi-wa-mondaisaku", title: "Atashi wa Mondaisaku" },
+    { slug: "songs/bouquet-for-me", title: "Bouquet for Me" },
+    { slug: "songs/cats-eye", title: "Cat's Eye" },
+    { slug: "songs/chocolat-cadabra", title: "Chocolat Cadabra" },
+    { slug: "songs/dignity", title: "Dignity" },
+    { slug: "songs/eien-no-akuruhi", title: "Eien no Akuruhi" },
+    { slug: "songs/elf", title: "Elf" },
+    { slug: "songs/episode-x", title: "Episode X" },
+    { slug: "songs/hello-signals", title: "Hello Signals" },
+    { slug: "songs/himawari", title: "Himawari" },
+    { slug: "songs/mirror", title: "Mirror" },
+    { slug: "songs/missing", title: "Missing" },
+    { slug: "songs/star-night-show", title: "Star Night Show" },
+    { slug: "songs/sakura-biyori-time-machine", title: "Sakura Biyori & Time Machine" },
+    { slug: "songs/yoru-no-pierrot", title: "Yoru no Pierrot" },
+  ],
+];
+---
+
+<section data-covers class="overflow-hidden bg-background py-16 md:py-24">
+  <div
+    data-cover-track
+    class="flex flex-col gap-3 overflow-x-auto focus-visible:-outline-offset-2 md:gap-4"
+  >
+    {
+      rows.map((covers, row) => (
+        <div
+          data-cover-row
+          aria-hidden={row > 0 ? "true" : undefined}
+          class="flex w-max gap-3 md:gap-4"
+        >
+          {covers.map(({ slug, title }) => (
+            <div data-cover class="relative aspect-square w-40 shrink-0 overflow-hidden md:w-52 xl:w-56">
+              <img
+                src={assetUrl(slug)}
+                alt={row > 0 ? "" : t("coverArtAlt").replace("{name}", title)}
+                width="400"
+                height="400"
+                loading="lazy"
+                class="size-full object-cover"
+              />
+            </div>
+          ))}
+        </div>
+      ))
+    }
+  </div>
+</section>
+
+<script>
+  import { gsap, sectionMotion } from "./motion";
+
+  sectionMotion("[data-covers]", (section) => {
+    const track = section.querySelector<HTMLElement>("[data-cover-track]");
+    if (!track) {
+      return;
+    }
+    gsap.set(track, { overflow: "hidden" });
+
+    section.querySelectorAll<HTMLElement>("[data-cover-row]").forEach((row, index) => {
+      const distance = () => Math.max(0, row.scrollWidth - track.clientWidth);
+      const [from, to] = index === 0 ? [0, 1] : [1, 0];
+      gsap.fromTo(
+        row,
+        { x: () => -distance() * from },
+        {
+          x: () => -distance() * to,
+          ease: "none",
+          scrollTrigger: {
+            trigger: section,
+            start: "top bottom",
+            end: "bottom top",
+            scrub: 0.8,
+            invalidateOnRefresh: true,
+          },
+        },
+      );
+    });
+
+    gsap
+      .timeline({ scrollTrigger: { trigger: section, start: "top 80%" } })
+      .fromTo(
+        "[data-cover]",
+        { clipPath: "inset(100% 0 0 0)" },
+        {
+          clipPath: "inset(0% 0 0 0)",
+          duration: 1.1,
+          ease: "power4.inOut",
+          stagger: (index: number) => (index % 15) * 0.05,
+        },
+      )
+      .fromTo("[data-cover] img", { scale: 1.2 }, { scale: 1, duration: 1.6, ease: "power3.out" }, 0);
+  });
+</script>

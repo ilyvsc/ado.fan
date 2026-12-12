@@ -1,0 +1,39 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    "rootDir": ".",
+    "lib": ["dom", "dom.iterable", "esnext"],
+    "module": "esnext",
+    "allowImportingTsExtensions": true,
+    "jsx": "react-jsx",
+    "allowJs": true,
+    "checkJs": true,
+    "esModuleInterop": true,
+    "incremental": true,
+    "paths": {
+      "@/*": ["./*"],
+      "@/lib/*": ["./shared/lib/*"],
+      "@/hooks/*": ["./shared/hooks/*"],
+      "@/schemas/*": ["./shared/schemas/*"],
+      "@/providers/*": ["./shared/providers/*"],
+      "@/components/*": ["./shared/components/*"],
+      "@/db/*": ["./server/db/*"],
+      "@/types/*": ["./types/*"],
+      "@/i18n/*": ["./shared/i18n/*"],
+      "@/constants/*": ["./shared/constants/*"]
+    },
+    "plugins": [{ "name": "next" }]
+  },
+  "include": [
+    "**/*.ts",
+    "**/*.tsx",
+    "**/*.js",
+    "**/*.jsx",
+    "**/*.mjs",
+    ".next/types/**/*.ts",
+    "next-env.d.ts",
+    "eslint.config.mjs",
+    ".next/dev/types/**/*.ts"
+  ],
+  "exclude": ["node_modules", ".next", "prisma/generated", "tests"]
+}

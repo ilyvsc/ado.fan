@@ -1,0 +1,129 @@
+---
+import { SiNiconico, SiYoutube } from "@icons-pack/react-simple-icons";
+import { ArrowUpRight, ChevronDown } from "lucide-react";
+
+import { t } from "@/i18n";
+import VideoPlayer from "@/shared/components/VideoPlayer.astro";
+import type { ExternalLinks } from "@/shared/schemas/externalLinks";
+import { isWebUrl } from "@/shared/lib/assets";
+
+interface Props {
+  links: ExternalLinks;
+}
+
+const { links } = Astro.props;
+
+const videos = {
+  youtubeVideo: {
+    site: "youtube" as const,
+    icon: SiYoutube,
+    name: t("brandYoutube"),
+    frameTitle: t("videoYoutubeTitle"),
+  },
+  nicoVideo: {
+    site: "nico" as const,
+    icon: SiNiconico,
+    name: t("brandNiconico"),
+    frameTitle: t("videoNiconicoTitle"),
+  },
+};
+
+const items = links.map((link) => {
+  const video =
+    link.type === "youtubeVideo" || link.type === "nicoVideo"
+      ? videos[link.type]
+      : undefined;
+  return {
+    link,
+    video,
+    title: link.title ?? video?.name ?? t("linkFallbackTitle"),
+  };
+});
+
+const iconClass =
+  "text-(--theme-contrast)/70 group-open:text-(--theme-contrast)/90 group-hover:text-(--theme-contrast)/90";
+---
+
+{
+  items.length > 0 && (
+    <section
+      aria-labelledby="related-links-heading"
+      class="mb-8 w-full space-y-2 py-4"
+    >
+      <h2
+        id="related-links-heading"
+        class="font-serif text-base font-bold tracking-wide text-(--theme-contrast) sm:text-lg"
+      >
+        {t("relatedLinks")}
+      </h2>
+
+      <div class="w-full divide-y divide-(--theme-contrast)/15 border-y border-(--theme-contrast)/15">
+        {items.map(({ link, video, title }) => (
+          <details
+            name="related-links"
+            class="group transition-colors duration-300 open:bg-(--theme-contrast)/8 not-open:hover:bg-(--theme-contrast)/10"
+          >
+            <summary class="flex cursor-pointer list-none items-center justify-between gap-3 px-2 py-3.5 marker:hidden focus-visible:bg-(--theme-contrast)/10 focus-visible:-outline-offset-2 sm:gap-4 sm:py-4">
+              <span class="flex min-w-0 flex-1 items-center gap-2.5 sm:gap-3">
+                <span class="flex size-5 shrink-0 items-center justify-center">
+                  {video ? (
+                    <video.icon
+                      className={`size-4 ${iconClass}`}
+                      aria-hidden="true"
+                    />
+                  ) : (
+                    <ArrowUpRight
+                      className={`size-5 ${iconClass}`}
+                      aria-hidden="true"
+                    />
+                  )}
+                </span>
+                <span class="truncate text-sm font-medium text-(--theme-contrast)/90 group-open:text-(--theme-contrast) group-hover:text-(--theme-contrast)">
+                  {title}
+                </span>
+              </span>
+              <ChevronDown
+                className="size-4 shrink-0 text-(--theme-contrast)/65 transition-transform duration-300 group-open:rotate-180 motion-reduce:transition-none"
+                aria-hidden="true"
+              />
+            </summary>
+
+            <div class="space-y-3 px-3 pb-3 pl-8 transition-opacity duration-300 sm:px-4 sm:pl-9 starting:opacity-0">
+              {video && (
+                <div class="aspect-video overflow-hidden border border-(--theme-contrast)/10 bg-(--theme-contrast)/10 transition-colors duration-300 hover:border-(--theme-contrast)/20">
+                  <VideoPlayer
+                    site={video.site}
+                    id={link.value}
+                    title={link.title ?? video.frameTitle}
+                  />
+                </div>
+              )}
+
+              {link.description && (
+                <p class="text-sm leading-relaxed text-balance text-(--theme-contrast)">
+                  {link.description}
+                </p>
+              )}
+
+              {!video &&
+                (isWebUrl(link.value) ? (
+                  <a
+                    href={link.value}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    class="inline-block text-xs break-all text-(--theme-contrast)/80 underline underline-offset-2 transition-colors duration-300 hover:text-(--theme-contrast)"
+                  >
+                    {link.value}
+                  </a>
+                ) : (
+                  <p class="text-xs break-all text-(--theme-contrast)/80">
+                    {link.value}
+                  </p>
+                ))}
+            </div>
+          </details>
+        ))}
+      </div>
+    </section>
+  )
+}

@@ -1,0 +1,23 @@
+---
+import { Palette } from "lucide-react";
+
+import { t } from "@/i18n";
+import ThemeSelector from "@/shared/components/ThemeSelector.astro";
+---
+
+<div class="fixed bottom-6 left-6 z-40 md:bottom-8 md:left-8">
+  <button
+    type="button"
+    data-theme-open
+    hidden
+    aria-haspopup="dialog"
+    aria-controls="theme-selector"
+    aria-label={t("themeOpen")}
+    title={t("themeButtonTitle")}
+    class="relative flex h-10 w-10 cursor-pointer items-center justify-center rounded-md border border-foreground/10 bg-background text-foreground transition-colors hover:border-ado-primary/70"
+  >
+    <Palette className="size-4" aria-hidden="true" />
+    <span class="absolute top-1.5 right-1.5 size-1.5 rounded-full bg-ado-primary" />
+  </button>
+</div>
+<ThemeSelector />

@@ -1,0 +1,83 @@
+---
+import { t } from "@/i18n";
+import Base from "@/layouts/Base.astro";
+import { assetUrl } from "@/shared/lib/assets";
+import { pageTitle } from "@/shared/lib/seo";
+import type { HeadMeta } from "@/shared/lib/seo";
+
+const head: HeadMeta = {
+  title: pageTitle(t("notFoundTitle")),
+  description: t("notFoundDescription"),
+  path: "/404",
+  noindex: true,
+};
+---
+
+<Base head={head} bodyClass="bg-background text-foreground" footer={false}>
+  <main class="flex min-h-screen items-center justify-center bg-background p-4 md:p-6">
+    <div class="w-full max-w-2xl md:max-w-3xl">
+      <div
+        class="flex flex-col gap-6 rounded-xl bg-background bg-linear-to-br from-background/95 to-background/80 py-6 text-foreground shadow-sm"
+      >
+        <div class="px-6 pt-8 pb-1.5 md:px-8 md:pt-10">
+          <div class="flex flex-col items-center space-y-4">
+            <img
+              src={assetUrl("ado-angry")}
+              alt={t("notFoundImageAlt")}
+              width="250"
+              height="250"
+              fetchpriority="high"
+              class="h-50 w-50 rounded-sm md:h-80 md:w-80"
+            />
+            <h1
+              class="text-center text-3xl font-bold wrap-break-word text-ado-primary uppercase md:text-6xl"
+            >
+              {t("notFoundTitle")}
+            </h1>
+            <p class="max-w-xl text-center text-base text-muted-foreground md:text-2xl">
+              <strong>{t("notFoundBodyLead")}</strong> {t("notFoundBody")}
+            </p>
+          </div>
+        </div>
+
+        <div class="space-y-2 px-6 pb-8 md:space-y-4 md:px-8 md:pb-10">
+          <div
+            class="rounded-lg border border-ado-primary/50 bg-ado-primary/5 p-4 transition-transform hover:scale-105 motion-reduce:transition-none motion-reduce:hover:scale-100 md:p-6"
+          >
+            <p class="text-center text-base leading-relaxed text-foreground italic md:text-lg">
+              <strong>{t("notFoundQuoteSpeaker")}</strong> {t("notFoundQuote")}
+            </p>
+          </div>
+
+          <div class="flex flex-col gap-4 pt-4 sm:flex-row md:pt-2">
+            <button
+              type="button"
+              data-go-back
+              hidden
+              class="inline-flex h-12 cursor-pointer items-center justify-center rounded-md border border-transparent bg-ado-primary bg-clip-padding px-3 text-base font-semibold whitespace-nowrap text-ado-primary-foreground transition select-none hover:bg-ado-primary/80 focus-visible:outline-foreground active:translate-y-px sm:flex-1"
+            >
+              {t("goBack")}
+            </button>
+          </div>
+
+          <a
+            href="/"
+            class="mx-auto flex min-h-11 w-fit items-center text-base underline underline-offset-4 hover:no-underline focus-visible:outline-foreground active:translate-y-px"
+          >
+            {t("backHome")}
+          </a>
+        </div>
+      </div>
+    </div>
+  </main>
+  <script>
+    const goBack = document.querySelector<HTMLButtonElement>("[data-go-back]");
+
+    if (goBack) {
+      goBack.addEventListener("click", () => {
+        history.back();
+      });
+      goBack.hidden = false;
+    }
+  </script>
+</Base>

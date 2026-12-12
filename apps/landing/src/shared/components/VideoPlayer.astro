@@ -1,0 +1,56 @@
+---
+import { t } from "@/i18n";
+import { videoEmbed } from "@/shared/lib/video";
+import type { VideoSite } from "@/shared/lib/video";
+
+interface Props {
+  site: VideoSite;
+  id: string;
+  title: string;
+}
+
+const { site, id, title } = Astro.props;
+const video = videoEmbed(site, id);
+---
+
+<div class="size-full">
+  <iframe
+    data-video-src={video.src}
+    title={title}
+    allow={video.allow}
+    allowfullscreen
+    loading="lazy"
+    sandbox="allow-scripts allow-same-origin allow-presentation"
+    referrerpolicy="strict-origin-when-cross-origin"
+    class="size-full border-0"
+    hidden></iframe>
+  <noscript>
+    <a
+      href={video.watchUrl}
+      target="_blank"
+      rel="noopener noreferrer"
+      class="flex size-full items-center justify-center text-sm text-(--theme-contrast) underline underline-offset-2"
+    >
+      {site === "nico" ? t("videoWatchOnNiconico") : t("videoWatchOnYoutube")}
+    </a>
+  </noscript>
+</div>
+
+<script>
+  for (const frame of document.querySelectorAll<HTMLIFrameElement>(
+    "iframe[data-video-src]",
+  )) {
+    const details = frame.closest("details");
+    const load = () => {
+      const src = frame.dataset.videoSrc;
+      if (!src || details?.open === false) {
+        return;
+      }
+      frame.src = src;
+      frame.hidden = false;
+      delete frame.dataset.videoSrc;
+    };
+    details?.addEventListener("toggle", load);
+    load();
+  }
+</script>

@@ -1,0 +1,120 @@
+---
+import { Languages, LayoutGrid } from "lucide-react";
+
+import { lyricsLanguageLabel, t } from "@/i18n";
+import { songPath } from "@/shared/lib/seo";
+import type { LyricsEntry } from "@/types/lyrics";
+
+import {
+  labelLang,
+  lyricsClasses,
+  lyricsLangTag,
+  lyricsStanzas,
+} from "./lyrics";
+
+interface Props {
+  songId: string;
+  entries: Array<LyricsEntry>;
+  languages: Array<string>;
+  current?: string | undefined;
+}
+
+const { songId, entries, languages, current } = Astro.props;
+const compare = entries.length > 1;
+
+const pages = [
+  ...(current
+    ? [{ href: songPath(songId), label: t("lyricsAllLanguages") }]
+    : []),
+  ...languages.map((code) => ({
+    href: songPath(songId, code),
+    label: lyricsLanguageLabel(code),
+    lang: labelLang(code),
+    tag: lyricsLangTag(code),
+    active: code === current,
+  })),
+];
+---
+
+{
+  entries.length === 0 ? (
+    <div class="flex min-h-80 flex-col items-center justify-center gap-4 text-muted-foreground/70">
+      <LayoutGrid className="size-10" aria-hidden="true" />
+      <p class="text-sm font-medium tracking-widest uppercase">
+        {t("lyricsNone")}
+      </p>
+    </div>
+  ) : (
+    <section class="relative">
+      <div
+        class:list={[
+          lyricsClasses.header,
+          "group-data-enhanced/lyrics:mt-10 group-data-enhanced/lyrics:mb-0 group-data-enhanced/lyrics:justify-center group-data-enhanced/lyrics:border-0 group-data-enhanced/lyrics:pb-0",
+        ]}
+      >
+        <h2
+          class:list={[
+            lyricsClasses.heading,
+            "group-data-enhanced/lyrics:hidden",
+          ]}
+        >
+          {t("lyricsHeading")}
+        </h2>
+        <nav aria-label={t("lyricsByLanguage")}>
+          <ul class="flex flex-wrap items-center rounded-full border border-foreground/10 bg-background/80 p-1">
+            {pages.map((page) => (
+              <li>
+                <a
+                  href={page.href}
+                  hreflang={"tag" in page ? page.tag : undefined}
+                  lang={"lang" in page ? page.lang : undefined}
+                  aria-current={
+                    "active" in page && page.active ? "page" : undefined
+                  }
+                  class:list={[
+                    "flex items-center rounded-full px-3.5 py-2 text-xs font-semibold tracking-wide transition-colors focus-visible:outline-foreground",
+                    "active" in page && page.active
+                      ? "bg-(--theme-surface) text-(--theme-contrast)"
+                      : "text-muted-foreground hover:bg-foreground/10 hover:text-foreground",
+                  ]}
+                >
+                  {page.label}
+                </a>
+              </li>
+            ))}
+          </ul>
+        </nav>
+      </div>
+
+      <div
+        class:list={[
+          compare ? lyricsClasses.columns : lyricsClasses.single,
+          "group-data-enhanced/lyrics:hidden",
+        ]}
+      >
+        {entries.map((entry) => (
+          <section
+            lang={lyricsLangTag(entry.language)}
+            class:list={[compare && lyricsClasses.column]}
+          >
+            {compare && (
+              <h3 class="mb-6 flex justify-center">
+                <span class={lyricsClasses.chip}>
+                  <Languages className="size-3.5" aria-hidden="true" />
+                  <span lang={labelLang(entry.language)} class="leading-4">
+                    {lyricsLanguageLabel(entry.language)}
+                  </span>
+                </span>
+              </h3>
+            )}
+            <div class={lyricsClasses.text}>
+              {lyricsStanzas(entry.lines).map((stanza) => (
+                <p class={lyricsClasses.stanza}>{stanza}</p>
+              ))}
+            </div>
+          </section>
+        ))}
+      </div>
+    </section>
+  )
+}

@@ -1,0 +1,49 @@
+---
+import { t } from "@/i18n";
+import { RosesCrown } from "@/shared/components/RosesCrown";
+---
+
+<section
+  data-timeline-header
+  class="relative w-full overflow-hidden px-6 pt-8 pb-6 md:px-10 md:py-6 lg:px-12 lg:py-8 3xl:px-16 3xl:py-10"
+>
+  <span data-timeline-crown class="inline-flex">
+    <RosesCrown className="pointer-events-none absolute top-2 right-4 size-28 rotate-12 text-ado-primary md:hidden" />
+  </span>
+
+  <div class="mx-auto w-full max-w-7xl">
+    <div class="grid items-start gap-5 md:grid-cols-12">
+      <div class="space-y-3 md:col-span-7">
+        <h2
+          data-header-title
+          class="font-serif text-5xl leading-none font-black tracking-tight text-ado-secondary-foreground uppercase md:text-7xl 3xl:text-8xl"
+        >
+          {t("timelineTitle")}
+        </h2>
+        <p
+          data-header-fade
+          class="max-w-xl font-serif text-xl leading-snug text-ado-secondary-foreground/90 md:text-2xl 3xl:text-3xl"
+        >
+          {t("timelineTagline")}
+        </p>
+        <p
+          data-header-fade
+          class="max-w-xl text-base leading-7 text-ado-secondary-foreground/70 lg:text-lg"
+        >
+          {t("timelineBody")}
+        </p>
+      </div>
+
+      <figure data-header-fade class="md:col-span-5 md:pl-10">
+        <blockquote class="border-l-2 border-ado-primary/80 pl-5">
+          <p class="max-w-md font-serif text-base leading-relaxed text-ado-secondary-foreground/90 italic md:text-lg 3xl:text-xl">
+            "{t("timelineQuote")}"
+          </p>
+        </blockquote>
+        <figcaption class="mt-4 pl-5 font-serif text-sm text-ado-secondary-foreground/70 3xl:text-base">
+          {t("timelineQuoteSource")}
+        </figcaption>
+      </figure>
+    </div>
+  </div>
+</section>

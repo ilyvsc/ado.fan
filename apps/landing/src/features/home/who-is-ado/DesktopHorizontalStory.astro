@@ -1,0 +1,119 @@
+---
+import { t } from "@/i18n";
+
+import { storyPhotos } from "./data";
+
+const underground = {
+  title: t("storyUndergroundTitle"),
+  paragraphs: [t("storyUndergroundScene"), t("storyUndergroundCraftShort")],
+};
+const usseewa = {
+  title: t("storyUsseewaTitle"),
+  pull: t("storyUsseewaPull"),
+  paragraphs: [t("storyUsseewaDebut"), t("storyUsseewaImpact")],
+};
+const world = {
+  title: t("storyWorldTitle"),
+  pull: t("storyWorldPull"),
+  paragraphs: [t("storyWorldCollaborations"), t("storyWorldFilm")],
+};
+const panelCount = String([underground, usseewa, world].length).padStart(2, "0");
+
+const panel =
+  "relative flex w-full items-center justify-center px-12 py-16 group-data-pinned/story:h-full group-data-pinned/story:w-screen group-data-pinned/story:shrink-0 group-data-pinned/story:py-0 xl:px-16";
+const paragraphClass = "text-base leading-8 text-muted-foreground md:text-lg";
+const cover = "absolute inset-0 size-full object-cover";
+---
+
+<div data-story class="group/story relative bg-background data-pinned:h-dvh data-pinned:overflow-hidden">
+  <div class="pointer-events-none absolute top-8 right-12 left-12 z-30 hidden items-center gap-6 group-data-pinned/story:flex xl:right-16 xl:left-16">
+    <span class="font-serif text-sm tracking-widest text-foreground/60 uppercase">
+      {t("storyLabel")}
+    </span>
+    <div class="relative h-px flex-1 bg-foreground/10">
+      <div data-story-bar class="absolute top-0 left-0 h-px w-full origin-left scale-x-0 bg-ado-primary">
+      </div>
+    </div>
+    <span class="font-serif text-sm tracking-widest text-foreground/60">{panelCount}</span>
+  </div>
+
+  <div data-story-track class="relative z-10 flex flex-col group-data-pinned/story:h-full group-data-pinned/story:flex-row">
+    <article data-story-panel class={panel}>
+      <div class="grid w-full max-w-7xl grid-cols-12 items-center gap-12 xl:gap-16">
+        <div data-story-image class="col-span-5">
+          <div class="relative aspect-3/4 w-full overflow-hidden">
+            <img {...storyPhotos.plush} alt={underground.title} loading="lazy" class={cover} />
+          </div>
+        </div>
+
+        <div data-story-copy class="col-span-7 space-y-6">
+          <h2 class="font-serif text-5xl leading-tight font-bold text-foreground xl:text-6xl">
+            {underground.title}
+          </h2>
+          <div class="max-w-xl space-y-4">
+            {underground.paragraphs.map((text) => <p class={paragraphClass}>{text}</p>)}
+          </div>
+        </div>
+      </div>
+    </article>
+
+    <article data-story-panel class={panel}>
+      <div class="grid w-full max-w-7xl grid-cols-12 items-center gap-12 xl:gap-16">
+        <div data-story-copy class="order-2 col-span-6 space-y-6">
+          <h2 class="font-serif text-5xl leading-none font-bold text-foreground xl:text-7xl">
+            {usseewa.title}
+          </h2>
+          <p class="border-l-2 border-ado-primary pl-6 font-serif text-2xl leading-snug text-foreground italic xl:text-3xl">
+            “{usseewa.pull}”
+          </p>
+          <div class="max-w-xl space-y-4">
+            {usseewa.paragraphs.map((text) => <p class={paragraphClass}>{text}</p>)}
+          </div>
+        </div>
+
+        <div data-story-image class="order-1 col-span-6">
+          <div class="relative aspect-square w-full overflow-hidden">
+            <img {...storyPhotos.usseewa} alt={usseewa.title} loading="lazy" class={cover} />
+          </div>
+        </div>
+      </div>
+    </article>
+
+    <article data-story-panel class={panel}>
+      <div class="grid w-full max-w-7xl grid-cols-12 items-center gap-8 xl:gap-12">
+        <div data-story-copy class="col-span-5 space-y-6">
+          <h2 class="font-serif text-5xl leading-tight font-bold text-foreground xl:text-7xl">
+            {world.title}
+          </h2>
+          <div class="max-w-xl space-y-4">
+            {world.paragraphs.map((text) => <p class={paragraphClass}>{text}</p>)}
+          </div>
+        </div>
+
+        <div data-story-image class="col-span-4">
+          <div class="relative aspect-3/4 w-full overflow-hidden">
+            <img {...storyPhotos.filmRed} alt={world.title} loading="lazy" class={cover} />
+          </div>
+        </div>
+
+        <div data-story-thumb class="col-span-3 flex flex-col gap-6">
+          <div class="relative aspect-square w-full overflow-hidden">
+            <img
+              {...storyPhotos.zanmu}
+              alt={t("storySecondaryAlt").replace("{name}", world.title)}
+              loading="lazy"
+              class={cover}
+            />
+          </div>
+          <p class="border-l-2 border-ado-primary pl-4 font-serif text-lg leading-snug text-foreground italic">
+            “{world.pull}”
+          </p>
+        </div>
+      </div>
+    </article>
+  </div>
+</div>
+
+<script>
+  import "./horizontal-story";
+</script>
