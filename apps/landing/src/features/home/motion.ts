@@ -49,6 +49,38 @@ export function sectionMotion(selector: string, setup: Setup, query?: string): v
   sections.push({ start, stop: () => media?.revert() });
 }
 
+export function revealSection(selector: string): void {
+  sectionMotion(selector, (section) => {
+    const reveal = (target: string, from: gsap.TweenVars, to: gsap.TweenVars) => {
+      for (const element of section.querySelectorAll(target)) {
+        gsap.fromTo(element, from, {
+          ...to,
+          scrollTrigger: {
+            trigger: element.closest(".line-mask") ?? element,
+            start: "top 85%",
+          },
+        });
+      }
+    };
+
+    reveal(
+      "[data-wipe]",
+      { yPercent: 100 },
+      { yPercent: 0, duration: 1.2, ease: "power4.out" },
+    );
+    reveal(
+      "[data-rise]",
+      { opacity: 0, y: 24 },
+      { opacity: 1, y: 0, duration: 0.8, ease: "power3.out" },
+    );
+    reveal(
+      "[data-unveil]",
+      { clipPath: "inset(100% 0 0 0)" },
+      { clipPath: "inset(0% 0 0 0)", duration: 1.1, ease: "power4.inOut" },
+    );
+  });
+}
+
 window.addEventListener("pagehide", (event) => {
   if (!event.persisted) {
     return;

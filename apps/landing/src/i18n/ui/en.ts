@@ -209,8 +209,6 @@ export const en = {
   appreciationImageAlt:
     "Ado performing for the crowd during the Wish world tour in Paris",
   connectTitle: "Find Ado everywhere",
-  connectBody:
-    "She performs anonymously, so these verified channels are her entire public presence: her own accounts, her label and shops, the platforms that stream her catalog, and the places where fans gather.",
   connectCharacterAlt: "Ado's chibi character from the Doki Doki Secret Base",
   connectBaseTitle: "She even has a secret base",
   connectBaseBody:
