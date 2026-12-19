@@ -50,6 +50,15 @@
   height: min(58vh, 30rem);
 }
 
+@utility size-era {
+  width: min(60vh, 34vw, 100%);
+  height: min(60vh, 34vw, 100%);
+}
+
+@utility text-setlist {
+  font-size: clamp(1.25rem, 3vh, 1.75rem);
+}
+
 @utility text-poster {
   font-size: clamp(3.5rem, min(8vw, 14vh), 8.5rem);
   line-height: 0.9;

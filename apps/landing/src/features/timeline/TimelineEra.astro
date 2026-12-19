@@ -1,0 +1,73 @@
+---
+import { ChevronDown } from "lucide-react";
+
+import { t } from "@/i18n";
+import type { Song } from "@/types/song";
+
+import { poster } from "../home/poster";
+import type { eras } from "./eras";
+import TimelineCard from "./TimelineCard.astro";
+
+interface Props {
+  era: (typeof eras)[number];
+  songs: Array<Song>;
+  years: string;
+  index: number;
+}
+
+const { era, songs, years, index } = Astro.props;
+const artLeft = index % 2 === 0;
+const panelId = `timeline-era-${index}`;
+---
+
+<article data-story-panel class={poster.panel} style={era.surface}>
+  <div class:list={[poster.side, !era.bleed && "max-md:h-auto", "group-data-pinned/story:w-5/12", artLeft ? "group-data-pinned/story:left-0" : "group-data-pinned/story:right-0"]}>
+    {era.bleed ? (
+      <div data-story-frame class="absolute inset-0 overflow-hidden">
+        <img {...era.art} alt={era.title} loading="lazy" class="absolute inset-0 size-full object-cover object-top md:object-contain md:group-data-pinned/story:object-cover" />
+      </div>
+    ) : (
+      <div class="flex size-full items-center justify-center group-data-pinned/story:pb-20">
+        <div data-story-frame class="relative size-era overflow-hidden shadow-2xl max-md:aspect-square max-md:h-auto max-md:w-full">
+          <img {...era.art} alt={era.title} loading="lazy" class={poster.cover} />
+        </div>
+      </div>
+    )}
+    <img
+      data-era-print
+      alt=""
+      width="640"
+      height="640"
+      class:list={[
+        "pointer-events-none absolute bottom-28 size-52 scale-90 -rotate-6 border-8 border-(--theme-contrast) object-cover opacity-0 shadow-2xl transition duration-300 data-active:scale-100 data-active:opacity-100",
+        artLeft ? "right-6" : "left-6",
+      ]}
+    />
+  </div>
+
+  <div data-story-body class={`${poster.body} max-md:space-y-4 max-md:px-6 max-md:py-8 group-data-pinned/story:w-7/12 ${artLeft ? "group-data-pinned/story:ml-auto" : ""}`}>
+    <h3 data-story-reveal class={poster.title}>{era.title}</h3>
+    <p data-story-reveal lang="ja" class={poster.japanese}>{era.word}</p>
+    <p data-story-reveal class={poster.quote}>{era.line}</p>
+
+    <button
+      type="button"
+      data-year-numeral
+      disabled
+      aria-expanded="true"
+      aria-controls={panelId}
+      class="group/toggle flex w-full cursor-pointer items-center justify-between gap-4 border-y-2 border-(--theme-contrast) py-3 text-left font-serif text-2xl font-bold md:hidden"
+    >
+      {t("eraSongs").replace("{count}", String(songs.length)).replace("{years}", years)}
+      <ChevronDown className="size-7 shrink-0 transition-transform duration-300 group-aria-expanded/toggle:rotate-180" aria-hidden="true" />
+    </button>
+
+    <div data-story-reveal id={panelId} data-year-panel>
+      <ol class:list={["md:columns-2 md:gap-x-4", songs.length > 12 && "xl:columns-3"]}>
+        {songs.map((song) => (
+          <TimelineCard song={song} />
+        ))}
+      </ol>
+    </div>
+  </div>
+</article>

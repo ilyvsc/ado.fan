@@ -1,11 +1,12 @@
-import { animatedDialog, onKeyboardFocus, opensElsewhere } from "@/shared/lib/dialog";
-import { scrollPositionFor, yearCounter } from "@/shared/lib/scroll";
+import { animatedDialog, opensElsewhere } from "@/shared/lib/dialog";
+import { glideToElement } from "@/shared/lib/smooth-scroll";
 import { videoEmbed } from "@/shared/lib/video";
 
 import { announceLayoutChange, gsap, sectionMotion } from "../home/motion";
 
 const WIDE = "(width >= 48rem)";
 const NARROW = "(width < 48rem)";
+const STACKED = "(width < 64rem)";
 const CONTROLS_HIDE_MS = 3000;
 
 const panelOf = (toggle: HTMLButtonElement) =>
@@ -158,188 +159,41 @@ function initPlayer(): void {
   }
 }
 
-function initTimeline(section: HTMLElement): void | (() => void) {
-  const view = section.querySelector<HTMLElement>("[data-timeline-view]");
-  const track = section.querySelector<HTMLElement>("[data-timeline-track]");
-  const fill = section.querySelector<HTMLElement>("[data-timeline-fill]");
-  const knob = section.querySelector<HTMLElement>("[data-timeline-knob]");
-  const yearLabel = section.querySelector<HTMLElement>("[data-timeline-year]");
-  const counter = section.querySelector<HTMLElement>("[data-timeline-counter]");
-  const skip = section.querySelector<HTMLButtonElement>("[data-timeline-skip]");
-  if (!view || !track || !yearLabel || !counter || !skip) {
-    return;
-  }
-  const years = [...section.querySelectorAll<HTMLElement>("[data-year-section]")];
-
-  const showYear = (index: number) => {
-    const current = years[index];
-    if (!current) {
-      return;
+function initEras(section: HTMLElement): void {
+  for (const panel of section.querySelectorAll<HTMLElement>("[data-story-panel]")) {
+    const print = panel.querySelector<HTMLImageElement>("[data-era-print]");
+    if (!print) {
+      continue;
     }
-    yearLabel.textContent = current.dataset.yearSection ?? "";
-    counter.textContent = yearCounter(index, years.length);
-    for (const year of years) {
-      year.toggleAttribute("data-inactive", year !== current);
-    }
-  };
-  const spy = () => {
-    const centre = view.getBoundingClientRect().width / 2;
-    showYear(
-      years.findIndex((year) => {
-        const box = year.getBoundingClientRect();
-        return box.left <= centre && box.right >= centre;
-      }),
-    );
-  };
-
-  section.dataset.pinned = "";
-  const distance = () => {
-    const last = years.at(-1);
-    return last
-      ? last.offsetLeft + last.offsetWidth / 2 - view.clientWidth / 2
-      : track.offsetWidth - view.clientWidth;
-  };
-  gsap.set([track, ...years, ...section.querySelectorAll("[data-song-card]")], {
-    willChange: "transform, opacity",
-  });
-  showYear(0);
-
-  const travel = gsap.to(track, {
-    x: () => -distance(),
-    ease: "none",
-    scrollTrigger: {
-      trigger: section,
-      pin: true,
-      start: () =>
-        section.offsetHeight > window.innerHeight ? "bottom bottom" : "top top",
-      end: () => `+=${distance()}`,
-      scrub: true,
-      invalidateOnRefresh: true,
-      refreshPriority: 1,
-      onUpdate: (self) => {
-        spy();
-        gsap.set(fill, { scaleX: self.progress });
-        gsap.set(knob, { xPercent: self.progress * 100 });
-        skip.disabled = self.progress >= 0.95;
-      },
-    },
-  });
-
-  for (const year of years) {
-    const numeral = year.querySelector("[data-year-numeral]");
-    const cards = year.querySelectorAll("[data-song-card]");
-    gsap
-      .timeline({
-        scrollTrigger: {
-          trigger: year,
-          containerAnimation: travel,
-          start: "left right",
-          end: "right left",
-          scrub: true,
-        },
-      })
-      .fromTo(
-        year,
-        { opacity: 0, scale: 0.92, xPercent: 8 },
-        { opacity: 1, scale: 1, xPercent: 0, ease: "power3.out", duration: 1.2 },
-        0,
-      )
-      .fromTo(
-        numeral,
-        { opacity: 0, yPercent: 18, scale: 0.9 },
-        { opacity: 1, yPercent: 0, scale: 1, ease: "power3.out", duration: 1 },
-        0.1,
-      )
-      .fromTo(
-        cards,
-        { opacity: 0, y: 36, scale: 0.96 },
-        { opacity: 1, y: 0, scale: 1, stagger: 0.08, ease: "power3.out", duration: 1 },
-        0.2,
-      )
-      .to(
-        cards,
-        {
-          opacity: 0,
-          y: -28,
-          scale: 0.97,
-          stagger: 0.05,
-          ease: "power2.in",
-          duration: 0.9,
-        },
-        2.4,
-      )
-      .to(numeral, { opacity: 0, yPercent: -18, scale: 0.9, ease: "power2.in" }, 2.5)
-      .to(
-        year,
-        { opacity: 0, scale: 0.92, xPercent: -8, ease: "power2.in", duration: 1.2 },
-        2.6,
-      );
-  }
-
-  const listeners = new AbortController();
-  const { signal } = listeners;
-  skip.addEventListener(
-    "click",
-    () => {
-      const end = travel.scrollTrigger?.end;
-      if (end === undefined) {
-        return;
-      }
-      window.scrollTo({ top: end, behavior: "smooth" });
-    },
-    { signal },
-  );
-  for (const link of section.querySelectorAll<HTMLElement>("[data-play]")) {
-    onKeyboardFocus(
-      link,
-      () => {
-        const trigger = travel.scrollTrigger;
-        const card = link.parentElement;
-        const year = link.closest<HTMLElement>("[data-year-section]");
-        if (!trigger || !card || !year) {
-          return;
+    for (const row of panel.querySelectorAll<HTMLElement>("[data-play]")) {
+      const show = () => {
+        const art = row.dataset["cover"];
+        if (art) {
+          print.src = art;
         }
-        window.scrollTo(
-          0,
-          scrollPositionFor(year.offsetLeft + card.offsetLeft + card.offsetWidth / 2, {
-            viewWidth: view.clientWidth,
-            distance: distance(),
-            start: trigger.start,
-            end: trigger.end,
-          }),
-        );
-      },
-      signal,
-    );
-  }
-
-  announceLayoutChange();
-  return () => {
-    listeners.abort();
-    delete section.dataset.pinned;
-    for (const year of years) {
-      delete year.dataset.inactive;
+        print.toggleAttribute("data-active", Boolean(art));
+      };
+      row.addEventListener("pointerenter", show);
+      row.addEventListener("focus", show);
     }
-    skip.disabled = false;
-  };
+    panel.addEventListener("pointerleave", () => {
+      print.removeAttribute("data-active");
+    });
+  }
+  section.querySelector("[data-timeline-skip]")?.addEventListener("click", () => {
+    glideToElement(section, "bottom");
+  });
 }
 
-function revealYears(section: HTMLElement): void {
-  for (const year of section.querySelectorAll<HTMLElement>("[data-year-section]")) {
-    gsap.from(year.querySelector("[data-year-numeral]"), {
-      opacity: 0,
-      x: -24,
-      duration: 0.6,
-      ease: "power2.out",
-      scrollTrigger: { trigger: year, start: "top 85%" },
-    });
-    gsap.from(year.querySelectorAll("[data-song-card]"), {
+function revealSongs(section: HTMLElement): void {
+  for (const panel of section.querySelectorAll<HTMLElement>("[data-story-panel]")) {
+    gsap.from(panel.querySelectorAll("[data-song-card]"), {
       opacity: 0,
       y: 24,
-      stagger: 0.08,
-      duration: 0.6,
+      stagger: 0.04,
+      duration: 0.5,
       ease: "power2.out",
-      scrollTrigger: { trigger: year, start: "top 80%" },
+      scrollTrigger: { trigger: panel, start: "top 60%" },
     });
   }
 }
@@ -386,7 +240,10 @@ function traceCrown(crown: HTMLElement): void {
 
 initYearPanels();
 initPlayer();
+const timeline = document.querySelector<HTMLElement>("[data-timeline]");
+if (timeline) {
+  initEras(timeline);
+}
 sectionMotion("[data-timeline-header]", revealHeader);
 sectionMotion("[data-timeline-crown]", traceCrown, NARROW);
-sectionMotion("[data-timeline]", initTimeline, WIDE);
-sectionMotion("[data-timeline]", revealYears, NARROW);
+sectionMotion("[data-timeline]", revealSongs, STACKED);

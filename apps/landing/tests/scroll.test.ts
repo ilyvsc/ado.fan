@@ -1,6 +1,6 @@
 import { expect, test } from "bun:test";
 
-import { fadeFrom, scrollPositionFor, yearCounter } from "../src/shared/lib/scroll";
+import { fadeFrom, scrollPositionFor } from "../src/shared/lib/scroll";
 
 test("fadeFrom stays at zero until the threshold, then reaches one", () => {
   expect(fadeFrom(0, 0.5)).toBe(0);
@@ -24,9 +24,4 @@ test("scrollPositionFor stays at the start when there is nothing to travel", () 
   expect(
     scrollPositionFor(400, { viewWidth: 1000, distance: 0, start: 500, end: 500 }),
   ).toBe(500);
-});
-
-test("yearCounter pads the position and the total", () => {
-  expect(yearCounter(0, 9)).toBe("01 / 09");
-  expect(yearCounter(11, 12)).toBe("12 / 12");
 });

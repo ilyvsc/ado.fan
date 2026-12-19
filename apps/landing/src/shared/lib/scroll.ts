@@ -1,7 +1,6 @@
 import { gsap } from "gsap";
 
 const clampUnit = gsap.utils.clamp(0, 1);
-const twoDigits = (value: number) => String(value).padStart(2, "0");
 
 interface PinnedRange {
   viewWidth: number;
@@ -22,8 +21,4 @@ export function scrollPositionFor(
     return start;
   }
   return start + clampUnit((centre - viewWidth / 2) / distance) * (end - start);
-}
-
-export function yearCounter(index: number, total: number): string {
-  return `${twoDigits(index + 1)} / ${twoDigits(total)}`;
 }
