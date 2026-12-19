@@ -34,13 +34,6 @@
   --color-muted-foreground: hsl(240 10% 15%);
 
   --text-hero: clamp(min(12rem, 56vw), 22vw, 18rem);
-  --animate-glide: glide 18s linear infinite;
-
-  @keyframes glide {
-    to {
-      transform: translateX(-50%);
-    }
-  }
 }
 
 .site-nav {

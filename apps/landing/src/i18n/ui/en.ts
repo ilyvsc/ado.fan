@@ -215,21 +215,15 @@ export const en = {
     "Doki Doki Secret Base is Ado's membership fan club: exclusive vlogs, tour diaries, broadcasts, and member-only stories inside a pixel-art hideout.",
   connectBaseCta: "Enter the club",
   connectBaseImageAlt: "Doki Doki Secret Base pixel-art",
-  newsletterTitle: "Newsletter",
-  newsletterBody:
-    "Keep up with official news and updates. Be the first to hear about new music, upcoming live shows, tour dates, and special announcements as they're released.",
-  newsletterBenefitsTitle: "What you'll receive",
-  newsletterBenefitReleases: "Early release announcements",
-  newsletterBenefitTours: "Tour dates & live event alerts",
-  newsletterBenefitMerch: "Official merchandise drops",
-  newsletterBenefitInsights: "Behind-the-scenes insights",
-  newsletterJoinTitle: "Feel free to join!",
-  newsletterJoinBody:
-    "Subscription takes place exclusively on the official page. This website never collects or has access to your email or personal information.",
+  newsletterTitle: "Hear it first.",
+  newsletterBody: "[New songs], [tour dates] and [merch drops], straight to your inbox.",
+  newsletterStory:
+    "No more chasing posts across apps. When Ado has news, it comes to you, and it waits there until you've read it.",
+  newsletterAbout:
+    "The Ado GLOBAL Newsletter comes from her label, Universal Music Japan.",
+  newsletterPrivacy: "You sign up on their site, so your email never touches this one.",
   newsletterSubscribe: "Subscribe",
-  newsletterVia: "via",
-  newsletterViaSite: "umusic.jp",
-  newsletterViaPlatform: "Ado's official newsletter platform",
+  newsletterDestination: "Opens umusic.jp",
   storyIntroTitle: "A voice built outside the spotlight.",
   storyIntroOrigin:
     "Born in Tokyo in 2002, Ado began sharing song covers online as a teenager, uploading her performances to NicoNico. She emerged from Japan's utaite scene a community of singers known for giving their own voice to VOCALOID songs and built recognition through vocal performance alone.",
