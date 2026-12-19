@@ -1,3 +1,6 @@
+import { gsap } from "gsap";
+import { ScrollToPlugin } from "gsap/ScrollToPlugin";
+
 import { PAGE_SIZE } from "./sort";
 
 const STAGGER_MS = 30;
@@ -10,5 +13,10 @@ export function stagger(index: number, step = STAGGER_MS) {
 
 export function scrollWindow(top: number): void {
   const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  window.scrollTo({ top, behavior: reduced ? "instant" : "smooth" });
+  gsap.registerPlugin(ScrollToPlugin);
+  gsap.to(window, {
+    scrollTo: { y: top, autoKill: true },
+    duration: reduced ? 0 : 0.6,
+    ease: "power2.out",
+  });
 }

@@ -20,7 +20,8 @@ import { useEffect, useEffectEvent, useRef } from "react";
 
 import type { SongSortOption } from "@/types/song";
 
-import { plural, t } from "@/i18n";
+import { t } from "@/i18n";
+import { RosesCrown } from "@/shared/components/RosesCrown";
 
 import type { ViewMode } from "./LyricsSongDisplay";
 
@@ -41,9 +42,9 @@ const VIEW_MODES: Array<{ mode: ViewMode; label: string; icon: LucideIcon }> = [
 ];
 
 const pill =
-  "flex h-8 cursor-pointer items-center gap-1.5 rounded-lg px-2 text-xs font-medium transition-colors focus-visible:outline-foreground";
-const idlePill = "text-muted-foreground hover:bg-foreground/6 hover:text-foreground";
-const activePill = "bg-ado-primary/70 text-ado-primary-foreground";
+  "flex h-11 min-w-11 cursor-pointer items-center justify-center gap-2 rounded-md px-1 text-sm font-medium whitespace-nowrap transition-colors max-sm:flex-col max-sm:gap-0.5 max-sm:text-xs sm:px-3";
+const idlePill = "hover:bg-foreground/5 active:bg-foreground/10";
+const activePill = "bg-ado-primary text-ado-primary-foreground";
 
 function ViewModeToggle({
   viewMode,
@@ -55,12 +56,7 @@ function ViewModeToggle({
   className: string;
 }) {
   return (
-    <div
-      className={clsx(
-        "rounded-lg border border-foreground/8 bg-foreground/4 p-0.5",
-        className,
-      )}
-    >
+    <div className={clsx("rounded-md bg-foreground/5", className)}>
       {VIEW_MODES.map(({ mode, label, icon: Icon }) => (
         <button
           key={mode}
@@ -71,13 +67,13 @@ function ViewModeToggle({
             onViewModeChange(mode);
           }}
           className={clsx(
-            "flex size-7 cursor-pointer items-center justify-center rounded-md transition-colors focus-visible:outline-foreground",
+            "flex size-11 cursor-pointer items-center justify-center rounded-md border transition-colors",
             viewMode === mode
-              ? "bg-ado-primary text-ado-primary-foreground"
-              : "text-muted-foreground hover:text-foreground",
+              ? "border-foreground/15 bg-background"
+              : "border-transparent hover:bg-foreground/5",
           )}
         >
-          <Icon className="size-3.5" aria-hidden="true" />
+          <Icon className="size-4" aria-hidden="true" />
         </button>
       ))}
     </div>
@@ -94,7 +90,7 @@ function ThemeTrigger({ className }: { className: string }) {
       aria-label={t("themeOpen")}
       title={t("themeButtonTitle")}
       className={clsx(
-        "size-8 cursor-pointer items-center justify-center rounded-lg border border-foreground/8 bg-foreground/4 text-foreground transition-colors hover:bg-foreground/8",
+        "size-11 shrink-0 cursor-pointer items-center justify-center rounded-md transition-colors hover:bg-foreground/5",
         className,
       )}
     >
@@ -122,11 +118,14 @@ function PillSelect({
     <span
       className={clsx(
         pill,
-        "relative has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-foreground",
+        "relative has-focus-visible:outline-2 has-focus-visible:-outline-offset-2",
         className,
       )}
     >
-      <span aria-hidden="true" className="flex items-center gap-1.5">
+      <span
+        aria-hidden="true"
+        className="flex items-center gap-2 max-sm:flex-col max-sm:gap-0.5"
+      >
         {children}
       </span>
       <select
@@ -161,10 +160,8 @@ export function LyricsNavigation({
   viewMode,
   onViewModeChange,
   onRandomClick,
-  resultCount,
   sort,
   onSortChange,
-  totalCount,
   availableYears,
   selectedYear,
   onYearChange,
@@ -177,10 +174,8 @@ export function LyricsNavigation({
   viewMode: ViewMode;
   onViewModeChange: (mode: ViewMode) => void;
   onRandomClick: () => void;
-  resultCount?: number | undefined;
   sort: SongSortOption;
   onSortChange: (sort: SongSortOption) => void;
-  totalCount: number;
   availableYears: Array<number>;
   selectedYear: number | null;
   onYearChange: (year: number | null) => void;
@@ -249,156 +244,128 @@ export function LyricsNavigation({
       id={NAV_ID}
       className={clsx(
         entrance,
-        "sticky top-0 z-50 border-b border-foreground/5 bg-background/80 backdrop-blur-xl starting:-translate-y-2.5",
+        "sticky top-0 z-50 border-y border-foreground/10 bg-background starting:-translate-y-2.5",
       )}
     >
-      <div className="mx-auto max-w-6xl px-4 sm:px-6">
-        <div className="flex items-center gap-2 py-3">
-          <div className="group relative flex-1">
-            <Search
-              className="pointer-events-none absolute top-1/2 left-3.5 size-4 -translate-y-1/2 text-muted-foreground/50 transition-colors group-focus-within:text-foreground"
-              aria-hidden="true"
-            />
-            <input
-              ref={inputRef}
-              type="text"
-              value={searchQuery}
-              maxLength={MAX_QUERY_LENGTH}
-              onChange={(event) => {
-                onSearchChange(event.target.value);
-              }}
-              aria-label={t("searchLabel")}
-              placeholder={t("searchPlaceholder")}
-              className="h-8 w-full rounded-lg border border-foreground/8 bg-foreground/4 px-10 text-sm text-foreground transition-colors placeholder:text-muted-foreground/40 hover:border-foreground/12 focus:border-foreground/20 focus:bg-background focus:ring-2 focus:ring-ado-primary/10 md:h-10"
-            />
-            {searchQuery ? (
-              <button
-                type="button"
-                aria-label={t("searchClear")}
-                onClick={() => {
-                  onSearchChange("");
-                  inputRef.current?.focus();
-                }}
-                className="absolute top-1/2 right-2.5 flex size-7 -translate-y-1/2 cursor-pointer items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-foreground/8 hover:text-foreground"
-              >
-                <X className="size-3.5" aria-hidden="true" />
-              </button>
-            ) : (
-              <kbd className="pointer-events-none absolute top-1/2 right-3 hidden -translate-y-1/2 rounded border border-foreground/10 px-1.5 py-0.5 font-mono text-xs text-muted-foreground/30 select-none sm:block">
-                /
-              </kbd>
-            )}
-          </div>
+      <div className="mx-auto flex max-w-7xl flex-wrap items-center gap-2 px-4 py-2 sm:px-6 lg:flex-nowrap">
+        <a
+          href="/"
+          aria-label={t("footerHome")}
+          className="flex h-11 shrink-0 items-center rounded-md px-1 transition-colors hover:bg-foreground/5 sm:-ml-2 sm:px-2"
+        >
+          <RosesCrown className="h-4 w-auto sm:h-6" />
+        </a>
 
-          <div className="flex items-center gap-1 sm:hidden">
-            <ViewModeToggle
-              viewMode={viewMode}
-              onViewModeChange={onViewModeChange}
-              className="flex"
-            />
-            <ThemeTrigger className="flex" />
-          </div>
+        <div className="relative min-w-0 flex-1">
+          <Search
+            className="pointer-events-none absolute top-1/2 left-4 size-4 -translate-y-1/2 text-foreground/60"
+            aria-hidden="true"
+          />
+          <input
+            ref={inputRef}
+            type="text"
+            value={searchQuery}
+            maxLength={MAX_QUERY_LENGTH}
+            onChange={(event) => {
+              onSearchChange(event.target.value);
+            }}
+            aria-label={t("searchLabel")}
+            placeholder={t("searchPlaceholder")}
+            className={clsx(
+              "h-11 w-full rounded-md border border-foreground/45 bg-background pl-10 text-base placeholder:text-foreground/60 focus-visible:outline-offset-0 sm:pr-12",
+              searchQuery ? "pr-11" : "pr-3",
+            )}
+          />
+          {searchQuery ? (
+            <button
+              type="button"
+              aria-label={t("searchClear")}
+              onClick={() => {
+                onSearchChange("");
+                inputRef.current?.focus();
+              }}
+              className="absolute top-0 right-0 flex size-11 cursor-pointer items-center justify-center rounded-md transition-colors hover:bg-foreground/10"
+            >
+              <X className="size-4" aria-hidden="true" />
+            </button>
+          ) : (
+            <kbd className="pointer-events-none absolute top-1/2 right-3 hidden -translate-y-1/2 rounded border border-foreground/15 px-1.5 py-0.5 font-mono text-xs text-foreground/60 select-none sm:block">
+              /
+            </kbd>
+          )}
         </div>
 
-        <div className="flex items-center justify-center border-t border-foreground/5 py-2 lg:justify-between">
-          <div className="hidden items-center md:flex">
-            {resultCount === undefined ? (
-              <span className="text-xs font-medium tracking-widest text-foreground/25 uppercase">
-                {t("searchCatalogCount").replace("{count}", String(totalCount))}
-              </span>
-            ) : (
-              <span className="text-xs text-muted-foreground">
-                {plural(resultCount, {
-                  one: t("searchResultCountOne"),
-                  other: t("searchResultCountOther"),
-                }).replace("{count}", String(resultCount))}
-              </span>
-            )}
-          </div>
+        <ThemeTrigger className="flex sm:hidden" />
 
-          <div className="flex flex-wrap items-center justify-center gap-1.5">
-            <button
-              type="button"
-              aria-pressed={showSaved}
-              onClick={onToggleSaved}
-              className={clsx(pill, showSaved ? activePill : idlePill)}
-            >
-              <Heart
-                className={clsx("size-3.5", showSaved && "fill-ado-primary-foreground")}
-                aria-hidden="true"
-              />
-              <span>{t("songSaved")}</span>
-              {savedCount > 0 && (
-                <span
-                  className={clsx(
-                    "rounded-full px-2 py-0.5 text-xs",
-                    showSaved
-                      ? "bg-ado-primary"
-                      : "bg-foreground/8 text-muted-foreground",
-                  )}
-                >
-                  {savedCount}
-                </span>
-              )}
-            </button>
-
-            <PillSelect
-              label={t("searchYearFilter")}
-              value={selectedYear === null ? "" : String(selectedYear)}
-              options={[
-                { value: "", label: t("searchAllYears") },
-                ...years.map((year) => ({ value: String(year), label: String(year) })),
-              ]}
-              onChange={(value) => {
-                onYearChange(value ? Number(value) : null);
-              }}
-              className={selectedYear === null ? idlePill : activePill}
-            >
-              <CalendarDays className="size-3.5" />
-              <span>{t("searchYear")}</span>
-              {selectedYear !== null && (
-                <>
-                  <span className="size-1 rounded-full bg-ado-primary-foreground" />
-                  <span>{selectedYear}</span>
-                </>
-              )}
-            </PillSelect>
-
-            <PillSelect
-              label={t("searchSortOrder")}
-              value={sort}
-              options={Object.entries(SORT_OPTIONS).map(([value, { label }]) => ({
-                value,
-                label,
-              }))}
-              onChange={(value) => {
-                onSortChange(toSort(value));
-              }}
-              className={idlePill}
-            >
-              <SortIcon className="size-3.5" />
-              <span>{SORT_OPTIONS[sort].label}</span>
-            </PillSelect>
-
-            <button
-              type="button"
-              onClick={onRandomClick}
-              aria-label={t("searchRandomLabel")}
-              className={clsx(pill, idlePill)}
-            >
-              <Shuffle className="size-3.5" aria-hidden="true" />
-              <span>{t("searchRandom")}</span>
-            </button>
-
-            <div className="hidden h-4 w-px bg-foreground/10 sm:block" />
-
-            <ViewModeToggle
-              viewMode={viewMode}
-              onViewModeChange={onViewModeChange}
-              className="hidden sm:flex"
+        <div className="flex w-full items-center justify-between sm:justify-end sm:gap-1 lg:w-auto lg:border-l lg:border-foreground/10 lg:pl-2">
+          <button
+            type="button"
+            aria-pressed={showSaved}
+            onClick={onToggleSaved}
+            className={clsx(pill, showSaved ? activePill : idlePill)}
+          >
+            <Heart
+              className={clsx("size-4", showSaved && "fill-current")}
+              aria-hidden="true"
             />
-            <ThemeTrigger className="hidden sm:flex" />
-          </div>
+            <span className="tabular-nums">
+              {t("songSaved")}
+              {savedCount > 0 && ` ${savedCount}`}
+            </span>
+          </button>
+
+          <PillSelect
+            label={t("searchYearFilter")}
+            value={selectedYear === null ? "" : String(selectedYear)}
+            options={[
+              { value: "", label: t("searchAllYears") },
+              ...years.map((year) => ({ value: String(year), label: String(year) })),
+            ]}
+            onChange={(value) => {
+              onYearChange(value ? Number(value) : null);
+            }}
+            className={selectedYear === null ? idlePill : activePill}
+          >
+            <CalendarDays className="size-4" />
+            {selectedYear === null ? (
+              <span>{t("searchYear")}</span>
+            ) : (
+              <span>{selectedYear}</span>
+            )}
+          </PillSelect>
+
+          <PillSelect
+            label={t("searchSortOrder")}
+            value={sort}
+            options={Object.entries(SORT_OPTIONS).map(([value, { label }]) => ({
+              value,
+              label,
+            }))}
+            onChange={(value) => {
+              onSortChange(toSort(value));
+            }}
+            className={idlePill}
+          >
+            <SortIcon className="size-4" />
+            <span>{SORT_OPTIONS[sort].label}</span>
+          </PillSelect>
+
+          <button
+            type="button"
+            onClick={onRandomClick}
+            aria-label={t("searchRandomLabel")}
+            className={clsx(pill, idlePill)}
+          >
+            <Shuffle className="size-4" aria-hidden="true" />
+            <span>{t("searchRandom")}</span>
+          </button>
+
+          <ViewModeToggle
+            viewMode={viewMode}
+            onViewModeChange={onViewModeChange}
+            className="flex"
+          />
+          <ThemeTrigger className="hidden sm:flex" />
         </div>
       </div>
     </nav>

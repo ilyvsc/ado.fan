@@ -1,5 +1,7 @@
+import { gsap } from "gsap";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { ChevronUp } from "lucide-react";
-import { useSyncExternalStore } from "react";
+import { useEffect, useState } from "react";
 
 import { t } from "@/i18n";
 
@@ -7,19 +9,22 @@ import { scrollWindow } from "../utils/motion";
 
 const SHOW_AFTER_PX = 300;
 
-function watchScroll(onChange: () => void) {
-  window.addEventListener("scroll", onChange, { passive: true });
-  return () => {
-    window.removeEventListener("scroll", onChange);
-  };
-}
-
 export function ScrollToTopButton() {
-  const show = useSyncExternalStore(
-    watchScroll,
-    () => window.scrollY > SHOW_AFTER_PX,
-    () => false,
-  );
+  const [show, setShow] = useState(false);
+
+  useEffect(() => {
+    gsap.registerPlugin(ScrollTrigger);
+    const trigger = ScrollTrigger.create({
+      start: SHOW_AFTER_PX,
+      end: Number.MAX_SAFE_INTEGER,
+      onToggle: ({ isActive }) => {
+        setShow(isActive);
+      },
+    });
+    return () => {
+      trigger.kill();
+    };
+  }, []);
 
   if (!show) {
     return null;
@@ -32,9 +37,9 @@ export function ScrollToTopButton() {
       onClick={() => {
         scrollWindow(0);
       }}
-      className="fixed right-6 bottom-6 z-40 flex size-9 cursor-pointer items-center justify-center rounded-full bg-foreground/10 text-muted-foreground backdrop-blur-sm transition-colors hover:bg-foreground/15 hover:text-foreground"
+      className="fixed right-4 bottom-4 z-40 flex size-11 cursor-pointer items-center justify-center rounded-lg border border-foreground/15 bg-background transition-colors hover:bg-ado-primary hover:text-ado-primary-foreground"
     >
-      <ChevronUp className="size-4" aria-hidden="true" />
+      <ChevronUp className="size-5" aria-hidden="true" />
     </button>
   );
 }

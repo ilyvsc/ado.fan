@@ -1,4 +1,3 @@
-import { clsx } from "clsx";
 import { Activity, useCallback, useDeferredValue, useMemo, useState } from "react";
 
 import type { SongListItem } from "@/types/song";
@@ -10,7 +9,6 @@ import type { ViewMode } from "./components/LyricsSongDisplay";
 
 import { useFavorites } from "../hooks/useFavorites";
 import { useRecentlyViewed } from "../hooks/useRecentlyViewed";
-import { AlphabetStrip } from "./components/AlphabetStrip";
 import { BrowsePanel } from "./components/BrowsePanel";
 import { LyricsNavigation } from "./components/LyricsNavigation";
 import { ScrollToTopButton } from "./components/ScrollToTopButton";
@@ -98,12 +96,10 @@ export default function SearchApp({
         viewMode={viewMode === "auto" ? "grid" : viewMode}
         onViewModeChange={setChosenView}
         onRandomClick={openRandomSong}
-        resultCount={settled ? results.length : undefined}
         sort={sort}
         onSortChange={(next) => {
           update({ sort: next });
         }}
-        totalCount={songs.length}
         availableYears={years}
         selectedYear={year}
         onYearChange={(next) => {
@@ -116,16 +112,7 @@ export default function SearchApp({
         savedCount={favoriteIds.size}
       />
 
-      {showLetterGroups && (
-        <AlphabetStrip letters={letters} onShowAll={display.showAll} />
-      )}
-
-      <div
-        className={clsx(
-          "mx-auto max-w-7xl px-4 py-6",
-          showLetterGroups ? "sm:pr-14 sm:pl-6" : "sm:px-6",
-        )}
-      >
+      <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6">
         <Activity mode={deferredQuery ? "hidden" : "visible"}>
           <BrowsePanel
             recentSongs={recentSongs}
@@ -137,6 +124,8 @@ export default function SearchApp({
             savedOnly={saved}
             totalCount={year !== null || saved ? filtered.length : songs.length}
             showLetterGroups={showLetterGroups}
+            letters={letters}
+            onShowAll={display.showAll}
             viewMode={viewMode}
             favorites={favoriteIds}
             onToggleFavorite={toggleFavorite}

@@ -173,6 +173,10 @@
     );
 }
 
+@utility max-h-below-toolbar {
+  max-height: calc(100dvh - --spacing(36));
+}
+
 @utility writing-vertical {
   writing-mode: vertical-rl;
 }

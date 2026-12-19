@@ -1,8 +1,10 @@
 ---
 import SearchApp from "@/features/lyrics/search/SearchApp";
+import SongbookMasthead from "@/features/lyrics/search/SongbookMasthead.astro";
 import { buildSearchIndex } from "@/features/lyrics/search/search";
 import { t } from "@/i18n";
 import Base from "@/layouts/Base.astro";
+import { RosesCrownSprite } from "@/shared/components/RosesCrown";
 import ThemeSelector from "@/shared/components/ThemeSelector.astro";
 import { webOrigin } from "@/shared/lib/assets";
 import { recommendedSongs } from "@/shared/lib/catalog";
@@ -49,18 +51,18 @@ const head: HeadMeta = {
     </style>
   </noscript>
   <main>
-    <h1 class="sr-only">{t("searchHeading")}</h1>
+    <SongbookMasthead count={songs.length} />
     <SearchApp client:idle songs={songs} recommended={recommended} />
     <noscript>
       <div class="mx-auto min-h-screen max-w-3xl px-4 py-6">
-        <h2 class="mb-4 text-sm font-semibold tracking-widest text-ado-primary uppercase">
+        <h2 class="mb-4 font-serif text-2xl font-bold">
           {t("searchAllSongs")}
         </h2>
         <ul class="divide-y divide-foreground/5">
           {
             songs.map(({ id, title }) => (
               <li>
-                <a href={songPath(id)} class="flex flex-col px-2 py-3 hover:bg-foreground/3">
+                <a href={songPath(id)} class="flex flex-col px-2 py-3 hover:bg-foreground/3 focus-visible:-outline-offset-2 active:bg-foreground/10">
                   <span class="text-sm font-medium text-foreground">{title.english}</span>
                   {title.japanese && (
                     <span lang="ja" class="font-jp-sans text-xs text-muted-foreground">
@@ -76,4 +78,5 @@ const head: HeadMeta = {
     </noscript>
   </main>
   <ThemeSelector />
+  <RosesCrownSprite />
 </Base>

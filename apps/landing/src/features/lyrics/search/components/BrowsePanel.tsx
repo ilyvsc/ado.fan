@@ -1,11 +1,10 @@
-import { Music } from "lucide-react";
-
 import type { SongListItem } from "@/types/song";
 
 import { t } from "@/i18n";
 
 import type { SongDisplayProps } from "./LyricsSongDisplay";
 
+import { AlphabetStrip } from "./AlphabetStrip";
 import { HorizontalSongScroller } from "./HorizontalSongScroller";
 import { LyricsSongDisplay } from "./LyricsSongDisplay";
 
@@ -19,6 +18,8 @@ export function BrowsePanel({
   savedOnly,
   totalCount,
   showLetterGroups,
+  letters,
+  onShowAll,
   ...display
 }: SongDisplayProps & {
   recentSongs: Array<SongListItem>;
@@ -30,6 +31,8 @@ export function BrowsePanel({
   savedOnly: boolean;
   totalCount: number;
   showLetterGroups: boolean;
+  letters: ReadonlySet<string>;
+  onShowAll: () => void;
 }) {
   return (
     <>
@@ -37,23 +40,25 @@ export function BrowsePanel({
       <HorizontalSongScroller title={t("searchRecommended")} songs={recommended} />
 
       {songs.length === 0 ? (
-        <div className="flex flex-col items-center py-20 text-muted-foreground">
-          <Music className="mb-4 size-10 opacity-20" aria-hidden="true" />
-          <p className="text-sm">{t(savedOnly ? "searchNoSaved" : "searchNoSongs")}</p>
-        </div>
+        <p className="py-20 text-center font-serif text-2xl font-bold md:text-3xl">
+          {t(savedOnly ? "searchNoSaved" : "searchNoSongs")}
+        </p>
       ) : (
-        <>
-          <LyricsSongDisplay
-            key={listKey}
-            {...display}
-            songs={songs}
-            totalCount={totalCount}
-            showLetterGroups={showLetterGroups}
-          />
-          {hasMore && (
-            <div ref={sentinel} className="flex min-h-20 justify-center py-8" />
-          )}
-        </>
+        <div className="flex items-start gap-4">
+          <div className="min-w-0 flex-1">
+            <LyricsSongDisplay
+              key={listKey}
+              {...display}
+              songs={songs}
+              totalCount={totalCount}
+              showLetterGroups={showLetterGroups}
+            />
+            {hasMore && (
+              <div ref={sentinel} className="flex min-h-20 justify-center py-8" />
+            )}
+          </div>
+          {showLetterGroups && <AlphabetStrip letters={letters} onShowAll={onShowAll} />}
+        </div>
       )}
     </>
   );

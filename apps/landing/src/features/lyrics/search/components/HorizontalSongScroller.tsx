@@ -1,9 +1,7 @@
 import type { SongListItem } from "@/types/song";
 
-import { songPath } from "@/shared/lib/seo";
-
 import { Entrance } from "./Entrance";
-import { SongCover, SongTitles } from "./SongCards";
+import { SongTile } from "./SongCards";
 
 const STAGGER_MS = 50;
 
@@ -18,38 +16,19 @@ export function HorizontalSongScroller({
     return null;
   }
   return (
-    <div className="mb-8">
-      <div className="mb-3">
-        <h2 className="text-sm font-semibold tracking-widest text-ado-primary uppercase">
-          {title}
-        </h2>
-      </div>
+    <div className="mb-10">
+      <h2 className="mb-2 font-serif text-2xl font-bold md:text-3xl">{title}</h2>
 
       <div className="relative">
-        <div className="-mx-1 -mt-1 flex scrollbar-none gap-4 overflow-x-auto p-1">
+        <div className="flex scrollbar-none gap-4 overflow-x-auto py-2">
           {songs.map((song, index) => (
             <Entrance
               key={song.id}
               index={index}
               step={STAGGER_MS}
-              className="w-32 shrink-0 starting:-translate-x-4"
+              className="group w-36 shrink-0 md:w-40 starting:-translate-x-4"
             >
-              <a href={songPath(song.id)} className="group flex flex-col gap-2">
-                <div className="aspect-square overflow-hidden rounded-lg bg-muted-foreground/5">
-                  <SongCover
-                    song={song}
-                    size={128}
-                    className="transition-transform duration-500 group-hover:scale-105"
-                    iconClassName="size-8 text-muted-foreground/30"
-                  />
-                </div>
-                <div className="flex flex-col gap-0.5 px-0.5">
-                  <SongTitles
-                    song={song}
-                    className="transition-colors group-hover:text-ado-primary"
-                  />
-                </div>
-              </a>
+              <SongTile song={song} size={144} />
             </Entrance>
           ))}
         </div>

@@ -17,8 +17,8 @@ const HEADING_STAGGER_MS = 40;
 
 const SPACING: Record<DisplayMode, { group: string; heading: string }> = {
   list: { group: "mt-2", heading: "mb-2" },
-  grid: { group: "mt-6", heading: "mb-3" },
-  auto: { group: "mt-2 md:mt-6", heading: "mb-2 md:mb-3" },
+  grid: { group: "mt-8", heading: "mb-3" },
+  auto: { group: "mt-2 md:mt-8", heading: "mb-2 md:mb-3" },
 };
 
 const BY_WIDTH: Array<{ view: ViewMode; className?: string }> = [
@@ -84,23 +84,26 @@ export function LyricsSongDisplay({
   songs,
   totalCount = songs.length,
   showLetterGroups = false,
+  heading,
   ...display
 }: SongDisplayProps & {
   songs: Array<SongListItem>;
   totalCount?: number;
   showLetterGroups?: boolean;
+  heading?: string;
 }) {
   const spacing = SPACING[display.viewMode];
   const positions = new Map(songs.map((song, index) => [song.id, index]));
 
   return (
     <div>
-      <div className="mb-4 flex items-center gap-2">
-        <h2 className="text-sm font-semibold tracking-widest text-ado-primary uppercase">
-          {t("searchAllSongs")}
+      <div className="mb-4 flex items-baseline gap-3">
+        <h2 className="font-serif text-2xl font-bold md:text-3xl">
+          {heading ?? t("searchAllSongs")}
         </h2>
-        <span aria-hidden="true" className="size-1 rounded-full bg-muted-foreground" />
-        <span className="font-mono text-sm text-muted-foreground">{totalCount}</span>
+        {!heading && (
+          <span className="text-sm text-foreground/60 tabular-nums">{totalCount}</span>
+        )}
       </div>
 
       {showLetterGroups ? (
@@ -109,7 +112,7 @@ export function LyricsSongDisplay({
             <h3
               id={`letter-${letter}`}
               className={clsx(
-                "text-xs font-bold tracking-widest text-muted-foreground/30 uppercase transition-opacity duration-500 starting:opacity-0",
+                "flex items-center gap-4 font-serif text-2xl font-bold transition-opacity duration-500 after:h-px after:flex-1 after:bg-foreground/10 starting:opacity-0",
                 spacing.heading,
               )}
               style={stagger(groupIndex, HEADING_STAGGER_MS)}

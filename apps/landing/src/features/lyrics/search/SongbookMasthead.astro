@@ -1,0 +1,27 @@
+---
+import { t } from "@/i18n";
+
+interface Props {
+  count: number;
+}
+
+const { count } = Astro.props;
+---
+
+<header data-songbook class="bg-linear-to-b from-ado-primary/10 to-background">
+  <div class="mx-auto flex max-w-7xl flex-col items-center px-4 pt-10 pb-6 text-center sm:px-6 md:pt-14 md:pb-8">
+    <h1 class="line-mask font-serif text-5xl font-bold md:text-6xl">
+      <span data-wipe class="block">{t("songbookTitle")}</span>
+      <span class="sr-only">: {t("searchHeading")}</span>
+    </h1>
+    <p data-rise class="mt-2 text-sm text-muted-foreground">
+      {t("searchCatalogCount").replace("{count}", String(count))}
+    </p>
+  </div>
+</header>
+
+<script>
+  import { revealSection } from "@/features/home/motion";
+
+  revealSection("[data-songbook]");
+</script>

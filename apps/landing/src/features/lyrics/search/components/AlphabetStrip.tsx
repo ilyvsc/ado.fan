@@ -41,7 +41,7 @@ export function AlphabetStrip({
   return (
     <nav
       aria-label={t("searchJumpToLetter")}
-      className="fixed top-1/2 right-3 z-40 hidden -translate-y-1/2 flex-col gap-px sm:flex"
+      className="max-h-below-toolbar sticky top-32 hidden w-8 shrink-0 flex-col items-center rounded-lg border border-foreground/10 py-1 sm:flex lg:top-20"
     >
       {LETTERS.map((letter) => {
         const active = letters.has(letter);
@@ -55,10 +55,10 @@ export function AlphabetStrip({
               jump(letter);
             }}
             className={clsx(
-              "flex size-5 items-center justify-center rounded text-xs font-medium transition-colors",
+              "flex min-h-0 w-6 flex-1 basis-6 items-center justify-center rounded text-xs leading-none font-semibold transition-colors",
               active
-                ? "cursor-pointer text-muted-foreground hover:bg-foreground/6 hover:text-foreground"
-                : "cursor-default text-muted-foreground/15",
+                ? "cursor-pointer hover:bg-ado-primary hover:text-ado-primary-foreground active:opacity-70"
+                : "text-foreground/25 disabled:cursor-not-allowed",
             )}
           >
             {letter}
