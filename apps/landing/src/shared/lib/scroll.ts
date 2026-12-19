@@ -1,4 +1,6 @@
-const clampUnit = (value: number) => Math.min(1, Math.max(0, value));
+import { gsap } from "gsap";
+
+const clampUnit = gsap.utils.clamp(0, 1);
 const twoDigits = (value: number) => String(value).padStart(2, "0");
 
 interface PinnedRange {

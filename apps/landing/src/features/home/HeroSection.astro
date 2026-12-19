@@ -100,6 +100,8 @@ const name = t("songArtist");
 </div>
 
 <script>
+  import { followHash } from "@/shared/lib/smooth-scroll";
+
   import { gsap, sectionMotion } from "./motion";
 
   sectionMotion("[data-hero]", (hero) => {
@@ -146,12 +148,7 @@ const name = t("songArtist");
       link.addEventListener(
         "click",
         (event) => {
-          const target = document.getElementById(link.hash.slice(1));
-          if (!target || event.ctrlKey || event.metaKey || event.shiftKey) {
-            return;
-          }
-          event.preventDefault();
-          target.scrollIntoView({ behavior: "smooth" });
+          followHash(event, link);
         },
         { signal: listeners.signal },
       );

@@ -1,13 +1,16 @@
 ---
 import { t } from "@/i18n";
 
+import { chapters } from "./chapters";
 import ConcertShowcase from "./ConcertShowcase.astro";
 import { storyPhotos } from "./data";
 import DesktopHorizontalStory from "./DesktopHorizontalStory.astro";
+import IntroCover from "./IntroCover.astro";
 
+const [underground, usseewa, world, stadium, now] = chapters;
 const panels = [
   {
-    title: t("storyUndergroundTitle"),
+    ...underground,
     image: storyPhotos.plush,
     paragraphs: [
       t("storyUndergroundScene"),
@@ -16,14 +19,24 @@ const panels = [
     ],
   },
   {
-    title: t("storyUsseewaTitle"),
+    ...usseewa,
     image: storyPhotos.usseewa,
     paragraphs: [t("storyUsseewaDebut"), t("storyUsseewaImpact")],
   },
   {
-    title: t("storyWorldTitle"),
+    ...world,
     image: storyPhotos.filmRed,
     paragraphs: [t("storyWorldCollaborations"), t("storyWorldFilm")],
+  },
+  {
+    ...stadium,
+    image: storyPhotos.stadium,
+    paragraphs: [t("concertShinzouHeadline"), t("storyStadiumBody")],
+  },
+  {
+    ...now,
+    image: storyPhotos.dome,
+    paragraphs: [t("storyNowPull"), t("storyNowBody")],
   },
 ];
 const pair = [
@@ -43,15 +56,24 @@ const cover = "absolute inset-0 size-full object-cover";
       </div>
     </div>
 
+    <div class="-mx-6">
     {
-      panels.map(({ title, image, paragraphs }) => (
-        <article data-story-block class="space-y-5">
-          <h2 class="font-serif text-3xl leading-tight font-bold text-foreground md:text-5xl xl:text-6xl">
-            {title}
-          </h2>
+      panels.map(({ title, year, word, surface, image, paragraphs }) => (
+        <article
+          data-story-block
+          style={surface}
+          class="space-y-5 bg-(--theme-surface) px-6 py-10 text-(--theme-contrast)"
+        >
+          <h2 class="font-serif text-5xl leading-none font-bold md:text-6xl">{title}</h2>
+          <p class="flex items-baseline gap-4">
+            <span class="font-serif text-3xl italic">{year}</span>
+            <span lang="ja" class="font-jp-serif text-xl">
+              {word}
+            </span>
+          </p>
           <div class="space-y-6">
             {paragraphs.map((paragraph) => (
-              <p class="text-justify text-base text-muted-foreground">{paragraph}</p>
+              <p class="text-base">{paragraph}</p>
             ))}
           </div>
           <div data-reveal-frame class="relative h-64 overflow-hidden">
@@ -60,6 +82,7 @@ const cover = "absolute inset-0 size-full object-cover";
         </article>
       ))
     }
+    </div>
 
     <div data-story-block class="grid grid-cols-2 gap-2">
       {
@@ -73,31 +96,7 @@ const cover = "absolute inset-0 size-full object-cover";
   </div>
 
   <div class="hidden lg:block">
-    <div data-story-intro class="py-16 lg:py-20">
-      <div class="mx-auto grid max-w-7xl grid-cols-7 items-center gap-14 px-10 xl:px-12">
-        <div data-intro-column class="col-span-4 space-y-6">
-          <h2
-            data-intro-heading
-            class="max-w-2xl font-serif text-4xl leading-tight font-bold text-foreground xl:text-5xl"
-          >
-            {t("storyIntroTitle")}
-          </h2>
-          <div data-intro-text class="max-w-xl space-y-4">
-            {
-              [t("storyIntroOrigin"), t("storyIntroVoice")].map((paragraph) => (
-                <p class="text-justify text-base leading-8 text-muted-foreground md:text-lg">
-                  {paragraph}
-                </p>
-              ))
-            }
-          </div>
-        </div>
-
-        <div data-reveal-frame class="relative col-span-3 aspect-3/4 overflow-hidden">
-          <img {...storyPhotos.avatar} alt={t("storyPortraitAlt")} loading="lazy" class={cover} />
-        </div>
-      </div>
-    </div>
+    <IntroCover />
 
     <DesktopHorizontalStory />
   </div>

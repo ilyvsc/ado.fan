@@ -1,8 +1,16 @@
 ---
+import { t } from "@/i18n";
+
 import { stadiumConcert } from "./data";
 
 const { title, headline, logo, stack, paragraphs, video } = stadiumConcert;
 const cover = "absolute inset-0 size-full object-cover";
+const facts = [
+  { text: t("shinzouFactDate"), at: 0.03, size: "text-4xl" },
+  { text: t("shinzouFactVenue"), at: 0.13, size: "text-6xl" },
+  { text: t("shinzouFactCrowd"), at: 0.23, size: "text-8xl" },
+];
+const tilts = ["-rotate-3", "-translate-y-10 rotate-1", "rotate-3"];
 ---
 
 <div data-concert-video class="group/video bg-ado-primary">
@@ -17,23 +25,30 @@ const cover = "absolute inset-0 size-full object-cover";
       class="size-full object-cover select-none"></video>
     <div data-video-flood aria-hidden="true" class="pointer-events-none absolute inset-0 bg-ado-primary opacity-0">
     </div>
+    <div class="pointer-events-none absolute bottom-24 left-24 z-10 flex flex-col items-start gap-3">
+      {facts.map(({ text, at, size }) => (
+        <p data-video-fact data-at={at} class:list={["bg-black px-5 py-2 font-serif leading-none font-bold text-white opacity-0", size]}>
+          {text}
+        </p>
+      ))}
+    </div>
   </div>
 
-  <div data-video-content class="relative z-10 overflow-hidden px-8 pt-8 pb-32">
-    <div class="relative mx-auto max-w-6xl pt-16 group-data-pinned/video:pt-72">
+  <div data-video-content class="relative z-10 pt-8 pb-32">
+    <div class="relative mx-auto max-w-6xl px-8 pt-16 group-data-pinned/video:pt-40">
       <div class="mx-auto max-w-4xl space-y-8 text-center">
         <div data-content-logo class="relative mx-auto aspect-square w-2/5 max-w-xs">
           <img {...logo} alt={title} loading="lazy" class="absolute inset-0 size-full object-contain" />
         </div>
         <h2
           data-content-title
-          class="font-serif text-8xl leading-none font-bold text-ado-primary-foreground xl:text-9xl"
+          class="font-serif text-cover font-bold text-ado-primary-foreground"
         >
           {title}
         </h2>
         <p
           data-content-headline
-          class="font-serif text-2xl leading-snug text-ado-primary-foreground/90 italic xl:text-3xl"
+          class="font-serif text-3xl leading-snug text-ado-primary-foreground italic xl:text-4xl"
         >
           {headline}
         </p>
@@ -48,14 +63,21 @@ const cover = "absolute inset-0 size-full object-cover";
         </div>
       </div>
 
-      <div class="mt-24 grid grid-cols-3 gap-6">
-        {
-          stack.map((image, index) => (
-            <div data-content-figure class="relative aspect-3/4 overflow-hidden">
+      <div class="mt-32 grid grid-cols-3 gap-8">
+        {stack.map((image, index) => (
+          <div class:list={["transition-transform duration-500 ease-out hover:rotate-0", tilts[index]]}>
+            <a
+              href={image.src}
+              data-content-figure
+              data-lightbox-open
+              data-lightbox-group={title}
+              data-caption={title}
+              class="relative block aspect-3/4 cursor-zoom-in overflow-hidden border-8 border-ado-primary-foreground shadow-2xl"
+            >
               <img {...image} alt={`${title} ${index + 1}`} loading="lazy" class={cover} />
-            </div>
-          ))
-        }
+            </a>
+          </div>
+        ))}
       </div>
     </div>
   </div>

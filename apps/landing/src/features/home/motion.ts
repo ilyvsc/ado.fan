@@ -2,6 +2,7 @@ import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 
 import { LAYOUT_CHANGE_EVENT } from "@/shared/lib/events";
+import { jumpTo } from "@/shared/lib/smooth-scroll";
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -65,7 +66,7 @@ window.addEventListener("pageshow", (event) => {
     section.start();
   }
   ScrollTrigger.refresh();
-  window.scrollTo(0, leftAt);
+  jumpTo(leftAt);
 });
 
 export { gsap, ScrollTrigger };

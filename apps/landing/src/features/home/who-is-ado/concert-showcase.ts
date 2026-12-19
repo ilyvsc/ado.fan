@@ -1,6 +1,11 @@
+import { Observer } from "gsap/Observer";
+
 import { animatedDialog, onKeyboardFocus, opensElsewhere } from "@/shared/lib/dialog";
+import { jumpTo } from "@/shared/lib/smooth-scroll";
 
 import { announceLayoutChange, gsap, sectionMotion } from "../motion";
+
+gsap.registerPlugin(Observer);
 
 sectionMotion(
   "[data-concert-feed]",
@@ -77,14 +82,17 @@ function revealCard(card: HTMLElement, portraitOnRight: boolean): void {
   );
 }
 
-function sinkCard(card: HTMLElement): void {
-  gsap
+function sinkCard(card: HTMLElement, covered: boolean): gsap.core.Timeline {
+  return gsap
     .timeline({
       scrollTrigger: {
         trigger: card,
         start: "bottom bottom",
         end: "bottom top",
         scrub: true,
+        pin: covered,
+        pinSpacing: false,
+        refreshPriority: 2,
       },
     })
     .to(card.querySelector("[data-stack-inner]"), { scale: 0.94, ease: "none" }, 0)
@@ -98,22 +106,13 @@ sectionMotion(
     const height = window.innerHeight;
     stack.dataset.pinned = "";
     gsap.set("[data-stack-inner]", { minHeight: height });
-    for (const card of cards) {
-      gsap.set(card, { top: height - card.offsetHeight });
-    }
 
     const listeners = new AbortController();
     cards.forEach((card, index) => {
       revealCard(card, index % 2 === 0);
-      sinkCard(card);
+      const sink = sinkCard(card, index < cards.length - 1);
       const showCard = () => {
-        const through = cards
-          .slice(0, index + 1)
-          .reduce((total, item) => total + item.offsetHeight, 0);
-        window.scrollTo(
-          0,
-          window.scrollY + stack.getBoundingClientRect().top + through - height,
-        );
+        jumpTo(sink.scrollTrigger?.start ?? window.scrollY);
       };
       for (const link of card.querySelectorAll("a")) {
         onKeyboardFocus(link, showCard, listeners.signal);
@@ -132,8 +131,12 @@ sectionMotion(
 const dialog = document.querySelector<HTMLDialogElement>("[data-lightbox]");
 const frame = dialog?.querySelector<HTMLElement>("[data-lightbox-frame]");
 const closeButton = dialog?.querySelector<HTMLElement>("[data-lightbox-close]");
+const previous = dialog?.querySelector<HTMLButtonElement>("[data-lightbox-prev]");
+const next = dialog?.querySelector<HTMLButtonElement>("[data-lightbox-next]");
+const caption = dialog?.querySelector<HTMLElement>("[data-lightbox-caption]");
+const counter = dialog?.querySelector<HTMLElement>("[data-lightbox-counter]");
 
-if (dialog && frame && closeButton) {
+if (dialog && frame && closeButton && previous && next && caption && counter) {
   const lightbox = animatedDialog(dialog, {
     enter: () =>
       gsap
@@ -147,26 +150,95 @@ if (dialog && frame && closeButton) {
         .to(frame, { opacity: 0, scale: 0.96, y: 10, duration: 0.28 })
         .to(dialog, { opacity: 0, duration: 0.22 }, 0.06),
   });
+  const SWIPE_PX = 50;
+  let group: Array<HTMLAnchorElement> = [];
+  let index = 0;
   let shown: HTMLImageElement | undefined;
-  dialog.addEventListener("click", lightbox.close);
+  let swiped = false;
 
-  for (const link of document.querySelectorAll<HTMLAnchorElement>(
-    "[data-lightbox-open]",
-  )) {
+  const show = (target: number, direction = 0) => {
+    index = (target + group.length) % group.length;
+    const link = group[index];
+    if (!link) {
+      return;
+    }
+    const alt = link.querySelector("img")?.alt ?? "";
+    shown?.remove();
+    shown = new Image();
+    shown.src = link.href;
+    shown.alt = alt;
+    shown.draggable = false;
+    shown.className =
+      "absolute inset-0 size-full object-contain p-4 pb-20 md:p-16 md:pb-20";
+    frame.prepend(shown);
+    if (direction && matchMedia("(prefers-reduced-motion: no-preference)").matches) {
+      gsap.from(shown, {
+        opacity: 0,
+        x: direction * 48,
+        duration: 0.45,
+        ease: "power3.out",
+      });
+    }
+    caption.textContent = link.dataset["caption"] ?? alt;
+    counter.textContent = `${index + 1} / ${group.length}`;
+    dialog.setAttribute("aria-label", alt);
+  };
+  const step = (direction: number) => {
+    if (group.length > 1) {
+      show(index + direction, direction);
+    }
+  };
+
+  dialog.addEventListener("click", () => {
+    if (swiped) {
+      swiped = false;
+      return;
+    }
+    lightbox.close();
+  });
+  previous.addEventListener("click", (event) => {
+    event.stopPropagation();
+    step(-1);
+  });
+  next.addEventListener("click", (event) => {
+    event.stopPropagation();
+    step(1);
+  });
+  dialog.addEventListener("keydown", (event) => {
+    if (event.key === "ArrowRight") {
+      step(1);
+    } else if (event.key === "ArrowLeft") {
+      step(-1);
+    }
+  });
+  Observer.create({
+    target: frame,
+    type: "touch,pointer",
+    onPress: () => {
+      swiped = false;
+    },
+    onDragEnd: ({ x = 0, startX = 0 }) => {
+      if (Math.abs(x - startX) > SWIPE_PX) {
+        swiped = true;
+        step(x < startX ? 1 : -1);
+      }
+    },
+  });
+
+  const links = [...document.querySelectorAll<HTMLAnchorElement>("[data-lightbox-open]")];
+  for (const link of links) {
     link.setAttribute("aria-haspopup", "dialog");
     link.addEventListener("click", (event) => {
       if (opensElsewhere(event)) {
         return;
       }
       event.preventDefault();
-      const alt = link.querySelector("img")?.alt ?? "";
-      shown?.remove();
-      shown = new Image();
-      shown.src = link.href;
-      shown.alt = alt;
-      shown.className = "absolute inset-0 size-full object-contain p-4 md:p-10";
-      frame.append(shown);
-      dialog.setAttribute("aria-label", alt);
+      group = links.filter(
+        (item) => item.dataset["lightboxGroup"] === link.dataset["lightboxGroup"],
+      );
+      previous.hidden = group.length < 2;
+      next.hidden = group.length < 2;
+      show(group.indexOf(link));
       lightbox.open();
     });
   }

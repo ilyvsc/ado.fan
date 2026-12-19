@@ -1,117 +1,164 @@
 ---
-import { t } from "@/i18n";
+import { ArrowRight } from "lucide-react";
 
+import { t } from "@/i18n";
+import YearDock from "@/shared/components/YearDock.astro";
+import { getAlbums, getSongs } from "@/shared/lib/content";
+import { songPath } from "@/shared/lib/seo";
+
+import { poster } from "../poster";
+import { chapters } from "./chapters";
 import { storyPhotos } from "./data";
 
-const underground = {
-  title: t("storyUndergroundTitle"),
-  paragraphs: [t("storyUndergroundScene"), t("storyUndergroundCraftShort")],
-};
-const usseewa = {
-  title: t("storyUsseewaTitle"),
-  pull: t("storyUsseewaPull"),
-  paragraphs: [t("storyUsseewaDebut"), t("storyUsseewaImpact")],
-};
-const world = {
-  title: t("storyWorldTitle"),
-  pull: t("storyWorldPull"),
-  paragraphs: [t("storyWorldCollaborations"), t("storyWorldFilm")],
-};
-const panelCount = String([underground, usseewa, world].length).padStart(2, "0");
+const songIds = new Set((await getSongs()).map((song) => song.id));
+const lyricsPath = (id: string) => (songIds.has(id) ? songPath(id) : undefined);
+const albums = new Map((await getAlbums()).map((album) => [album.id, album]));
 
-const panel =
-  "relative flex w-full items-center justify-center px-12 py-16 group-data-pinned/story:h-full group-data-pinned/story:w-screen group-data-pinned/story:shrink-0 group-data-pinned/story:py-0 xl:px-16";
-const paragraphClass = "text-base leading-8 text-muted-foreground md:text-lg";
-const cover = "absolute inset-0 size-full object-cover";
+const [underground, usseewa, world, stadium, now] = chapters;
+const firstDebut = albums.get("kyougen");
+const firstCovers = albums.get("utattemita");
+const usseewaLyrics = lyricsPath("usseewa");
+const worldLyrics = lyricsPath("new-genesis");
+const stadiumLyrics = lyricsPath("shoka");
+const pullLines = t("storyUsseewaPull").split(/(?<=\.) /);
+const prints = [
+  { image: storyPhotos.secondLive, alt: t("storySecondLiveAlt"), x: -46, y: -8, turn: -13, ratio: "group-data-pinned/story:aspect-3/4" },
+  ...(firstDebut
+    ? [{ image: { src: firstDebut.coverArt, width: 640, height: 640 }, alt: firstDebut.title.english, x: 44, y: -16, turn: 11, ratio: "" }]
+    : []),
+  { image: storyPhotos.filmRed, alt: world.title, x: 4, y: 12, turn: -3, ratio: "" },
+];
+
+const { panel, body, side, title, japanese, quote, copy, cover } = poster;
 ---
 
-<div data-story class="group/story relative bg-background data-pinned:h-dvh data-pinned:overflow-hidden">
-  <div class="pointer-events-none absolute top-8 right-12 left-12 z-30 hidden items-center gap-6 group-data-pinned/story:flex xl:right-16 xl:left-16">
-    <span class="font-serif text-sm tracking-widest text-foreground/60 uppercase">
-      {t("storyLabel")}
-    </span>
-    <div class="relative h-px flex-1 bg-foreground/10">
-      <div data-story-bar class="absolute top-0 left-0 h-px w-full origin-left scale-x-0 bg-ado-primary">
+<div data-story class="group/story relative overflow-clip data-pinned:h-dvh">
+  <div data-story-track class="relative flex flex-col group-data-pinned/story:h-full group-data-pinned/story:flex-row">
+    <article data-story-panel class={panel} style={underground.surface}>
+      <div data-story-frame class={`${side} group-data-pinned/story:left-0 group-data-pinned/story:w-5/12`}>
+        <img {...storyPhotos.plush} alt={underground.title} loading="lazy" class={`${cover} object-top`} />
       </div>
-    </div>
-    <span class="font-serif text-sm tracking-widest text-foreground/60">{panelCount}</span>
-  </div>
-
-  <div data-story-track class="relative z-10 flex flex-col group-data-pinned/story:h-full group-data-pinned/story:flex-row">
-    <article data-story-panel class={panel}>
-      <div class="grid w-full max-w-7xl grid-cols-12 items-center gap-12 xl:gap-16">
-        <div data-story-image class="col-span-5">
-          <div class="relative aspect-3/4 w-full overflow-hidden">
-            <img {...storyPhotos.plush} alt={underground.title} loading="lazy" class={cover} />
-          </div>
-        </div>
-
-        <div data-story-copy class="col-span-7 space-y-6">
-          <h2 class="font-serif text-5xl leading-tight font-bold text-foreground xl:text-6xl">
-            {underground.title}
-          </h2>
-          <div class="max-w-xl space-y-4">
-            {underground.paragraphs.map((text) => <p class={paragraphClass}>{text}</p>)}
-          </div>
-        </div>
+      <div data-story-body class={`${body} group-data-pinned/story:ml-auto group-data-pinned/story:w-7/12`}>
+        <h2 class={title}>
+          {underground.title.split(" ").map((part) => (
+            <><span data-story-reveal class="inline-block">{part}</span>{" "}</>
+          ))}
+        </h2>
+        <p data-story-reveal lang="ja" class={japanese}>{underground.word}</p>
+        <p data-story-reveal class={quote}>{t("storyUndergroundPower")}</p>
+        <p data-story-reveal class={copy}>{t("storyUndergroundScene")}</p>
       </div>
     </article>
 
-    <article data-story-panel class={panel}>
-      <div class="grid w-full max-w-7xl grid-cols-12 items-center gap-12 xl:gap-16">
-        <div data-story-copy class="order-2 col-span-6 space-y-6">
-          <h2 class="font-serif text-5xl leading-none font-bold text-foreground xl:text-7xl">
-            {usseewa.title}
-          </h2>
-          <p class="border-l-2 border-ado-primary pl-6 font-serif text-2xl leading-snug text-foreground italic xl:text-3xl">
-            “{usseewa.pull}”
-          </p>
-          <div class="max-w-xl space-y-4">
-            {usseewa.paragraphs.map((text) => <p class={paragraphClass}>{text}</p>)}
+    <article data-story-panel class={panel} style={usseewa.surface}>
+      <div class="relative flex h-96 w-full items-center justify-center group-data-pinned/story:h-full group-data-pinned/story:w-1/2 group-data-pinned/story:pb-24">
+        <div class="relative size-poster-sleeve">
+          <div data-story-disc aria-hidden="true" class="absolute inset-0 vinyl shadow-2xl">
+            <img {...storyPhotos.usseewa} alt="" loading="lazy" class="absolute inset-1/3 size-1/3 rounded-full object-cover" />
+            <span class="absolute top-1/2 left-1/2 size-3 -translate-x-1/2 -translate-y-1/2 rounded-full bg-(--theme-surface)"></span>
           </div>
-        </div>
-
-        <div data-story-image class="order-1 col-span-6">
-          <div class="relative aspect-square w-full overflow-hidden">
+          <div data-story-frame class="relative size-full overflow-hidden shadow-2xl">
             <img {...storyPhotos.usseewa} alt={usseewa.title} loading="lazy" class={cover} />
           </div>
         </div>
       </div>
+      <div data-story-body class={`${body} group-data-pinned/story:w-1/2`}>
+        <h2 data-story-reveal class={`${title} italic`}>{usseewa.title}</h2>
+        <p data-story-reveal lang="ja" class={japanese}>{usseewa.word}</p>
+        <p class={quote}>
+          {pullLines.map((line) => <span data-story-reveal class="block">{line}</span>)}
+        </p>
+        <p data-story-reveal class={copy}>{t("storyUsseewaDebut")}</p>
+        {usseewaLyrics && (
+          <a data-story-reveal href={usseewaLyrics} class="story-button">
+            {t("storyUsseewaLyrics")}
+            <ArrowRight className="size-5" aria-hidden="true" />
+          </a>
+        )}
+      </div>
     </article>
 
-    <article data-story-panel class={panel}>
-      <div class="grid w-full max-w-7xl grid-cols-12 items-center gap-8 xl:gap-12">
-        <div data-story-copy class="col-span-5 space-y-6">
-          <h2 class="font-serif text-5xl leading-tight font-bold text-foreground xl:text-7xl">
-            {world.title}
-          </h2>
-          <div class="max-w-xl space-y-4">
-            {world.paragraphs.map((text) => <p class={paragraphClass}>{text}</p>)}
+    <article data-story-panel class={panel} style={world.surface}>
+      <div data-story-body class={`${body} group-data-pinned/story:w-1/2`}>
+        <h2 class={title}>
+          {world.title.split(" ").map((part) => (
+            <><span data-story-reveal class="inline-block">{part}</span>{" "}</>
+          ))}
+        </h2>
+        <p data-story-reveal lang="ja" class={japanese}>{world.word}</p>
+        <p data-story-reveal class={quote}>{t("storyWorldPull")}</p>
+        <p data-story-reveal class={copy}>{t("storyWorldFilm")}</p>
+        {worldLyrics && (
+          <a data-story-reveal href={worldLyrics} class="story-button">
+            {t("storyWorldLyrics")}
+            <ArrowRight className="size-5" aria-hidden="true" />
+          </a>
+        )}
+      </div>
+      <div class="grid w-full grid-cols-3 gap-4 px-8 pb-16 group-data-pinned/story:absolute group-data-pinned/story:inset-y-0 group-data-pinned/story:right-0 group-data-pinned/story:block group-data-pinned/story:w-1/2 group-data-pinned/story:p-0">
+        {prints.map(({ image, alt, x, y, turn, ratio }) => (
+          <div class="group-data-pinned/story:absolute group-data-pinned/story:inset-0 group-data-pinned/story:grid group-data-pinned/story:place-items-center group-data-pinned/story:pb-24">
+            <div data-story-print data-x={x} data-y={y} data-turn={turn} class:list={["relative aspect-square w-full overflow-hidden border-8 border-(--theme-contrast) shadow-2xl group-data-pinned/story:w-1/2", ratio]}>
+              <img {...image} alt={alt} loading="lazy" class={cover} />
+            </div>
           </div>
-        </div>
+        ))}
+      </div>
+    </article>
 
-        <div data-story-image class="col-span-4">
-          <div class="relative aspect-3/4 w-full overflow-hidden">
-            <img {...storyPhotos.filmRed} alt={world.title} loading="lazy" class={cover} />
-          </div>
-        </div>
+    <article data-story-panel class={panel} style={stadium.surface}>
+      <div data-story-body class={`${body} group-data-pinned/story:w-7/12`}>
+        <h2 data-story-reveal class={title}>{stadium.title}</h2>
+        <p data-story-reveal lang="ja" class={japanese}>{stadium.word}</p>
+        <p data-story-reveal class={quote}>{t("concertShinzouHeadline")}</p>
+        <p data-story-reveal class={copy}>{t("storyStadiumBody")}</p>
+        {stadiumLyrics && (
+          <a data-story-reveal href={stadiumLyrics} class="story-button">
+            {t("storyStadiumLyrics")}
+            <ArrowRight className="size-5" aria-hidden="true" />
+          </a>
+        )}
+      </div>
+      <div data-story-frame class={`${side} group-data-pinned/story:right-0 group-data-pinned/story:w-5/12`}>
+        <img {...storyPhotos.stadium} alt={t("storyStadiumAlt")} loading="lazy" class={cover} />
+      </div>
+      <div data-depth="-0.05" class="absolute right-1/3 bottom-44 z-10 hidden aspect-square w-48 -rotate-6 overflow-hidden border-8 border-(--theme-contrast) shadow-2xl group-data-pinned/story:block">
+        <img {...storyPhotos.zanmu} alt={t("storySecondaryAlt").replace("{name}", stadium.title)} loading="lazy" class={cover} />
+      </div>
+    </article>
 
-        <div data-story-thumb class="col-span-3 flex flex-col gap-6">
-          <div class="relative aspect-square w-full overflow-hidden">
-            <img
-              {...storyPhotos.zanmu}
-              alt={t("storySecondaryAlt").replace("{name}", world.title)}
-              loading="lazy"
-              class={cover}
-            />
+    <article data-story-panel class={panel} style={now.surface}>
+      <div data-story-frame class={`${side} group-data-pinned/story:left-0 group-data-pinned/story:w-5/12`}>
+        <img {...storyPhotos.dome} alt={t("concertYodakaTitle")} loading="lazy" class={`${cover} object-top`} />
+      </div>
+      <div data-story-body class={`${body} group-data-pinned/story:ml-auto group-data-pinned/story:w-7/12`}>
+        <h2 data-story-reveal class={title}>{now.title}</h2>
+        <p data-story-reveal lang="ja" class={japanese}>{now.word}</p>
+        <p data-story-reveal class={quote}>{t("storyNowPull")}</p>
+        <p data-story-reveal class={copy}>{t("storyNowBody")}</p>
+        <div data-story-reveal class="flex flex-wrap items-center gap-10 pt-2">
+          <div class="flex items-center gap-6">
+            <div class="relative size-36 shrink-0 short:size-28">
+              {firstCovers && (
+                <img src={firstCovers.coverArt} alt={firstCovers.title.english} width="640" height="640" loading="lazy" class="absolute inset-0 size-full -translate-x-4 -rotate-12 object-cover" />
+              )}
+              <span aria-hidden="true" class="relative flex size-full rotate-3 items-center justify-center bg-(--theme-contrast) font-serif text-9xl leading-none font-bold text-(--theme-surface) shadow-2xl">2</span>
+            </div>
+            <p>
+              <span class="block font-serif text-2xl font-bold">{t("storyNowAlbum")}</span>
+              <span class="block text-lg">{t("storyNowDate")}</span>
+            </p>
           </div>
-          <p class="border-l-2 border-ado-primary pl-4 font-serif text-lg leading-snug text-foreground italic">
-            “{world.pull}”
-          </p>
+          <a href="/search" class="story-button">
+            {t("storyNowLyrics")}
+            <ArrowRight className="size-5" aria-hidden="true" />
+          </a>
         </div>
       </div>
     </article>
   </div>
+
+  <YearDock label={t("storyChapters")} tabs={chapters.map(({ year, title, surface }) => ({ label: year, title, style: surface }))} class="absolute inset-x-0 bottom-0 group-data-pinned/story:flex" />
 </div>
 
 <script>

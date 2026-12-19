@@ -5,6 +5,7 @@ interface Photo {
   src: string;
   width: number;
   height: number;
+  label?: string;
 }
 
 interface Concert {
@@ -27,6 +28,8 @@ export const storyPhotos = {
   zanmu: photo("albums/zanmu", 640, 640),
   secondLive: photo("tours/mars/ado-mars-wallpaper", 2048, 2732),
   mars: photo("tours/hibana/ado-hibana-wallpaper", 2200, 2494),
+  stadium: photo("tours/shinzou/gallery/shinzou_concert_2024", 1200, 1800),
+  dome: photo("tours/yodaka/ado-yodaka-promotional-banner", 2894, 4096),
 };
 
 const wishBanner = photo("tours/wish/ado-wish-promotional-banner.jpg", 1440, 1440);
@@ -34,8 +37,22 @@ const hibanaBanner = photo("tours/hibana/ado-hibana-promotional-banner", 1440, 1
 const yodakaBanner = photo("tours/yodaka/ado-yodaka-promotional-banner", 2894, 4096);
 const shinzouBanner = photo("tours/shinzou/ado-special-live-shinzou-banner", 565, 800);
 
-function wishCity(city: string, height = 960): Photo {
-  return photo(`tours/wish/gallery/wish-tour-${city}-2024`, 1440, height);
+const cityNames = {
+  seoul: t("citySeoul"),
+  newyork: t("cityNewYork"),
+  paris: t("cityParis"),
+  "los-angeles": t("cityLosAngeles"),
+  chicago: t("cityChicago"),
+  dusseldorf: t("cityDusseldorf"),
+  jakarta: t("cityJakarta"),
+  bangkok: t("cityBangkok"),
+};
+
+function wishCity(city: keyof typeof cityNames, height = 960): Photo {
+  return {
+    ...photo(`tours/wish/gallery/wish-tour-${city}-2024`, 1440, height),
+    label: cityNames[city],
+  };
 }
 
 export const concerts: Array<Concert> = [

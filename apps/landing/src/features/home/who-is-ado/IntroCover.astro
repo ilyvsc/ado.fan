@@ -1,0 +1,50 @@
+---
+import { t } from "@/i18n";
+
+import { storyPhotos } from "./data";
+
+const words = t("storyIntroTitle").split(" ");
+const lines = [words.slice(0, 3), words.slice(3, 5), words.slice(5)].map((line) =>
+  line.join(" "),
+);
+const layer = "block w-full px-24";
+---
+
+<div data-intro-cover class="relative overflow-hidden bg-white text-black">
+  <div data-intro-art class="absolute inset-y-0 right-0 w-1/2 overflow-hidden">
+    <img
+      {...storyPhotos.avatar}
+      alt={t("storyPortraitAlt")}
+      loading="lazy"
+      class="size-full object-cover"
+    />
+  </div>
+
+  <div class="relative flex min-h-screen flex-col justify-between gap-8 pt-24 pb-8 short:gap-6 short:pt-20 short:pb-4">
+    <h2 class="relative font-serif text-cover font-bold">
+      <span class={`${layer} clip-to-paper`}>
+        {lines.map((line) => (
+          <span class="block line-mask">
+            <span data-intro-line class="block whitespace-nowrap">{line}</span>
+          </span>
+        ))}
+      </span>
+      <span aria-hidden="true" class={`${layer} absolute inset-0 text-white clip-to-art`}>
+        {lines.map((line) => (
+          <span class="block line-mask">
+            <span data-intro-line class="block whitespace-nowrap">{line}</span>
+          </span>
+        ))}
+      </span>
+    </h2>
+
+    <div class="grid w-1/2 grid-cols-2 gap-8 pr-10 pl-24 text-sm leading-6">
+      <p data-intro-copy class="border-t-4 border-black pt-4">{t("storyIntroOrigin")}</p>
+      <p data-intro-copy class="border-t-4 border-black pt-4">{t("storyIntroVoice")}</p>
+    </div>
+  </div>
+</div>
+
+<script>
+  import "./intro-cover";
+</script>

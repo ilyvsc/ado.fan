@@ -27,39 +27,6 @@ function revealFrames(section: HTMLElement): void {
 }
 
 sectionMotion(
-  "[data-story-intro]",
-  (section) => {
-    gsap
-      .timeline({ scrollTrigger: { trigger: section, start: "top 80%" } })
-      .fromTo(
-        "[data-intro-heading]",
-        { clipPath: "inset(0 100% 0 0)" },
-        { clipPath: "inset(0 0% 0 0)", duration: 1.2, ease: "power4.inOut" },
-        0,
-      )
-      .from(
-        "[data-intro-text]",
-        { opacity: 0, y: 20, duration: 0.6, ease: "power3.out" },
-        0.3,
-      );
-
-    gsap.to("[data-intro-column]", {
-      y: -40,
-      ease: "none",
-      scrollTrigger: {
-        trigger: section,
-        start: "top bottom",
-        end: "bottom top",
-        scrub: true,
-      },
-    });
-
-    revealFrames(section);
-  },
-  "(width >= 64rem)",
-);
-
-sectionMotion(
   "[data-story-feed]",
   (section) => {
     gsap.from("[data-story-block]", {

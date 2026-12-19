@@ -1,0 +1,21 @@
+---
+interface Props {
+  label: string;
+  tabs: ReadonlyArray<{ label: number | string; title?: string; style: Record<string, string> }>;
+  class: string;
+  plain?: boolean;
+}
+
+const { label, tabs, class: shown, plain } = Astro.props;
+const quiet = plain && "not-data-active:bg-black not-data-active:text-white";
+---
+
+<nav aria-label={label} class:list={["z-30 hidden h-20 gap-2 bg-black p-2 pl-24", shown]}>
+  {tabs.map(({ label: name, title, style }, index) => (
+    <button type="button" data-dock-tab={index} style={style} class:list={["group/tab flex min-w-0 flex-1 cursor-pointer items-center gap-4 border border-white/30 bg-(--theme-surface) px-4 text-left text-(--theme-contrast) opacity-60 transition-grow data-active:grow-3 data-active:opacity-100 hover:opacity-100 focus-visible:opacity-100", quiet]}>
+      <span class:list={["font-serif font-bold tabular-nums", plain ? "text-2xl leading-tight" : "text-3xl"]}>{name}</span>
+      {title && <span class="hidden truncate font-serif text-xl group-data-active/tab:block">{title}</span>}
+    </button>
+  ))}
+  <slot />
+</nav>

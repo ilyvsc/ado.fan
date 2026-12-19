@@ -75,6 +75,7 @@ sectionMotion(
     if (!stage || !video || !flood || !content) {
       return;
     }
+    const facts = [...section.querySelectorAll<HTMLElement>("[data-video-fact]")];
     const height = window.innerHeight;
     section.dataset.pinned = "";
     gsap.set(stage, { height });
@@ -91,6 +92,17 @@ sectionMotion(
       }
       gsap.set(video, { scale: 1 + progress * 0.08 });
       gsap.set(flood, { opacity: fadeFrom(progress, 0.5) });
+      for (const fact of facts) {
+        const entered = gsap.utils.clamp(
+          0,
+          1,
+          (progress - Number(fact.dataset["at"])) / 0.07,
+        );
+        gsap.set(fact, {
+          opacity: entered * (1 - gsap.utils.clamp(0, 1, (progress - 0.35) / 0.08)),
+          x: (entered - 1) * 80,
+        });
+      }
     };
     const pin = ScrollTrigger.create({
       trigger: stage,
@@ -99,7 +111,7 @@ sectionMotion(
       pin: true,
       anticipatePin: 1,
       invalidateOnRefresh: true,
-      refreshPriority: 2,
+      refreshPriority: 3,
       onUpdate: (self) => {
         scrub(self.progress);
       },
@@ -113,20 +125,17 @@ sectionMotion(
       },
       { signal: listeners.signal },
     );
-    const loader = new IntersectionObserver(
-      (entries) => {
-        if (!entries.some((entry) => entry.isIntersecting)) {
-          return;
-        }
-        loader.disconnect();
+    ScrollTrigger.create({
+      trigger: stage,
+      start: "top 200%",
+      once: true,
+      onEnter: () => {
         if (!video.src) {
           video.preload = "auto";
           video.src = video.dataset.src ?? "";
         }
       },
-      { rootMargin: "100% 0px" },
-    );
-    loader.observe(stage);
+    });
 
     revealContent();
     for (const [index, figure] of section
@@ -137,7 +146,6 @@ sectionMotion(
 
     announceLayoutChange();
     return () => {
-      loader.disconnect();
       listeners.abort();
       gsap.killTweensOf(video);
       delete section.dataset.pinned;
