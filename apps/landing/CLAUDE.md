@@ -11,7 +11,7 @@ The landing is the public site at ado.fan. It reads the content repo from `conte
 - Content collections use `glob` loaders and validate every file with `z` from `astro/zod`. Invalid content fails the build with the file path in the error. The schema lives here and is never shared with the admin.
 - Data helpers are small functions over `getCollection`. Nothing is cached; the build is the cache.
 - Tailwind v4 through `@tailwindcss/vite`. Colour only from the variables in `styles/globals.css`, see [`DESIGN.md`](../../DESIGN.md).
-- GSAP only for scroll and motion (timelines, ScrollTrigger, `ScrollSmoother` on the home page, `Observer` for gestures), in plain `<script>` modules loaded only on the pages that use them. Kill triggers on cleanup. No `@gsap/react`.
+- GSAP only for scroll and motion (timelines, ScrollTrigger, `ScrollSmoother` on the home page, `Observer` for gestures), in plain `<script>` modules or the search island, loaded only on the pages that use them. Kill triggers on cleanup. No `@gsap/react`.
 - Dark mode and the song theme need no React: a short inline script in the layout head sets the class on `<html>` before paint, and the song theme is a `data-theme` attribute plus CSS custom properties set at build.
 - Covers stay on `r2.ado.fan`: a plain `<img>` with `width`, `height` and `loading="lazy"`. No Astro image pipeline.
 - Lyrics are rendered to HTML at build. No client-side markdown.
