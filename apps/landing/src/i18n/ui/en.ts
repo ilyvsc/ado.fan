@@ -200,7 +200,7 @@ export const en = {
   heroNavArtist: "The Artist",
   heroNavCommunity: "Community",
   heroNavNewsletter: "Newsletter",
-  heroNavLyrics: "Lyrics Finder",
+  heroNavLyrics: "Songbook",
   appreciationNote:
     "This site exists because Ado's music means something real to me. Her voice has carried me through ordinary days and made them feel enormous. Every page here is a small way of saying thank you.",
   appreciationDetail:
@@ -238,6 +238,7 @@ export const en = {
   storyIntroVoice:
     "What set her apart was never polished presentation. It was the raw emotional weight of her voice a delivery that could shift from whispered vulnerability to explosive rage within a single phrase. Before the world knew her name, the underground already understood what she was becoming.",
   storyPortraitAlt: "Ado portrait",
+  siteNavLabel: "Main",
   storyChapters: "Story chapters",
   storyUndergroundWord: "歌い手",
   storyUsseewaWord: "うっせぇわ",

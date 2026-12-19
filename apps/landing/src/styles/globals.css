@@ -43,6 +43,43 @@
   }
 }
 
+.site-nav {
+  clip-path: inset(-2rem calc(50% - 1.5rem));
+  opacity: 0;
+  translate: -50% -1rem;
+  transition:
+    clip-path 0.3s ease,
+    translate 0.3s ease 0.1s,
+    opacity 0.2s ease 0.1s;
+}
+
+.site-nav[data-visible] {
+  clip-path: inset(-2rem);
+  opacity: 1;
+  translate: -50% 0;
+  transition:
+    clip-path 0.7s cubic-bezier(0.22, 1, 0.36, 1) 0.18s,
+    translate 0.5s cubic-bezier(0.34, 1.56, 0.64, 1),
+    opacity 0.2s ease;
+}
+
+.site-nav li {
+  opacity: 0;
+  translate: 0 0.5rem;
+  transition:
+    opacity 0.15s ease,
+    translate 0.15s ease;
+}
+
+.site-nav[data-visible] li {
+  opacity: 1;
+  translate: 0 0;
+  transition:
+    opacity 0.35s ease,
+    translate 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+  transition-delay: calc(var(--item) * 70ms + 320ms);
+}
+
 @custom-variant short (@media (height <= 820px));
 
 @utility size-poster-sleeve {

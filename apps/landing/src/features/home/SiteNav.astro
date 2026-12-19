@@ -1,0 +1,126 @@
+---
+import { BookOpen } from "lucide-react";
+
+import { t } from "@/i18n";
+import { RosesCrown } from "@/shared/components/RosesCrown";
+
+const links = [
+  { label: t("heroNavArtist"), href: "#who-is-ado" },
+  { label: t("heroNavCommunity"), href: "#connect" },
+  { label: t("heroNavNewsletter"), href: "#newsletter" },
+];
+---
+
+<nav
+  data-site-nav
+  inert
+  aria-label={t("siteNavLabel")}
+  class="site-nav fixed top-4 left-1/2 z-40 flex w-max items-stretch gap-2 sm:gap-3"
+>
+  <ul class="flex items-stretch gap-0.5 border border-white/25 bg-black p-1 text-white shadow-xl sm:gap-1">
+    <li style={{ "--item": 0 }} class="max-sm:hidden">
+      <a
+        href="#top"
+        aria-label={t("footerHome")}
+        class="flex h-full items-center px-3 transition-colors duration-200 hover:bg-white/15 focus-visible:-outline-offset-2 active:translate-y-px"
+      >
+        <RosesCrown className="h-5 w-auto" />
+      </a>
+    </li>
+    {
+      links.map(({ label, href }, index) => (
+        <li style={{ "--item": index + 1 }}>
+          <a
+            href={href}
+            class="block px-1.5 py-2 font-serif text-xs font-bold xs:px-2 xs:text-sm whitespace-nowrap transition-colors duration-200 hover:bg-white/15 focus-visible:-outline-offset-2 active:translate-y-px data-active:bg-white data-active:text-black sm:px-4 sm:text-base"
+          >
+            {label}
+          </a>
+        </li>
+      ))
+    }
+  </ul>
+
+  <ul class="flex">
+    <li style={{ "--item": links.length + 1 }} class="flex">
+      <a
+        href="/search"
+        class="flex rotate-3 bg-ado-primary p-1 text-ado-primary-foreground shadow-xl hover:-translate-y-0.5 hover:rotate-0 focus-visible:rotate-0 focus-visible:-outline-offset-2 active:translate-y-px motion-safe:transition motion-safe:duration-300"
+      >
+        <span class="flex items-center gap-2 border-2 border-dashed border-current px-1.5 font-serif text-xs font-bold whitespace-nowrap xs:px-2 xs:text-sm sm:px-3 sm:text-base">
+          <BookOpen className="size-4 max-sm:hidden" aria-hidden="true" />
+          {t("heroNavLyrics")}
+        </span>
+      </a>
+    </li>
+  </ul>
+</nav>
+
+<script>
+  import { followHash } from "@/shared/lib/smooth-scroll";
+
+  import { ScrollTrigger } from "./motion";
+
+  const nav = document.querySelector<HTMLElement>("[data-site-nav]");
+  const hero = document.querySelector<HTMLElement>("[data-hero]");
+
+  if (nav && hero) {
+    const links = [...nav.querySelectorAll<HTMLAnchorElement>('a[href^="#"]')];
+    const targets = new Map<Element, HTMLAnchorElement>(
+      links.flatMap((link) => {
+        const target = document.getElementById(link.hash.slice(1));
+        return target ? [[target, link] as const] : [];
+      }),
+    );
+
+    const mark = (active?: HTMLAnchorElement) => {
+      for (const link of links) {
+        const current = link === active;
+        link.toggleAttribute("data-active", current);
+        if (current) {
+          link.setAttribute("aria-current", "true");
+        } else {
+          link.removeAttribute("aria-current");
+        }
+      }
+    };
+
+    const show = (visible: boolean) => {
+      nav.toggleAttribute("data-visible", visible);
+      nav.inert = !visible;
+      if (!visible) {
+        mark();
+      }
+    };
+
+    show(false);
+    ScrollTrigger.create({
+      trigger: hero,
+      start: "60% top",
+      end: "max",
+      refreshPriority: -1,
+      onToggle: ({ isActive }) => {
+        show(isActive);
+      },
+    });
+    for (const [target, link] of targets) {
+      ScrollTrigger.create({
+        trigger: target,
+        start: "top 50%",
+        end: "bottom 45%",
+        refreshPriority: -1,
+        onToggle: ({ isActive }) => {
+          if (isActive) {
+            mark(link);
+          }
+        },
+      });
+    }
+
+    for (const link of links) {
+      link.addEventListener("click", (event) => {
+        followHash(event, link);
+      });
+    }
+  }
+</script>

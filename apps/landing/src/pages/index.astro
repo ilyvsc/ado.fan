@@ -3,6 +3,7 @@ import AppreciationNote from "@/features/home/AppreciationNote.astro";
 import ConnectSection from "@/features/home/ConnectSection.astro";
 import CoverMarquee from "@/features/home/CoverMarquee.astro";
 import HeroSection from "@/features/home/HeroSection.astro";
+import SiteNav from "@/features/home/SiteNav.astro";
 import Newsletter from "@/features/home/Newsletter.astro";
 import WhoIsAdo from "@/features/home/who-is-ado/WhoIsAdo.astro";
 import Timeline from "@/features/timeline/Timeline.astro";
@@ -52,6 +53,7 @@ const head: HeadMeta = {
   footer={false}
 >
   <link slot="head" rel="preconnect" href="https://r2.ado.fan" />
+  <SiteNav />
   <div id="smooth-wrapper">
     <div id="smooth-content">
       <main class="min-h-screen bg-background">
